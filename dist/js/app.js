@@ -1711,6 +1711,7 @@ function showRoute() {
             shamanCombat: wowData.shamanCombat,
             shamanEquipment: wowData.shamanEquipment,
             dungeons: [...(wowData.dungeons || []), ...(wowDungeonPrep?.dungeons || [])],
+            dungeonIndex: wowData.warriorLeveling?.dungeons || [],
             combatCatalog: wowClientData,
             raceCombinations: wowData.raceCombinations
           })

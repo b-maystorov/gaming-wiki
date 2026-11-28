@@ -886,10 +886,12 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
           ? [...new Map([...(data.dungeons || []), ...(dungeonPreparation?.dungeons || [])].map(dungeon => [dungeon.id, dungeon])).values()]
           : data.dungeons,
         warriorLeveling: data.warriorLeveling,
+        dungeonIndex: data.warriorLeveling?.dungeons || [],
         warriorProfessions: data.warriorProfessions,
         shamanProfessions: data.shamanProfessions,
         shamanGuide: item.id === 'shaman' ? data.shamanGuide : undefined,
         shamanLeveling: item.id === 'shaman' ? data.shamanLeveling : undefined,
+        shamanEquipment: item.id === 'shaman' ? data.shamanEquipment : undefined,
         raceCombinations: item.id === 'shaman' ? data.raceCombinations : undefined,
         sources: data.sources,
         specializationGuides: item.specializationGuides,
