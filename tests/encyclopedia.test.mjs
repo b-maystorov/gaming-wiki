@@ -1750,11 +1750,9 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
     const leveling = module.getCompanionPanel({ ...base, tab: 'leveling' }, guideData);
     assert.ok(leveling.warriorLeveling && leveling.warriorLeveling.className === 'Shaman');
     assert.doesNotMatch(JSON.stringify(leveling), /warriorEquipment|warriorCombat/);
-    for (const tab of ['dungeons']) {
-      const panel = module.getCompanionPanel({ ...base, tab }, guideData);
-      assert.match(panel.notices.join(' '), /Not yet documented for Shaman/);
-      assert.doesNotMatch(JSON.stringify(panel), /warriorLeveling|warriorEquipment|warriorCombat/);
-    }
+    const dungeons = module.getCompanionPanel({ ...base, tab: 'dungeons' }, guideData);
+    assert.ok(dungeons.warriorDungeons && dungeons.warriorDungeons.className === 'Shaman');
+    assert.doesNotMatch(JSON.stringify(dungeons), /warriorLeveling|warriorEquipment|warriorCombat/);
     const stats = module.getCompanionPanel({ ...base, tab: 'stats' }, guideData);
     assert.ok(stats.statsGuide && stats.priority, 'Shaman Stats is now documented per specialization');
     const professions = module.getCompanionPanel({ ...base, tab: 'professions' }, guideData);
@@ -1852,7 +1850,7 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
   const gear = wowPack.shamanEquipment;
   const knownSources = new Set(gear.sources.map(source => source.id));
   const knownQuests = new Map(gear.questReferences.map(quest => [quest.id, quest]));
-  const knownDungeons = new Map([...wowPack.dungeons, ...dungeonPrepData.dungeons].map(dungeon => [dungeon.id, dungeon]));
+  const knownDungeons = new Map([...wowPack.dungeons, ...dungeonPrepData.dungeons, ...wowPack.shamanLeveling.dungeons].map(dungeon => [dungeon.id, dungeon]));
   const guideData = { classRecord: shaman, shamanEquipment: gear, dungeons: [...knownDungeons.values()] };
   const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
   assert.ok(gear.items.length >= 35, 'the guide contains expanded source-checked Shaman recommendations');
@@ -2012,6 +2010,13 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
   const airTotemAt30 = panelAt('restoration', 30).totems.find(totem => totem.id === 'grounding-totem');
   assert.equal(airTotemAt30.quest, 'Call of Air');
   assert.equal(airTotemAt30.ability.availability, 'quest-required', 'level alone does not imply that the Air Totem quest was completed');
+  const completionValues = new Map();
+  const completionStorage = { getItem: key => completionValues.get(key) || null, setItem: (key, value) => completionValues.set(key, String(value)) };
+  completionStorage.setItem('bm-wow-leveling-companion-v1:shaman:enhancement', JSON.stringify({ level: 20, faction: 'Horde', tab: 'combat', specializationId: 'enhancement' }));
+  completionStorage.setItem('bm-shaman-leveling-checklist-v1', JSON.stringify(['shaman-quest-call-of-fire']));
+  const completionHtml = companion.renderLevelingCompanion({ classId: 'shaman', selectedSpecialization: 'enhancement', currentLevel: 20, guideData, progressionEngine: engine, storage: completionStorage });
+  assert.match(completionHtml, /data-quest-completed="true"[\s\S]*?Quest completion marked complete · level 10 eligibility met/);
+  assert.match(completionHtml, /data-quest-completed="false"[\s\S]*?Quest not marked complete · level 20 eligibility met/);
   const restoAt30 = panelAt('restoration', 30);
   assert.ok(restoAt30.totems.some(totem => totem.id === 'mana-tide-totem' && totem.ability.talentId), 'Mana Tide appears only through the selected Restoration talent route');
   assert.match(portalStyles, /\.wow-shaman-totem-grid\s*\{\s*display:grid;\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -3336,18 +3341,23 @@ test('Shaman checklist progress persists under its own class key and remains man
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
   const taskId = 'shaman-quest-call-of-fire';
-  assert.equal(module.saveWarriorChecklistProgress([taskId], storage, 'shaman'), true);
+  const stepId = 'shaman-quest-call-of-fire:step:materials';
+  assert.equal(module.saveWarriorChecklistProgress([taskId, stepId], storage, 'shaman'), true);
   assert.equal(module.SHAMAN_CHECKLIST_STORAGE_KEY, 'bm-shaman-leveling-checklist-v1');
-  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'shaman'))), [taskId]);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'shaman'))), [taskId, stepId]);
   assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'warrior'))), []);
   assert.equal(storage.values.has(module.WARRIOR_CHECKLIST_STORAGE_KEY), false);
   assert.equal(module.saveWarriorChecklistProgress([taskId], storage, 'warrior'), true);
-  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'shaman'))), [taskId], 'Warrior progress writes cannot overwrite Shaman progress');
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'shaman'))), [taskId, stepId], 'Warrior progress writes cannot overwrite Shaman progress');
   const shaman = wowPack.classes.find(record => record.id === 'shaman');
   const level38 = module.loadCompanionState('shaman', { level: 38, faction: 'Alliance', specializationId: 'elemental', tab: 'leveling' }, shaman.specializations, storage, false);
   const switched = module.changeCompanionSpecialization(level38, 'restoration', shaman.specializations, storage);
   assert.equal(switched.level, 38, 'specialization switching preserves the selected level');
-  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'shaman'))), [taskId], 'spec switching does not change Shaman checklist progress');
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'shaman'))), [taskId, stepId], 'spec switching does not change Shaman checklist progress');
+  storage.setItem('bm-wow-leveling-companion-v1:shaman:elemental', JSON.stringify({ level: 20, faction: 'Alliance', tab: 'leveling', specializationId: 'elemental' }));
+  const rendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 20, selectedSpecialization: 'elemental', guideData: { classRecord: shaman, shamanLeveling: wowPack.shamanLeveling }, storage });
+  assert.match(rendered, new RegExp(`data-warrior-checklist-task="${taskId}"[^>]* checked`), 'quest completion is restored after a refresh');
+  assert.match(rendered, new RegExp(`data-warrior-checklist-task="${stepId}"[^>]* checked`), 'individual step progress is restored after a refresh');
 });
 
 test('Warrior dungeon preparation filters by level, changes with specialization, and saves checklist independently', () => {
@@ -3464,6 +3474,87 @@ test('Warrior dungeon preparation filters by level, changes with specialization,
   const otherClass = module.renderLevelingCompanion({ classId: 'paladin', currentLevel: 18, guideData: { classRecord: wowPack.classes.find(item => item.id === 'paladin') }, storage: { getItem: () => null } });
   assert.doesNotMatch(otherClass, /data-companion-tab="dungeons"/, 'the existing Warrior-only dungeon tab stays class-scoped');
   assert.match(otherClass, /data-companion-tab="gold-farming"/, 'the reusable gold farming tab is available for future class records');
+});
+
+test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, faction, specialization and level gates', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const shaman = wowPack.classes.find(item => item.id === 'shaman');
+  const guideData = {
+    classRecord: shaman,
+    shamanLeveling: wowPack.shamanLeveling,
+    shamanEquipment: wowPack.shamanEquipment,
+    dungeons: wowPack.dungeons,
+    dungeonIndex: wowPack.warriorLeveling.dungeons,
+    dungeonPreparation: dungeonPrepData
+  };
+  const getDungeon = (level, specializationId, faction = 'Alliance') => module.buildShamanDungeonPreparation({ level, specializationId, faction }, guideData);
+
+  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [25, 40, 55, 60]) {
+    const view = getDungeon(level, specializationId);
+    assert.equal(view.level, level);
+    assert.equal(view.specializationId, specializationId);
+    for (const dungeon of [...view.available, ...view.comingUp]) {
+      for (const item of dungeon.equipment) {
+        assert.ok(wowPack.shamanEquipment.items.some(record => record.id === item.equipmentId), `${item.name} reuses Shaman equipment ID`);
+        assert.ok(item.specializations.includes(specializationId));
+        assert.ok(!item.faction || item.faction === view.faction);
+      }
+    }
+  }
+
+  const blackmawCaster = getDungeon(55, 'elemental').available.find(item => item.id === 'blackmaw-hold');
+  const robes = blackmawCaster.equipment.find(item => item.id === 'shaman-robes-of-dark-summons');
+  assert.equal(robes.boss, 'Impaan the Imprisoner');
+  assert.equal(robes.acquisitionType, 'boss-drop');
+  assert.equal(robes.sourceUrl, 'https://db.icy-veins.com/wow-forever/items/280057');
+  const stratholme = getDungeon(60, 'restoration').available.find(item => item.id === 'stratholme');
+  assert.equal(stratholme.name, 'Stratholme');
+  const necklace = stratholme.equipment.find(item => item.id === 'shaman-nacreous-shell-necklace');
+  assert.equal(necklace.boss, 'Cannon Master Willey');
+  assert.equal(necklace.acquisitionType, 'boss-drop');
+  const blackmawEnhancement = getDungeon(55, 'enhancement').available.find(item => item.id === 'blackmaw-hold');
+  const ursoc = blackmawEnhancement.equipment.find(item => item.id === 'shaman-guidance-of-ursoc');
+  assert.match(ursoc.acquisition, /The Twin Bears/);
+  assert.equal(ursoc.acquisitionType, 'dungeon-quest-reward');
+  assert.deepEqual(ursoc.questIds, ['92066']);
+  assert.equal(blackmawEnhancement.quests.find(quest => quest.id === '92066').min, 47);
+  const kroldok = getDungeon(40, 'restoration').available.find(item => item.id === 'kroldok-stronghold');
+  assert.match(kroldok.equipment.find(item => item.id === 'shaman-torn-cultist-cloak').acquisition, /quest requires level 39/);
+  assert.equal(kroldok.equipment.find(item => item.id === 'shaman-torn-cultist-cloak').boss, '');
+  assert.equal(kroldok.equipment.find(item => item.id === 'shaman-torn-cultist-cloak').acquisitionType, 'dungeon-quest-reward');
+  assert.equal(kroldok.quests.find(quest => quest.id === '94984').min, 39);
+  assert.match(kroldok.quests.find(quest => quest.id === '94984').unlock, /Kill Nar'gurk/);
+
+  for (const specializationId of ['elemental', 'restoration']) {
+    const other = getDungeon(25, specializationId).elsewhere;
+    const royalSeal = other.find(item => item.id === 'shaman-royal-seal-eldrethalas');
+    const vendor = other.find(item => item.id === 'shaman-therazanes-touch');
+    assert.equal(royalSeal.questRequiredLevel, 54);
+    assert.equal(royalSeal.acquisitionType, 'quest-reward');
+    assert.deepEqual(royalSeal.questIds, ['7505']);
+    assert.equal(royalSeal.dungeonId, undefined, 'Dire Maul quest trinket stays outside unrelated dungeon records');
+    assert.equal(vendor.acquisitionType, 'reputation-vendor');
+    assert.equal(vendor.dungeonId, undefined, 'Alterac Valley vendor item is not a boss drop');
+  }
+  assert.ok(!getDungeon(40, 'restoration', 'Horde').available.find(item => item.id === 'kroldok-stronghold').equipment.some(item => item.id === 'shaman-torn-cultist-cloak'), 'Alliance-only quest reward is hidden for Horde');
+  assert.ok(getDungeon(18, 'enhancement', 'Alliance').available.some(item => item.id === 'hall-of-thanes'));
+  assert.ok(!getDungeon(18, 'enhancement', 'Horde').available.some(item => item.id === 'hall-of-thanes'), 'faction changes the dungeon list');
+
+  const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
+  storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 55, faction: 'Alliance', tab: 'dungeons', specializationId: 'elemental' }));
+  const rendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 55, selectedSpecialization: 'elemental', guideData, storage });
+  assert.match(rendered, /Robes of Dark Summons[\s\S]*?Equip requirement:<\/b> Level 54 · eligible now/);
+  assert.match(rendered, /Therazane(?:&#39;|')s Touch[\s\S]*?Alterac Valley reputation vendor/);
+  assert.match(rendered, /Faction:<\/b> Alliance/);
+  assert.doesNotMatch(rendered, /Important bosses:<\/strong>[^<]*Jekyll Flandring/);
+  storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 25, faction: 'Alliance', tab: 'dungeons', specializationId: 'elemental' }));
+  const earlyRendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 25, selectedSpecialization: 'elemental', guideData, storage });
+  assert.match(earlyRendered, /Royal Seal of Eldre(?:&#39;|')Thalas[\s\S]*?Quest unlock requirement: Level 54 · not available yet/);
+  assert.match(earlyRendered, /Frost Shock and You/);
+  assert.doesNotMatch(rendered, /Sources:/, 'linked data retains URLs without repetitive visible source labels');
+  storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 40, faction: 'Alliance', tab: 'dungeons', specializationId: 'restoration' }));
+  const questRendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 40, selectedSpecialization: 'restoration', guideData, storage });
+  assert.match(questRendered, /Tome of Twilight[\s\S]*?minimum level 39[\s\S]*?Kill Nar&#39;gurk/);
 });
 
 test('gold farming responds to level, specialization and faction and preserves source metadata', () => {

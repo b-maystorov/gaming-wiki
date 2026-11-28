@@ -189,6 +189,7 @@ function buildShamanLevelingData(state, guideData) {
       route.faction ? route.faction === faction
         : route.location?.includes(faction) || route.location?.includes('Alliance / Horde')
     ), sourceIds: quest.sourceIds,
+    steps: quest.steps || [],
     rewardsEquipmentIds: quest.rewardsEquipmentIds, dungeonIds: quest.dungeonIds,
     dungeonNames: quest.dungeonNames, combatIds: quest.combatIds,
     specializations: ['elemental', 'enhancement', 'restoration']
@@ -206,9 +207,16 @@ function buildShamanLevelingData(state, guideData) {
   const specialization = classRecord.specializations?.find(item => item.id === state.specializationId)?.name || state.specializationId;
   const checklistTasks = questsForFaction.map(quest => ({
     id: quest.checklistId, level: Number(quest.requiredLevel), category: 'class-quest',
-    title: `Level ${quest.requiredLevel} · ${quest.title}`, text: quest.objectives,
+    title: `Level ${quest.requiredLevel} · Quest completed: ${quest.title}`, text: 'Mark this only after completing the quest in game; reaching its level requirement does not complete it.',
     classQuest: quest
   }));
+  for (const quest of questsForFaction) {
+    for (const step of quest.steps) checklistTasks.push({
+      id: `${quest.checklistId}:step:${step.id}`, level: Number(quest.requiredLevel),
+      category: 'class-quest', title: `${quest.title} · ${step.label}`, text: step.objective,
+      classQuestStep: true
+    });
+  }
   for (const milestone of milestones) checklistTasks.push({
     id: milestone.id, level: milestone.level, category: milestone.category || 'ability',
     title: `Level ${milestone.level} · ${milestone.title}`, text: milestone.text
@@ -438,6 +446,43 @@ export function buildWarriorDungeonPreparation(state, guideData = {}) {
   };
 }
 
+export function buildShamanDungeonPreparation(state, guideData = {}) {
+  const faction = state.faction === 'Horde' ? 'Horde' : 'Alliance';
+  const specializationId = ['elemental', 'enhancement', 'restoration'].includes(state.specializationId) ? state.specializationId : 'enhancement';
+  const equipment = guideData.shamanEquipment?.items || [];
+  const questReferences = guideData.shamanEquipment?.questReferences || [];
+  const records = (guideData.shamanLeveling?.dungeons || []).filter(route => !route.factions?.length || route.factions.includes(faction)).map(route => {
+    const full = (guideData.dungeons || []).find(item => item.id === route.id) || null;
+    const detail = (guideData.dungeonPreparation?.dungeons || []).find(item => item.id === route.id) || null;
+    const indexedName = (guideData.dungeonIndex || []).find(item => normalizeDungeonName(item.name) === normalizeDungeonName(route.id));
+    const linked = equipment.filter(item => item.dungeonId === route.id
+      && item.classRestrictions?.includes('shaman') && item.specializations?.includes(specializationId)
+      && (!item.faction || item.faction === faction)).map(item => ({ ...item, equipmentId: item.id, stats: item.attributes || [], boss: item.boss || String(item.acquisition || '').match(/(?:Dropped by|Boss drop:?)\s+(.+?)(?:\s+in\s+|\.|$)/i)?.[1] || '' }));
+    const questRewards = linked.flatMap(item => (item.questIds || []).map(id => {
+      const quest = questReferences.find(record => record.id === id);
+      if (!quest || quest.dungeonId !== route.id) return null;
+      return { id: quest.id, name: quest.name, sourceUrl: quest.url, min: item.questRequiredLevel ?? quest.requiredLevel,
+        factions: [item.faction || quest.faction || faction], kind: 'quest-reward', stage: 'DUNGEON QUEST REWARD',
+        rewards: item.name, unlock: quest.objective || `Quest reward: ${item.name}.` };
+    }).filter(Boolean));
+    const quests = [...(detail?.quests || []).filter(quest => quest.factions?.includes(faction)), ...questRewards];
+    const bosses = [...new Set(linked.map(item => item.boss || String(item.acquisition || '').match(/Dropped by (.+?) in /i)?.[1]).filter(Boolean))];
+    return { ...route, id: route.id, name: full?.name || detail?.name || route.name || indexedName?.name || route.id, location: full?.location || detail?.zone || route.location || '', levelRange: `${route.minLevel}–${route.maxLevel}`, equipment: linked, quests, bosses,
+      withinRange: state.level >= route.minLevel && state.level <= route.maxLevel };
+  });
+  const available = records.filter(item => item.withinRange).sort((a, b) => a.minLevel - b.minLevel);
+  const comingUp = records.filter(item => item.minLevel > state.level).sort((a, b) => a.minLevel - b.minLevel).slice(0, 3);
+  const elsewhere = equipment.filter(item => !item.dungeonId && item.classRestrictions?.includes('shaman')
+    && item.specializations?.includes(specializationId) && (!item.faction || item.faction === faction))
+    .map(item => ({ ...item, questRecords: (item.questIds || []).map(id => questReferences.find(quest => quest.id === id)).filter(Boolean) }));
+  return {
+    className: 'Shaman', level: state.level, faction, specializationId,
+    specializationName: guideData.classRecord?.specializations?.find(spec => spec.id === specializationId)?.name || specializationId,
+    available, comingUp, elsewhere,
+    sourceIds: [...new Set([...equipment.filter(item => item.specializations?.includes(specializationId)).flatMap(item => item.sourceIds || []), ...(guideData.shamanEquipment?.sources || []).map(source => source.id)])]
+  };
+}
+
 function buildWarriorProfessionGuide(state, guideData) {
   const reference = guideData.warriorProfessions || null;
   const specialization = (guideData.classRecord?.specializations || []).find(item => item.id === state.specializationId);
@@ -626,7 +671,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       sections: [], notices: [], sourceIds: levelingData.sourceIds
     };
   }
-  if (classRecord.id === 'shaman' && !['combat', 'gear', 'talents', 'gold-farming', 'professions'].includes(state.tab)
+  if (classRecord.id === 'shaman' && !['combat', 'gear', 'talents', 'gold-farming', 'professions', 'dungeons'].includes(state.tab)
     && !(state.tab === 'stats' && classRecord.statsGuide)) {
     const label = COMPANION_TAB_LABELS[state.tab] || state.tab;
     return { heading: `${specName} · ${label} · Level ${state.level}`, sections: [], notices: [`Not yet documented for Shaman ${specName}.`] };
@@ -717,6 +762,10 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       warriorDungeons: dungeonGuide,
       sections: [], notices: [], sourceIds: dungeonGuide.sourceIds
     };
+  }
+  if (state.tab === 'dungeons' && classRecord.id === 'shaman') {
+    const dungeonGuide = buildShamanDungeonPreparation(state, guideData);
+    return { heading: `${dungeonGuide.specializationName} Dungeons · Level ${state.level}`, warriorDungeons: dungeonGuide, sections: [], notices: [], sourceIds: dungeonGuide.sourceIds };
   }
   if (state.tab === 'leveling' && classRecord.id === 'warrior') {
     // Leveling references are shared across specs where a dedicated guide section is not yet stored.
@@ -975,6 +1024,7 @@ function buildShamanCombatGuide(state, guideData, progressionEngine) {
     upcoming,
     totems,
     upcomingTotems,
+    totemQuests: source.totemQuests || {},
     totemQuestNotes: source.totemQuestNotes || ''
   };
 }
@@ -1179,13 +1229,13 @@ function renderWarriorCombatGuide(data, escapeHtml) {
   return `<div class="wow-warrior-combat" data-warrior-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-disclosure">Level ${data.level} · ${escapeHtml(data.specializationName)} · Context-based priority list, not a fixed rotation. Use the highest available action that fits the situation; this is not a fixed sequence that must be repeated.</p><h4 class="wow-warrior-combat-priority-title">Combat Priority</h4><div class="wow-warrior-combat-grid">${section('Single target', data.singleTarget)}${section('Multiple enemies', data.multipleEnemies)}${section('Defensive situations', data.defensive)}</div>${opening}<section class="wow-warrior-combat-rage"><h4>Rage Management</h4><p>${escapeHtml(data.rageManagement)}</p></section></div>`;
 }
 
-function renderShamanCombatGuide(data, escapeHtml) {
+function renderShamanCombatGuide(data, escapeHtml, checklistProgress = []) {
   if (!data.specializationName) return `<div class="wow-warrior-combat"><p class="wow-warrior-combat-empty" role="status">${escapeHtml(data.availabilityMessage)}</p></div>`;
   const abilities = new Map(data.abilities.map(ability => [ability.name, ability]));
   const statusFor = ability => ability.availability === 'available'
     ? `Available by level · rank ${ability.rank || 1}`
     : ability.availability === 'quest-required'
-      ? `Quest gated · ${ability.abilityRecord?.quest || 'class totem quest'} completion is not tracked here`
+      ? `Quest required · ${ability.abilityRecord?.quest || 'class totem quest'}; see manual completion status below`
       : ability.availability === 'upcoming'
         ? `Upcoming · level ${ability.unlockLevel}`
         : 'Unlock data not verified';
@@ -1207,11 +1257,16 @@ function renderShamanCombatGuide(data, escapeHtml) {
     const specNames = totem.specializations.map(id => ({ elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration' })[id]).join(', ');
     const iconSource = totem.icon || ability.icon;
     const icon = iconSource ? `<img src="${escapeHtml(iconSource)}" alt="" loading="lazy">` : '<span aria-hidden="true">✦</span>';
-    const questLabel = totem.quest ? `Quest gated · ${totem.quest}; completion is not tracked here` : `Level ${ability.unlockLevel} requirement met`;
-    return `<article class="wow-shaman-totem-card" data-totem-id="${escapeHtml(totem.id)}" data-totem-element="${escapeHtml(totem.element)}" data-totem-level="${ability.unlockLevel}" data-ability-availability="${totem.quest ? 'quest-required' : 'available'}"><div class="wow-shaman-totem-heading"><span class="wow-warrior-combat-icon">${icon}</span><div><p class="wow-eyebrow">${escapeHtml(totem.element)} totem · Level ${ability.unlockLevel}${ability.rank > 1 ? ` · Rank ${ability.rank}` : ''}</p><h5>${escapeHtml(totem.name)}</h5></div></div><p class="wow-shaman-totem-status">${escapeHtml(questLabel)}</p><p><strong>What it does:</strong> ${escapeHtml(ability.description || 'Tooltip details are not recorded.')}</p><p><strong>Mana:</strong> ${escapeHtml(ability.mana || 'Cost not verified')} · <strong>For:</strong> ${escapeHtml(specNames)}</p><details><summary>When to use and alternatives</summary><p>${escapeHtml(totem.use)}</p><p><strong>Prefer another totem when:</strong> ${escapeHtml(totem.alternative)}</p><p><strong>Requirement:</strong> ${escapeHtml(totem.totemItem)}${totem.quest ? ` · ${escapeHtml(totem.quest)} quest` : ''}${ability.talentId ? ' · talent allocated in the selected route' : ''}</p></details></article>`;
+    const questRecord = Object.values(data.totemQuests || {}).find(record => record.name === totem.quest);
+    const questCompleted = Boolean(questRecord && checklistProgress.includes(questRecord.checklistId));
+    const questLevel = questRecord?.requiredLevel ?? questRecord?.level;
+    const questEligible = questLevel != null && data.level >= questLevel;
+    const questLabel = !totem.quest ? `Level ${ability.unlockLevel} requirement met`
+      : `${questCompleted ? 'Quest completion marked complete' : 'Quest not marked complete'} · ${questEligible ? `level ${questLevel} eligibility met` : `quest level ${questLevel ?? 'unverified'} not met`}`;
+    return `<article class="wow-shaman-totem-card" data-totem-id="${escapeHtml(totem.id)}" data-totem-element="${escapeHtml(totem.element)}" data-totem-level="${ability.unlockLevel}" data-quest-completed="${questCompleted}" data-ability-availability="${totem.quest ? 'quest-required' : 'available'}"><div class="wow-shaman-totem-heading"><span class="wow-warrior-combat-icon">${icon}</span><div><p class="wow-eyebrow">${escapeHtml(totem.element)} totem · Level ${ability.unlockLevel}${ability.rank > 1 ? ` · Rank ${ability.rank}` : ''}</p><h5>${escapeHtml(totem.name)}</h5></div></div><p class="wow-shaman-totem-status">${escapeHtml(questLabel)}</p>${totem.quest ? '<a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="leveling">Open Shaman quest checklist</a>' : ''}<p><strong>What it does:</strong> ${escapeHtml(ability.description || 'Tooltip details are not recorded.')}</p><p><strong>Mana:</strong> ${escapeHtml(ability.mana || 'Cost not verified')} · <strong>For:</strong> ${escapeHtml(specNames)}</p><details><summary>When to use and alternatives</summary><p>${escapeHtml(totem.use)}</p><p><strong>Prefer another totem when:</strong> ${escapeHtml(totem.alternative)}</p><p><strong>Requirement:</strong> ${escapeHtml(totem.totemItem)}${totem.quest ? ` · ${escapeHtml(totem.quest)} quest` : ''}${ability.talentId ? ' · talent allocated in the selected route' : ''}</p></details></article>`;
   }).join('');
   const upcomingTotems = data.upcomingTotems.length ? `<ul class="wow-shaman-upcoming-list">${data.upcomingTotems.slice(0, 5).map(totem => `<li data-totem-id="${escapeHtml(totem.id)}" data-totem-level="${totem.ability?.unlockLevel ?? ''}"><strong>${escapeHtml(totem.name)}</strong><span>Upcoming · level ${totem.ability?.unlockLevel ?? 'unverified'}${totem.quest ? ` · ${escapeHtml(totem.quest)} quest` : ''}</span></li>`).join('')}</ul>` : '';
-  return `<div class="wow-warrior-combat wow-shaman-combat" data-shaman-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-disclosure">Level ${data.level} · ${escapeHtml(data.specializationName)} · Level filters use WoW: Forever spell data; quest completion and trainer purchases are not tracked.</p><h4 class="wow-warrior-combat-priority-title">Combat Priorities</h4><div class="wow-warrior-combat-grid">${section('Single target', data.singleTarget)}${section('Multiple targets', data.multipleEnemies)}${section('Defensive and utility', data.defensive)}</div>${opening}<section class="wow-warrior-combat-rage"><h4>Mana and playstyle</h4><p>${escapeHtml(data.resource)}</p><p>${escapeHtml(data.extraAdvice)}</p></section><section class="wow-shaman-totems"><h4>Totem guide</h4><p>Only totems whose spell level is reached appear below. Quest requirements are shown separately because this guide cannot see your completed quests.</p>${data.totems.length ? `<div class="wow-shaman-totem-grid">${totemCards}</div>` : '<p class="wow-warrior-combat-empty">No documented totems meet this level and specialization yet.</p>'}${upcomingTotems ? `<details class="wow-shaman-totem-upcoming"><summary>Upcoming totems</summary>${upcomingTotems}</details>` : ''}</section>${upcoming}</div>`;
+  return `<div class="wow-warrior-combat wow-shaman-combat" data-shaman-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-disclosure">Level ${data.level} · ${escapeHtml(data.specializationName)} · Level eligibility and manually marked quest completion are shown separately.</p><h4 class="wow-warrior-combat-priority-title">Combat Priorities</h4><div class="wow-warrior-combat-grid">${section('Single target', data.singleTarget)}${section('Multiple targets', data.multipleEnemies)}${section('Defensive and utility', data.defensive)}</div>${opening}<section class="wow-warrior-combat-rage"><h4>Mana and playstyle</h4><p>${escapeHtml(data.resource)}</p><p>${escapeHtml(data.extraAdvice)}</p></section><section class="wow-shaman-totems"><h4>Totem guide</h4><p>Totem spell levels show eligibility. A quest is complete only when you mark its completion in the Shaman leveling checklist.</p>${data.totems.length ? `<div class="wow-shaman-totem-grid">${totemCards}</div>` : '<p class="wow-warrior-combat-empty">No documented totems meet this level and specialization yet.</p>'}${upcomingTotems ? `<details class="wow-shaman-totem-upcoming"><summary>Upcoming totems</summary>${upcomingTotems}</details>` : ''}</section>${upcoming}</div>`;
 }
 
 function renderPanel(state, guideData, escapeHtml, progressionEngine = {}, storage, gearFilter = 'all', professionChoice = 'mining-blacksmithing', checklistProgress = [], checklistFilter = 'all', dungeonProgress = {}) {
@@ -1221,7 +1276,7 @@ function renderPanel(state, guideData, escapeHtml, progressionEngine = {}, stora
   const treeData = panel.treeData;
   const statsPanel = panel.statsGuide ? renderStatsGuide(panel.statsGuide, panel.priority, escapeHtml) : '';
   const combatPanel = panel.warriorCombatGuide ? renderWarriorCombatGuide(panel.warriorCombatGuide, escapeHtml) : '';
-  const shamanCombatPanel = panel.shamanCombatGuide ? renderShamanCombatGuide(panel.shamanCombatGuide, escapeHtml) : '';
+  const shamanCombatPanel = panel.shamanCombatGuide ? renderShamanCombatGuide(panel.shamanCombatGuide, escapeHtml, checklistProgress) : '';
   const gearPanel = panel.gearGuide ? renderWarriorGearGuide(panel.gearGuide, panel.level, gearFilter, escapeHtml) : '';
   const levelingPanel = panel.warriorLeveling ? renderWarriorLevelingGuide(panel.warriorLeveling, escapeHtml, checklistProgress, checklistFilter) : '';
   const dungeonsPanel = panel.warriorDungeons ? renderWarriorDungeonPreparation(panel.warriorDungeons, dungeonProgress, escapeHtml) : '';
@@ -1323,9 +1378,12 @@ function renderWarriorLevelingGuide(data, escapeHtml, checklistProgress = [], ch
   const checklistProgressSummary = calculateWarriorChecklistProgress(data.checklistTasks, checklistProgress);
   const checklistItem = task => {
     const isComplete = checklistProgress.includes(task.id);
-    const status = isComplete ? 'Completed' : task.level > data.level ? 'Upcoming' : task.level === data.level || (task.category === 'dungeon' && task.maxLevel >= data.level) ? 'Recommended now' : 'Earlier level · not checked off';
+    const eligible = data.level >= task.level;
+    const status = isComplete ? 'Completed' : className === 'Shaman' && task.category === 'class-quest'
+      ? eligible ? task.classQuestStep ? 'Quest level eligible · step not checked' : 'Quest level eligible · completion not marked' : `Quest level ${task.level} · not eligible yet`
+      : task.level > data.level ? 'Upcoming' : task.level === data.level || (task.category === 'dungeon' && task.maxLevel >= data.level) ? 'Recommended now' : 'Earlier level · not checked off';
     const quest = task.classQuest;
-    const questDetails = quest ? `<details class="wow-warrior-class-quest-details"><summary>Quest route, objectives and rewards</summary><dl><div><dt>Required level</dt><dd>${escapeHtml(quest.requiredLevel)}${quest.recommendedCompletionLevel != null && quest.recommendedCompletionLevel !== quest.requiredLevel ? ` · recommended completion around ${escapeHtml(quest.recommendedCompletionLevel)}` : ''}</dd></div>${quest.recommendedCompletionNote ? `<div><dt>Completion timing</dt><dd>${escapeHtml(quest.recommendedCompletionNote)}</dd></div>` : ''}<div><dt>Starting NPC and area</dt><dd>${escapeHtml(quest.startingNpc)} · ${escapeHtml(quest.location)}</dd></div>${quest.prerequisites?.length ? `<div><dt>Prerequisites</dt><dd>${escapeHtml(quest.prerequisites.join('; '))}</dd></div>` : ''}<div><dt>Objectives</dt><dd>${escapeHtml(quest.objectives)}</dd></div>${quest.routeOptions?.length ? `<div><dt>Available routes</dt><dd><ul>${quest.routeOptions.map(route => `<li><strong>${escapeHtml(route.npc)}</strong> · ${escapeHtml(route.location)} — ${escapeHtml(route.objective)}</li>`).join('')}</ul></dd></div>` : ''}<div><dt>Rewards</dt><dd>${escapeHtml(quest.rewards.join('; '))}</dd></div>${quest.combatIds?.length ? `<div><dt>Combat &amp; Totems</dt><dd><a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="combat">Open linked Shaman totem record (${quest.combatIds.map(escapeHtml).join(', ')})</a></dd></div>` : ''}${quest.rewardsEquipmentIds?.length ? `<div><dt>Equipment links</dt><dd><a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="gear">Open linked Shaman equipment in Weapons &amp; Gear (${quest.rewardsEquipmentIds.map(escapeHtml).join(', ')})</a></dd></div>` : ''}${quest.dungeonIds?.length ? `<div><dt>Dungeon links</dt><dd>${quest.dungeonIds.map(id => `<a href="#game/world-of-warcraft/dungeons/${escapeHtml(id)}">${escapeHtml(id.replaceAll('-', ' '))}</a>`).join(' · ')}</dd></div>` : ''}${quest.dungeonNames?.length ? `<div><dt>Dungeon objective</dt><dd>${escapeHtml(quest.dungeonNames.join(', '))} is named in the quest route; this wiki has no matching dungeon preparation record to link yet.</dd></div>` : ''}<div><dt>Group / risk</dt><dd>${escapeHtml(quest.groupRequirement)}</dd></div></dl></details>` : '';
+    const questDetails = quest ? `<details class="wow-warrior-class-quest-details"><summary>Quest route, objectives and rewards</summary><dl><div><dt>Required level</dt><dd>${escapeHtml(quest.requiredLevel)}${quest.recommendedCompletionLevel != null && quest.recommendedCompletionLevel !== quest.requiredLevel ? ` · recommended completion around ${escapeHtml(quest.recommendedCompletionLevel)}` : ''}</dd></div>${quest.recommendedCompletionNote ? `<div><dt>Completion timing</dt><dd>${escapeHtml(quest.recommendedCompletionNote)}</dd></div>` : ''}<div><dt>Starting NPC and area</dt><dd>${escapeHtml(quest.startingNpc)} · ${escapeHtml(quest.location)}</dd></div>${quest.prerequisites?.length ? `<div><dt>Prerequisites</dt><dd>${escapeHtml(quest.prerequisites.join('; '))}</dd></div>` : ''}<div><dt>Objectives</dt><dd>${escapeHtml(quest.objectives)}</dd></div>${quest.routeOptions?.length ? `<div><dt>Race and faction routes</dt><dd><ul>${quest.routeOptions.map(route => `<li><strong>${escapeHtml(route.npc)}</strong> · ${escapeHtml(route.location)} — ${escapeHtml(route.objective)}</li>`).join('')}</ul></dd></div>` : ''}${quest.steps?.length ? `<div><dt>Individual checklist steps</dt><dd>Mark each step separately in the checklist. The quest completion checkbox above remains independent.</dd></div>` : ''}<div><dt>Rewards</dt><dd>${escapeHtml(quest.rewards.join('; '))}</dd></div>${quest.combatIds?.length ? `<div><dt>Combat &amp; Totems</dt><dd><a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="combat">Open linked Shaman totem record (${quest.combatIds.map(escapeHtml).join(', ')})</a></dd></div>` : ''}${quest.rewardsEquipmentIds?.length ? `<div><dt>Equipment links</dt><dd><a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="gear">Open linked Shaman equipment in Weapons &amp; Gear (${quest.rewardsEquipmentIds.map(escapeHtml).join(', ')})</a></dd></div>` : ''}${quest.dungeonIds?.length ? `<div><dt>Dungeon links</dt><dd>${quest.dungeonIds.map(id => `<a href="#game/world-of-warcraft/dungeons/${escapeHtml(id)}">${escapeHtml(id.replaceAll('-', ' '))}</a>`).join(' · ')}</dd></div>` : ''}${quest.dungeonNames?.length ? `<div><dt>Dungeon objective</dt><dd>${escapeHtml(quest.dungeonNames.join(', '))} is named in the quest route; this wiki has no matching dungeon preparation record to link yet.</dd></div>` : ''}<div><dt>Group / risk</dt><dd>${escapeHtml(quest.groupRequirement)}</dd></div></dl></details>` : '';
     const genericTaskAttribute = className === 'Shaman' ? ` data-leveling-checklist-task="${escapeHtml(task.id)}"` : '';
     return `<li class="wow-warrior-checklist-item${isComplete ? ' is-complete' : ''}" data-task-category="${escapeHtml(task.category)}"><label><input type="checkbox" data-warrior-checklist-task="${escapeHtml(task.id)}"${genericTaskAttribute}${isComplete ? ' checked' : ''}><span class="wow-warrior-checklist-icon" aria-hidden="true"></span><span class="wow-warrior-checklist-copy"><strong>${escapeHtml(task.title)}</strong><small>${escapeHtml(status)} · ${escapeHtml(task.text)}</small></span></label>${questDetails}</li>`;
   };
@@ -1359,16 +1417,21 @@ function renderWarriorDungeonPreparation(data, progress, escapeHtml) {
         : escapeHtml(item.name);
       const stats = item.stats?.length ? item.stats.join(' · ') : 'Stats not verified in the current record.';
       const acquisition = item.acquisition || (item.boss ? `Dropped by ${item.boss}.` : 'Acquisition method not recorded.');
-      const specializations = (item.specializations || []).map(spec => ({ arms: 'Arms', fury: 'Fury', protection: 'Protection' })[spec] || spec).join(', ');
+      const specializations = (item.specializations || []).map(spec => ({ arms: 'Arms', fury: 'Fury', protection: 'Protection', elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration' })[spec] || spec).join(', ');
       const requirement = Number.isFinite(item.requiredLevel)
         ? data.level >= item.requiredLevel ? `Level ${item.requiredLevel} · eligible now` : `Level ${item.requiredLevel} · upcoming`
         : Number.isFinite(item.availabilityLevel) ? `Item minimum unlisted · source level ${item.availabilityLevel}` : 'Item minimum not listed';
       const factionRestriction = item.faction ? ` · <b>Faction:</b> ${escapeHtml(item.faction)} only` : '';
+      const questGate = Number.isFinite(item.questRequiredLevel) ? ` · <b>Quest unlock requirement:</b> Level ${item.questRequiredLevel}${data.level < item.questRequiredLevel ? ' · not available yet' : ' · level eligible'}` : '';
       const linkedId = item.equipmentId || item.id;
-      return `<li data-equipment-id="${escapeHtml(linkedId || '')}"><strong>${name}</strong><small><b>Slot:</b> ${escapeHtml(item.slot || 'Not recorded')} · <b>Stats:</b> ${escapeHtml(stats)} · <b>Acquisition:</b> ${escapeHtml(acquisition)} · <b>Spec:</b> ${escapeHtml(specializations || 'Not recorded')} · <b>Required level:</b> ${escapeHtml(requirement)}${factionRestriction}. Compare with your current gear; a drop is not a guaranteed upgrade.</small></li>`;
+      const requirementLabel = data.className === 'Shaman' ? 'Equip requirement' : 'Required level';
+      return `<li data-equipment-id="${escapeHtml(linkedId || '')}"><strong>${name}</strong><small><b>Slot:</b> ${escapeHtml(item.slot || 'Not recorded')} · <b>Stats:</b> ${escapeHtml(stats)} · <b>Acquisition:</b> ${escapeHtml(acquisition)} · <b>Spec:</b> ${escapeHtml(specializations || 'Not recorded')} · <b>${requirementLabel}:</b> ${escapeHtml(requirement)}${questGate}${factionRestriction}. Compare with your current gear; a drop is not a guaranteed upgrade.</small></li>`;
     }).join('');
     const bossNames = dungeon.bosses || [];
-    const quests = dungeon.quests.map(quest => `<li><strong>${escapeHtml(quest.name)}</strong><small>${escapeHtml(data.faction)} · minimum level ${escapeHtml(String(quest.min))} · ${escapeHtml(quest.npc || 'Quest giver not recorded')} · ${escapeHtml(quest.where || 'Quest giver location not recorded')} · ${escapeHtml(quest.stage)} · Rewards: ${escapeHtml(quest.rewards || 'Not listed')}. ${escapeHtml(quest.unlock || quest.outside || '')}</small></li>`).join('');
+    const quests = dungeon.quests.map(quest => {
+      const questName = quest.sourceUrl ? `<a href="${escapeHtml(quest.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(quest.name)}</a>` : escapeHtml(quest.name);
+      return `<li><strong>${questName}</strong><small>${escapeHtml(data.faction)} · minimum level ${escapeHtml(String(quest.min ?? 'not listed'))} · ${escapeHtml(quest.npc || 'Quest giver not recorded')} · ${escapeHtml(quest.where || 'Quest giver location not recorded')} · ${escapeHtml(quest.stage || 'Quest stage not recorded')} · Rewards: ${escapeHtml(quest.rewards || 'Not listed')}. ${escapeHtml(quest.unlock || quest.outside || '')}</small></li>`;
+    }).join('');
     const questList = dungeon.quests.length
       ? `<details class="wow-warrior-dungeon-quests"><summary>Faction quest records (${dungeon.quests.length})</summary><ul>${quests}</ul></details>`
       : `<p class="wow-warrior-dungeon-missing">No verified quest records for ${data.faction} are available here; this does not establish that no quests exist.</p>`;
@@ -1379,9 +1442,14 @@ function renderWarriorDungeonPreparation(data, progress, escapeHtml) {
       ? `<p><strong>Important bosses:</strong> ${bossNames.map(escapeHtml).join(' · ')}</p>`
       : '<p class="wow-warrior-dungeon-missing">Important bosses are unavailable in the verified records for this dungeon.</p>';
     const dropSection = itemRows
-      ? `<h6>Warrior Loot</h6><ul class="wow-warrior-dungeon-items">${itemRows}</ul>`
-      : '<p class="wow-warrior-dungeon-missing">No Warrior-relevant drops are verified for this dungeon and specialization.</p>';
-    return `<article class="wow-warrior-dungeon-card${state === 'available' ? ' is-recommended' : ' is-upcoming'}${runCompleted ? ' is-run-complete' : ''}"><details class="wow-warrior-dungeon-details"><summary><span><small>${state === 'available' ? 'Recommended at your level' : 'Coming up'}</small><strong>${escapeHtml(dungeon.name)}</strong></span><span class="wow-warrior-dungeon-range">Levels ${escapeHtml(dungeon.levelRange)}</span></summary><div class="wow-warrior-dungeon-detail-content"><dl><div><dt>Location</dt><dd>${escapeHtml(dungeon.location || 'No verified location is recorded.')}</dd></div><div><dt>Entrance</dt><dd>${escapeHtml(dungeon.entrance || 'No verified entrance directions are recorded.')}</dd></div></dl><p class="wow-warrior-dungeon-access"><strong>${escapeHtml(data.faction)}:</strong> Quest list availability only; instance entry restrictions are not recorded.</p>${dungeon.note ? `<p class="wow-warrior-dungeon-note">${escapeHtml(dungeon.note)}</p>` : ''}<section class="wow-warrior-dungeon-why">${bossSummary}${dropSection}${questList}</section></div></details><section class="wow-warrior-dungeon-checklist" aria-label="${escapeHtml(dungeon.name)} preparation checklist"><h6>Preparation checklist</h6>${checklist}</section></article>`;
+      ? `<h6>${data.className === 'Shaman' ? 'Shaman Equipment' : 'Warrior Loot'}</h6><ul class="wow-warrior-dungeon-items">${itemRows}</ul>`
+      : data.className === 'Shaman'
+        ? '<p class="wow-warrior-dungeon-missing">No verified Shaman-relevant equipment is recorded for this dungeon and specialization.</p>'
+        : '<p class="wow-warrior-dungeon-missing">No Warrior-relevant drops are verified for this dungeon and specialization.</p>';
+    const entrance = data.className === 'Shaman'
+      ? (dungeon.entrance ? `<div><dt>Entrance</dt><dd>${escapeHtml(dungeon.entrance)}</dd></div>` : '')
+      : `<div><dt>Entrance</dt><dd>${escapeHtml(dungeon.entrance || 'No verified entrance directions are recorded.')}</dd></div>`;
+    return `<article class="wow-warrior-dungeon-card${state === 'available' ? ' is-recommended' : ' is-upcoming'}${runCompleted ? ' is-run-complete' : ''}"><details class="wow-warrior-dungeon-details"><summary><span><small>${state === 'available' ? 'Recommended at your level' : 'Coming up'}</small><strong>${escapeHtml(dungeon.name)}</strong></span><span class="wow-warrior-dungeon-range">Levels ${escapeHtml(dungeon.levelRange)}</span></summary><div class="wow-warrior-dungeon-detail-content"><dl><div><dt>Location</dt><dd>${escapeHtml(dungeon.location || 'No verified location is recorded.')}</dd></div>${entrance}</dl><p class="wow-warrior-dungeon-access"><strong>${escapeHtml(data.faction)}:</strong> Quest list availability only; instance entry restrictions are not recorded.</p>${dungeon.note ? `<p class="wow-warrior-dungeon-note">${escapeHtml(dungeon.note)}</p>` : ''}<section class="wow-warrior-dungeon-why">${bossSummary}${dropSection}${questList}</section></div></details>${data.className === 'Shaman' ? '' : `<section class="wow-warrior-dungeon-checklist" aria-label="${escapeHtml(dungeon.name)} preparation checklist"><h6>Preparation checklist</h6>${checklist}</section>`}</article>`;
   };
   const cardGrid = (dungeons, state) => dungeons.length
     ? `<div class="wow-warrior-dungeon-grid">${dungeons.map(dungeon => renderDungeon(dungeon, state)).join('')}</div>`
@@ -1389,7 +1457,17 @@ function renderWarriorDungeonPreparation(data, progress, escapeHtml) {
   const preparation = data.preparation
     ? `<section class="wow-warrior-dungeon-preparation"><h4>Before You Enter · ${escapeHtml(data.specializationName)} · ${escapeHtml(data.preparation.label)}</h4><p>${escapeHtml(data.preparation.advice)}</p></section>`
     : '<p class="wow-warrior-dungeon-empty">No verified preparation advice is recorded for this specialization.</p>';
-  return `<div class="wow-warrior-dungeons" data-warrior-dungeons><p class="wow-warrior-dungeon-intro">Dungeon suggestions update with your level and specialization. Recommended ranges are guide ranges, not an entry-level guarantee.</p>${preparation}<section class="wow-warrior-dungeon-section"><h4>Recommended now <span>Level ${data.level}</span></h4>${cardGrid(data.available, 'available')}</section><section class="wow-warrior-dungeon-section is-upcoming"><h4>Coming up</h4>${cardGrid(data.comingUp, 'upcoming')}</section><p class="wow-warrior-dungeon-disclosure">Quest availability is filtered by faction when quest records exist. A missing location, quest, boss, or item record is a data gap, not evidence that none exists.</p></div>`;
+  const otherItems = data.elsewhere?.length ? `<section class="wow-warrior-dungeon-section"><h4>Other verified acquisition paths</h4><ul class="wow-warrior-dungeon-items">${data.elsewhere.map(item => {
+    const req = Number.isFinite(item.requiredLevel) ? `Level ${item.requiredLevel}${data.level < item.requiredLevel ? ' · not equippable yet' : ' · equip eligible'}` : 'Item level requirement not listed';
+    const questGate = Number.isFinite(item.questRequiredLevel) ? ` · Quest unlock requirement: Level ${item.questRequiredLevel}${data.level < item.questRequiredLevel ? ' · not available yet' : ' · level eligible'}` : '';
+    const name = item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>` : escapeHtml(item.name);
+    const questLinks = (item.questRecords || []).map(quest => `<a href="${escapeHtml(quest.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(quest.name)}</a>`).join(', ');
+    return `<li data-equipment-id="${escapeHtml(item.id)}"><strong>${name}</strong><small><b>Slot:</b> ${escapeHtml(item.slot)} · <b>Stats:</b> ${escapeHtml((item.attributes || []).join(' · '))} · <b>Acquisition:</b> ${escapeHtml(item.acquisition)}${questLinks ? ` · <b>Quest:</b> ${questLinks}` : ''} · <b>Equip requirement:</b> ${escapeHtml(req)}${questGate}${item.faction ? ` · <b>Faction:</b> ${escapeHtml(item.faction)}` : ''}</small></li>`;
+  }).join('')}</ul></section>` : '';
+  const intro = data.className === 'Shaman'
+    ? 'Dungeon suggestions update with your level, faction and specialization. Recommended ranges are guide ranges, not an entry-level guarantee.'
+    : 'Dungeon suggestions update with your level and specialization. Recommended ranges are guide ranges, not an entry-level guarantee.';
+  return `<div class="wow-warrior-dungeons" data-warrior-dungeons><p class="wow-warrior-dungeon-intro">${intro}</p>${preparation}<section class="wow-warrior-dungeon-section"><h4>Recommended now <span>Level ${data.level}</span></h4>${cardGrid(data.available, 'available')}</section><section class="wow-warrior-dungeon-section is-upcoming"><h4>Coming up</h4>${cardGrid(data.comingUp, 'upcoming')}</section>${otherItems}<p class="wow-warrior-dungeon-disclosure">Quest availability is filtered by faction when quest records exist. A missing location, quest, boss, or item record is a data gap, not evidence that none exists.</p></div>`;
 }
 
 export function renderLevelingCompanion({ classId, currentLevel = 1, selectedSpecialization = '', guideData = {}, progressionEngine = {}, escapeHtml = escapeText, storage } = {}) {
@@ -1408,7 +1486,7 @@ export function renderLevelingCompanion({ classId, currentLevel = 1, selectedSpe
   const levelControl = classId === 'warrior'
     ? `<div class="wow-companion-level-stepper"><button type="button" data-companion-level-step="-1"${state.level <= 1 ? ' disabled' : ''}>← Previous</button>${levelSlider}<button type="button" data-companion-level-step="1"${state.level >= 60 ? ' disabled' : ''}>Next →</button></div>`
     : levelSlider;
-  const checklistProgress = classId === 'warrior' ? loadWarriorChecklistProgress(storage) : [];
+  const checklistProgress = ['warrior', 'shaman'].includes(classId) ? loadWarriorChecklistProgress(storage, classId) : [];
   const dungeonProgress = classId === 'warrior' ? loadWarriorDungeonProgress(storage) : {};
   return `<section class="wow-leveling-companion" data-leveling-companion data-class-id="${escapeHtml(classId)}" style="--class-accent:${escapeHtml(classRecord.color || '#c79c6e')}" aria-labelledby="${prefix}-companion-title"><header><div><p class="wow-companion-kicker">Field guide · ${escapeHtml(classRecord.name || classId)}</p><h2 id="${prefix}-companion-title">${title}</h2></div><span data-companion-level-badge>Level ${state.level}</span></header><div class="wow-companion-controls"><label for="${prefix}-companion-level">Current level <output data-companion-level>${state.level}</output></label>${levelControl}${specializationControl}</div><div class="wow-companion-tabs" role="tablist" aria-label="${escapeHtml(classRecord.name || classId)} companion guide">${tabs}</div><div class="wow-companion-panel" id="${prefix}-companion-panel" role="tabpanel" tabindex="0" aria-labelledby="${prefix}-companion-tab-${state.tab}" data-companion-panel>${renderPanel(state, guideData, escapeHtml, progressionEngine, storage, 'all', 'mining-blacksmithing', checklistProgress, 'all', dungeonProgress)}</div><span class="visually-hidden" data-companion-status role="status" aria-live="polite"></span></section>`;
 }
