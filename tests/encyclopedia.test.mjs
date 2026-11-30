@@ -3289,6 +3289,11 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.ok(panel.levelBandGuidance.quests.every(quest => quest.factions.includes(faction)));
     assert.ok(panel.levelBandGuidance.equipment.every(item => item.specializations.includes(spec) && (!item.faction || item.faction === faction)));
     assert.ok(panel.levelBandGuidance.dungeons.every(dungeon => dungeon.minLevel <= dungeon.maxLevel));
+    assert.ok(panel.routeStops.length, `route stops are recorded at level ${level} for ${faction}`);
+    assert.ok(panel.routeStops.every(stop => stop.factions.includes(faction) && stop.hub && stop.questNote && stop.travelAdvice && stop.moveOnWhen));
+    assert.ok(panel.routeStops.every(stop => stop.classQuests.every(quest => quest.factions.includes(faction))));
+    assert.ok(panel.routeStops.every(stop => stop.quests.every(quest => !quest.faction || quest.faction === faction)));
+    assert.ok(panel.routeStops.every(stop => stop.equipment.every(item => !item.faction || item.faction === faction)));
   }
   for (const band of wowPack.shamanLeveling.levelBands) for (const [spec, rec] of Object.entries(band.specializations)) {
     assert.ok(rec.sourceIds?.length || band.sourceIds.length, `${band.minLevel}-${band.maxLevel} ${spec} recommendation retains source attribution`);
@@ -3296,6 +3301,14 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.ok(rec.equipmentIds.every(id => wowPack.shamanEquipment.items.some(item => item.id === id)), 'equipment references resolve to canonical item records');
     assert.ok(rec.dungeonIds.every(id => wowPack.shamanLeveling.dungeons.some(dungeon => dungeon.id === id)), 'dungeon references resolve to canonical dungeon records');
   }
+  const shamanRouteStops = wowPack.shamanLeveling.routeStops;
+  const recordedDungeons = new Set([...wowPack.dungeons, ...dungeonPrepData.dungeons, ...wowPack.shamanLeveling.dungeons].map(dungeon => dungeon.id));
+  assert.ok(shamanRouteStops.every(stop => stop.dungeonIds.every(id => recordedDungeons.has(id))), 'route dungeon links resolve to existing records');
+  assert.ok(shamanRouteStops.every(stop => stop.equipmentIds.every(id => wowPack.shamanEquipment.items.some(item => item.id === id))), 'route equipment links resolve to existing Shaman records');
+  assert.ok(shamanRouteStops.every(stop => stop.questReferenceIds.every(id => wowPack.shamanEquipment.questReferences.some(quest => quest.id === id))), 'route quest links resolve to existing quest records');
+  assert.ok(wowPack.shamanLeveling.sourceIds.every(id => wowPack.sources.some(source => source.id === id)), 'route source metadata resolves');
+  assert.ok(!shamanRouteStops.some(stop => stop.factions.includes('Alliance') && stop.races?.includes('Skyborne')), 'Skyborne Shaman starting route is Horde only');
+  assert.ok(shamanRouteStops.some(stop => stop.id === 'zephras-isle' && stop.factions.includes('Horde') && stop.races?.includes('Skyborne')));
   const alliance = render(20, 'Alliance', 'restoration');
   const alliancePanel = module.getCompanionPanel({ classId: 'shaman', faction: 'Alliance', specializationId: 'restoration', level: 20, tab: 'leveling' }, guideData).warriorLeveling;
   assert.equal(alliancePanel.faction, 'Alliance');
