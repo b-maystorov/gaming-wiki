@@ -3282,9 +3282,25 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.match(html, /Mana pacing|two-handed melee progression|group healing and slower solo play/);
     assert.match(html, /Track milestones manually; level eligibility does not mean a quest is complete/);
     assert.doesNotMatch(html, /data-warrior-checklist-task="shaman-quest-[^"]+" checked/, 'eligible Shaman quests are never auto-completed');
+    assert.match(html, new RegExp(`${spec === 'restoration' ? 'Restoration' : spec === 'elemental' ? 'Elemental' : 'Enhancement'} · Levels ${level <= 20 ? '1–20' : level <= 40 ? '21–40' : level < 60 ? '41–59' : '60–60'}`));
+    const panel = module.getCompanionPanel({ classId: 'shaman', faction, specializationId: spec, level, tab: 'leveling' }, guideData).warriorLeveling;
+    assert.equal(panel.levelBand.minLevel, level <= 20 ? 1 : level <= 40 ? 21 : level < 60 ? 41 : 60);
+    assert.ok(panel.levelBandGuidance.text && panel.levelBandGuidance.preparation);
+    assert.ok(panel.levelBandGuidance.quests.every(quest => quest.factions.includes(faction)));
+    assert.ok(panel.levelBandGuidance.equipment.every(item => item.specializations.includes(spec) && (!item.faction || item.faction === faction)));
+    assert.ok(panel.levelBandGuidance.dungeons.every(dungeon => dungeon.minLevel <= dungeon.maxLevel));
+  }
+  for (const band of wowPack.shamanLeveling.levelBands) for (const [spec, rec] of Object.entries(band.specializations)) {
+    assert.ok(rec.sourceIds?.length || band.sourceIds.length, `${band.minLevel}-${band.maxLevel} ${spec} recommendation retains source attribution`);
+    assert.ok(rec.questIds.every(id => wowPack.shamanLeveling.classQuests.some(quest => quest.id === id)), 'quest references resolve to canonical Shaman quest records');
+    assert.ok(rec.equipmentIds.every(id => wowPack.shamanEquipment.items.some(item => item.id === id)), 'equipment references resolve to canonical item records');
+    assert.ok(rec.dungeonIds.every(id => wowPack.shamanLeveling.dungeons.some(dungeon => dungeon.id === id)), 'dungeon references resolve to canonical dungeon records');
   }
   const alliance = render(20, 'Alliance', 'restoration');
-  assert.equal(module.getCompanionPanel({ classId: 'shaman', faction: 'Alliance', specializationId: 'restoration', level: 20, tab: 'leveling' }, guideData).warriorLeveling.faction, 'Alliance');
+  const alliancePanel = module.getCompanionPanel({ classId: 'shaman', faction: 'Alliance', specializationId: 'restoration', level: 20, tab: 'leveling' }, guideData).warriorLeveling;
+  assert.equal(alliancePanel.faction, 'Alliance');
+  assert.ok(alliancePanel.levelBandGuidance.equipment.some(item => item.id === 'shaman-staff-of-westfall'));
+  assert.ok(!alliancePanel.levelBandGuidance.equipment.some(item => item.id === 'shaman-crescent-staff'));
   assert.match(alliance, /Hervdana Saegrund/);
   assert.match(alliance, /Westfall/);
   assert.doesNotMatch(alliance, /Brine/);
@@ -3293,6 +3309,11 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
   assert.match(horde, /Brine/);
   assert.match(horde, /Silverpine Forest/);
   assert.doesNotMatch(horde, /Hervdana Saegrund/);
+  const enhancement = module.getCompanionPanel({ classId: 'shaman', faction: 'Horde', specializationId: 'enhancement', level: 30, tab: 'leveling' }, guideData).warriorLeveling;
+  const elemental = module.getCompanionPanel({ classId: 'shaman', faction: 'Horde', specializationId: 'elemental', level: 30, tab: 'leveling' }, guideData).warriorLeveling;
+  assert.ok(enhancement.levelBandGuidance.equipment.some(item => item.specializations.includes('enhancement')));
+  assert.ok(elemental.levelBandGuidance.equipment.every(item => item.specializations.includes('elemental')));
+  assert.notEqual(enhancement.levelBandGuidance.text, elemental.levelBandGuidance.text, 'specialization selection updates the recommendations');
   assert.match(render(30, 'Alliance', 'elemental'), /shaman-quest-call-of-air/);
   assert.match(render(40, 'Horde', 'enhancement'), /Razorfen Kraul/);
   assert.match(render(50, 'Alliance', 'restoration'), /Sunken Temple/);
