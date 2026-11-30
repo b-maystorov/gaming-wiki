@@ -1953,6 +1953,50 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
   assert.match(noEquipmentHtml, /No verified Elemental Shaman item recommendations match Alliance/);
 });
 
+test('Shaman guide UI renders every tab for all specializations and requested level milestones', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const shaman = wowPack.classes.find(record => record.id === 'shaman');
+  const guideData = {
+    classRecord: shaman,
+    shamanGuide: wowPack.shamanGuide,
+    shamanEquipment: wowPack.shamanEquipment,
+    shamanLeveling: wowPack.shamanLeveling,
+    shamanCombat: wowPack.shamanCombat,
+    shamanProfessions: wowPack.shamanProfessions,
+    raceCombinations: wowPack.raceCombinations,
+    talentClass: wowClientData.classes.find(record => record.id === 'shaman'),
+    combatCatalog: wowClientData,
+    dungeons: wowPack.dungeons,
+    dungeonIndex: wowPack.warriorLeveling.dungeons,
+    dungeonPreparation: dungeonPrepData
+  };
+  const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
+  const expectedContent = {
+    overview: 'wow-shaman-overview', stats: 'wow-stats-guide', talents: 'wow-companion-tree',
+    combat: 'wow-shaman-combat', gear: 'wow-shaman-gear-guide', leveling: 'data-warrior-leveling-guide',
+    dungeons: 'wow-shaman-dungeons', professions: 'data-warrior-professions', 'gold-farming': 'wow-gold-farming'
+  };
+  for (const level of [15, 35, 60]) for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const tab of tabs) {
+    const storage = { getItem(key) {
+      return key.endsWith(`:shaman:${specializationId}`)
+        ? JSON.stringify({ level, faction: 'Alliance', specializationId, tab }) : null;
+    } };
+    const html = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: level, selectedSpecialization: specializationId, guideData, storage });
+    assert.ok(html.includes('wow-shaman-companion'), 'Shaman receives its presentation scope');
+    assert.ok(html.includes(`data-companion-tab="${tab}"`), `${tab} remains in the tab navigation`);
+    assert.ok(html.includes(expectedContent[tab]), `${specializationId} renders ${tab} at level ${level}`);
+    assert.ok(html.includes(`${level}`));
+  }
+  const warrior = module.renderLevelingCompanion({ classId: 'warrior', guideData: { classRecord: wowPack.classes.find(record => record.id === 'warrior') } });
+  assert.doesNotMatch(warrior, /wow-shaman-companion/, 'Shaman presentation overrides do not affect Warrior markup');
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-companion-panel \{ color:#d3dee7; font-size:\.96rem; line-height:1\.58; \}/);
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-companion-tree-name \{ font-size:\.68rem; line-height:1\.3; \}/);
+  assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-shaman-companion \.wow-warrior-profession-combinations \{ grid-template-columns:1fr; \}/);
+  assert.match(portalStyles, /\.wow-shaman-companion :is\([\s\S]*?\.wow-warrior-leveling-details > summary\):focus-visible/, 'Shaman expandable sections have visible keyboard focus');
+  assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-shaman-companion \.wow-stat-row \{ grid-template-columns:2rem minmax\(0,1fr\);/);
+  assert.match(portalStyles, /\.wow-shaman-guide \.wow-companion-tabs \[role="tab"\]\[aria-selected="true"\]/, 'active tabs are visible');
+});
+
 test('Shaman combat and totem guidance filters abilities, quest gates and ranks by specialization and level', async () => {
   const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(record => record.id === 'shaman');

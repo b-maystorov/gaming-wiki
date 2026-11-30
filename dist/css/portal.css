@@ -1882,3 +1882,67 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
   .wow-warrior-guide .wow-warrior-combat *::before,
   .wow-warrior-guide .wow-warrior-combat *::after { scroll-behavior:auto; animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+/* Shaman tabs share the Warrior components; lift only their compact guide copy to a readable size. */
+.wow-shaman-companion .wow-companion-panel { color:#d3dee7; font-size:.96rem; line-height:1.58; }
+.wow-shaman-companion .wow-companion-panel > h3 { margin-bottom:.85rem; font-size:1.2rem; }
+.wow-shaman-companion .wow-companion-tabs [role="tab"] { min-height:44px; padding-inline:.75rem; font-size:.9rem; }
+.wow-shaman-companion .wow-companion-controls label { font-size:.9rem; }
+.wow-shaman-companion .wow-shaman-overview-card { padding:.9rem; }
+.wow-shaman-companion .wow-shaman-overview-card h4 { font-size:1.05rem; }
+.wow-shaman-companion .wow-shaman-overview-card p,.wow-shaman-companion .wow-shaman-overview-card dd { font-size:.96rem; line-height:1.58; }
+.wow-shaman-companion .wow-shaman-overview-card .wow-companion-kicker { font-size:.82rem; }
+.wow-shaman-companion .wow-stats-guide h4 { font-size:1rem; }
+.wow-shaman-companion .wow-stat-section-heading > span,.wow-shaman-companion .wow-stat-priority-group h4 { font-size:.9rem; }
+.wow-shaman-companion .wow-stat-priority-note,.wow-shaman-companion .wow-stat-threshold-note { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-stat-priority-group li { grid-template-columns:1.75rem minmax(6rem,.8fr) minmax(3.5rem,1fr); min-height:2.5rem; font-size:.94rem; }
+.wow-shaman-companion .wow-stat-priority-rank { width:1.55rem; height:1.55rem; font-size:.78rem; }
+.wow-shaman-companion .wow-stat-row { min-height:3.6rem; }
+.wow-shaman-companion .wow-stat-row strong { font-size:.92rem; }
+.wow-shaman-companion .wow-stat-row > span:last-child,.wow-shaman-companion .wow-stat-explanation summary,.wow-shaman-companion .wow-stat-explanation p,.wow-shaman-companion .wow-stat-upgrade p { font-size:.92rem; line-height:1.55; }
+.wow-shaman-companion .wow-companion-tree > header h4 { font-size:.92rem; }
+.wow-shaman-companion .wow-companion-tree > header span { font-size:.82rem; }
+.wow-shaman-companion .wow-companion-tree-icon strong { min-width:1.5rem; font-size:.72rem; }
+.wow-shaman-companion .wow-companion-tree-name { font-size:.68rem; line-height:1.3; }
+.wow-shaman-companion .wow-companion-talent-detail h4 { font-size:1rem; }
+.wow-shaman-companion .wow-companion-talent-detail-heading p,.wow-shaman-companion .wow-companion-talent-detail > p,.wow-shaman-companion .wow-companion-talent-detail ol,.wow-shaman-companion .wow-companion-tree-lock-note { font-size:.92rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-disclosure { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step-content > details { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step details p,.wow-shaman-companion .wow-shaman-combat .wow-shaman-totem-card > p { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-combat .wow-shaman-totem-card details,.wow-shaman-companion .wow-shaman-combat .wow-shaman-totem-card summary { font-size:.94rem; line-height:1.5; }
+.wow-shaman-companion .wow-shaman-combat .wow-shaman-totem-status { font-size:.92rem; }
+.wow-shaman-companion .wow-warrior-leveling-toolbar h4,.wow-shaman-companion .wow-warrior-leveling-section h4 { font-size:1rem; }
+.wow-shaman-companion .wow-warrior-leveling-toolbar p,.wow-shaman-companion .wow-warrior-leveling-note,.wow-shaman-companion .wow-warrior-leveling-empty { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-warrior-leveling-toolbar label,.wow-shaman-companion .wow-warrior-leveling-toolbar select { font-size:.92rem; }
+.wow-shaman-companion .wow-warrior-leveling-section > h4 span,.wow-shaman-companion .wow-warrior-level-zone > div span { font-size:.88rem; }
+.wow-shaman-companion .wow-warrior-level-zone { padding:.7rem .8rem; }
+.wow-shaman-companion .wow-warrior-level-zone h5 { font-size:1rem; }
+.wow-shaman-companion .wow-warrior-level-zone p,.wow-shaman-companion .wow-warrior-level-zone small,.wow-shaman-companion .wow-warrior-dungeon-list li,.wow-shaman-companion .wow-warrior-milestone-list li p { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-warrior-milestone-list li span { font-size:.9rem; }
+.wow-shaman-companion .wow-warrior-checklist-heading h4,.wow-shaman-companion .wow-warrior-checklist-heading p,.wow-shaman-companion .wow-warrior-checklist-progress,.wow-shaman-companion .wow-warrior-checklist-group summary { font-size:.94rem; line-height:1.5; }
+.wow-shaman-companion .wow-warrior-checklist-item .wow-warrior-checklist-copy strong { font-size:.96rem; }
+.wow-shaman-companion .wow-warrior-checklist-item .wow-warrior-checklist-copy small { font-size:.9rem; line-height:1.5; }
+.wow-shaman-companion .wow-warrior-class-quest-details summary,.wow-shaman-companion .wow-warrior-class-quest-details dt,.wow-shaman-companion .wow-warrior-class-quest-details dd { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-warrior-professions-intro h4,.wow-shaman-companion .wow-warrior-profession-section h4 { font-size:1rem; }
+.wow-shaman-companion .wow-warrior-professions-intro > span,.wow-shaman-companion .wow-warrior-profession-disclosure,.wow-shaman-companion .wow-warrior-profession-section > p { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-warrior-profession-card { padding:.8rem .9rem; }
+.wow-shaman-companion .wow-warrior-profession-choice strong { font-size:.94rem; }
+.wow-shaman-companion .wow-warrior-profession-choice small,.wow-shaman-companion .wow-warrior-profession-selected { font-size:.84rem; }
+.wow-shaman-companion .wow-warrior-profession-card > p,.wow-shaman-companion .wow-warrior-profession-recipe p,.wow-shaman-companion .wow-warrior-profession-materials { font-size:.92rem; line-height:1.55; }
+.wow-shaman-companion .wow-warrior-profession-section table { font-size:.9rem; }
+.wow-shaman-companion .wow-warrior-profession-section thead th,.wow-shaman-companion .wow-warrior-profession-section tbody th small { font-size:.84rem; }
+.wow-shaman-companion .wow-warrior-profession-section th,.wow-shaman-companion .wow-warrior-profession-section td { padding:.55rem .6rem; }
+.wow-shaman-companion .wow-gold-farming { font-size:.96rem; line-height:1.58; }
+.wow-shaman-companion .wow-gold-disclosure,.wow-shaman-companion .wow-gold-band,.wow-shaman-companion .wow-gold-other,.wow-shaman-companion .wow-gold-shaman-focus,.wow-shaman-companion .wow-gold-upcoming { padding:.9rem 1rem; font-size:.94rem; }
+.wow-shaman-companion .wow-gold-card { padding:.85rem .95rem; }
+.wow-shaman-companion .wow-gold-card h5 { font-size:1.05rem; }
+.wow-shaman-companion .wow-gold-card .wow-gold-level,.wow-shaman-companion .wow-gold-card dt { font-size:.88rem; }
+.wow-shaman-companion .wow-gold-card details summary,.wow-shaman-companion .wow-gold-card details p,.wow-shaman-companion .wow-gold-rate,.wow-shaman-companion .wow-gold-empty,.wow-shaman-companion .wow-gold-other li,.wow-shaman-companion .wow-gold-upcoming li { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion :is(.wow-shaman-gear-details > summary,.wow-shaman-dungeon-details > summary,.wow-shaman-totem-card summary,.wow-warrior-class-quest-details summary,.wow-warrior-leveling-details > summary):focus-visible { outline:2px solid #a8d5fa; outline-offset:2px; border-radius:3px; }
+@media(max-width:760px) {
+  .wow-shaman-companion .wow-stat-row { grid-template-columns:2rem minmax(0,1fr); gap:.35rem .55rem; }
+  .wow-shaman-companion .wow-stat-row strong,.wow-shaman-companion .wow-stat-row > span:last-child { grid-column:2; }
+  .wow-shaman-companion .wow-stat-row strong { align-self:end; }
+  .wow-shaman-companion .wow-stat-row > span:last-child { align-self:start; }
+  .wow-shaman-companion .wow-warrior-profession-combinations { grid-template-columns:1fr; }
+}
