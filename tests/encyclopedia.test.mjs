@@ -3523,10 +3523,15 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   };
   const getDungeon = (level, specializationId, faction = 'Alliance') => module.buildShamanDungeonPreparation({ level, specializationId, faction }, guideData);
 
-  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [25, 40, 55, 60]) {
+  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [15, 30, 45, 60]) {
     const view = getDungeon(level, specializationId);
     assert.equal(view.level, level);
     assert.equal(view.specializationId, specializationId);
+    assert.ok(view.sourceIds.length, `${specializationId} dungeon advice preserves source metadata`);
+    assert.ok(view.preparation.advice.length > 20);
+    assert.ok(view.available.every(item => item.minLevel <= level && item.maxLevel >= level), `level ${level} only shows in-range dungeons as available`);
+    assert.ok(view.comingUp.every(item => item.minLevel > level), `level ${level} upcoming list is future-only`);
+    assert.ok(view.available.every((item, index, list) => index === 0 || list[index - 1].minLevel <= item.minLevel), 'currently relevant dungeons sort by suggested starting level');
     for (const dungeon of [...view.available, ...view.comingUp]) {
       for (const item of dungeon.equipment) {
         assert.ok(wowPack.shamanEquipment.items.some(record => record.id === item.equipmentId), `${item.name} reuses Shaman equipment ID`);
@@ -3534,6 +3539,11 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
         assert.ok(!item.faction || item.faction === view.faction);
       }
     }
+  }
+  for (const faction of ['Alliance', 'Horde']) for (const specializationId of ['elemental', 'enhancement', 'restoration']) {
+    const view = getDungeon(30, specializationId, faction);
+    assert.ok([...view.available, ...view.comingUp].every(dungeon => dungeon.quests.every(quest => !quest.factions?.length || quest.factions.includes(faction))), `${faction} quests are filtered: ${[...view.available, ...view.comingUp].flatMap(dungeon => dungeon.quests.filter(quest => quest.factions?.length && !quest.factions.includes(faction)).map(quest => `${dungeon.id}/${quest.id}:${quest.factions.join(',')}`)).join('; ')}`);
+    assert.ok([...view.available, ...view.comingUp].every(dungeon => dungeon.equipment.every(item => !item.faction || item.faction === faction)), `${faction} equipment is filtered`);
   }
 
   const blackmawCaster = getDungeon(55, 'elemental').available.find(item => item.id === 'blackmaw-hold');
@@ -3575,8 +3585,21 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.ok(!getDungeon(18, 'enhancement', 'Horde').available.some(item => item.id === 'hall-of-thanes'), 'faction changes the dungeon list');
 
   const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
+  const savedProgress = { 'blackmaw-hold:run': true, 'blackmaw-hold:quests': false, 'blackmaw-hold:gear': true };
+  assert.equal(module.saveShamanDungeonProgress(savedProgress, storage), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadShamanDungeonProgress(storage))), savedProgress);
+  assert.equal(storage.values.has(module.WARRIOR_DUNGEON_PROGRESS_STORAGE_KEY), false, 'Shaman dungeon progress uses a separate key');
   storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 55, faction: 'Alliance', tab: 'dungeons', specializationId: 'elemental' }));
   const rendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 55, selectedSpecialization: 'elemental', guideData, storage });
+  assert.match(rendered, /data-shaman-dungeon-task="blackmaw-hold:run" checked/);
+  assert.match(rendered, /Suggested 50–60/);
+  assert.match(rendered, /Suggested range is not an instance entry requirement/);
+  assert.match(rendered, /<details class="wow-warrior-dungeon-details wow-shaman-dungeon-details"><summary>Preparation, quests and drops<\/summary>/);
+  assert.match(rendered, /In suggested range/);
+  assert.match(rendered, /Lightning Bolt as your main cast/);
+  assert.match(portalStyles, /\.wow-shaman-dungeons \{ gap:\.9rem; font-size:\.94rem; line-height:1\.55; \}/, 'Shaman dungeon copy has readable body size and line spacing');
+  assert.match(portalStyles, /\.wow-shaman-dungeon-details > summary:focus-visible/, 'native expandable details retain a visible keyboard focus indicator');
+  assert.match(portalStyles, /@media\(max-width:580px\) \{\s*\.wow-warrior-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/, 'Shaman cards reuse the single-column mobile dungeon layout');
   assert.match(rendered, /Robes of Dark Summons[\s\S]*?Equip requirement:<\/b> Level 54 · eligible now/);
   assert.match(rendered, /Therazane(?:&#39;|')s Touch[\s\S]*?Alterac Valley reputation vendor/);
   assert.match(rendered, /Faction:<\/b> Alliance/);
@@ -3586,6 +3609,10 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.match(earlyRendered, /Royal Seal of Eldre(?:&#39;|')Thalas[\s\S]*?Quest unlock requirement: Level 54 · not available yet/);
   assert.match(earlyRendered, /Frost Shock and You/);
   assert.doesNotMatch(rendered, /Sources:/, 'linked data retains URLs without repetitive visible source labels');
+  storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 55, faction: 'Alliance', tab: 'dungeons', specializationId: 'restoration' }));
+  const switchedRendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 55, selectedSpecialization: 'restoration', guideData, storage });
+  assert.match(switchedRendered, /data-shaman-dungeon-task="blackmaw-hold:run" checked/, 'saved preparation remains after specialization changes');
+  assert.match(switchedRendered, /Healing Wave for a single target/);
   storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 40, faction: 'Alliance', tab: 'dungeons', specializationId: 'restoration' }));
   const questRendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 40, selectedSpecialization: 'restoration', guideData, storage });
   assert.match(questRendered, /Tome of Twilight[\s\S]*?minimum level 39[\s\S]*?Kill Nar&#39;gurk/);
