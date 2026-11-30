@@ -1191,6 +1191,7 @@ function renderStatsGuide(statsGuide, priority, escapeHtml) {
 export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeHtml) {
   const items = gearGuide.items || [];
   const classLabel = gearGuide.classLabel || 'Warrior';
+  const isShaman = classLabel === 'Shaman';
   const visibleItems = selectedFilter === 'all' ? items : items.filter(item => item.category === selectedFilter);
   const categories = [
     ['all', 'All'],
@@ -1221,9 +1222,11 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
     const availabilityText = hasRequirement ? `Available at ${requirement}` : Number.isFinite(item.availabilityLevel)
       ? `Source available from level ${item.availabilityLevel}`
       : 'Source level not listed';
-    const status = !hasRequirement ? availabilityLevel != null && level < availabilityLevel
-      ? `Upcoming · ${availabilityText}; item requirement unverified` : 'Item requirement unverified'
-      : level >= availabilityLevel ? `Available now · ${availabilityText}` : `Upcoming · ${availabilityText}`;
+    const status = isShaman
+      ? hasRequirement ? level >= item.requiredLevel ? 'Level requirement met' : `Upcoming · requires level ${item.requiredLevel}` : 'Item requirement unverified'
+      : !hasRequirement ? availabilityLevel != null && level < availabilityLevel
+        ? `Upcoming · ${availabilityText}; item requirement unverified` : 'Item requirement unverified'
+        : level >= availabilityLevel ? `Available now · ${availabilityText}` : `Upcoming · ${availabilityText}`;
     const itemName = item.sourceUrl
       ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>`
       : escapeHtml(item.name);
@@ -1234,14 +1237,26 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
     const questLinks = item.questIds?.map(id => gearGuide.questReferences?.find(quest => quest.id === id && (!quest.faction || quest.faction === gearGuide.faction)))
       .filter(Boolean);
     const questLinkRow = questLinks?.length ? `<p><strong>Related quest</strong> ${questLinks.map(quest => `<a href="${escapeHtml(quest.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(quest.name)}</a>`).join(' · ')}</p>` : '';
+    if (isShaman) {
+      const specializationNames = (item.specializations || []).map(id => ({ elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration' }[id] || id));
+      const guideTiming = Number.isFinite(item.availabilityLevel)
+        ? `<span><strong>Guide timing</strong>Level ${item.availabilityLevel} (not an item requirement)</span>` : '';
+      const proficiency = item.proficiencyRequirement
+        ? `<span><strong>Class proficiency</strong>${escapeHtml(item.proficiencyRequirement)}</span>` : '';
+      const recommendationBracket = item.recommendationBracket
+        ? `<span><strong>Guide bracket</strong>${escapeHtml(item.recommendationBracket)}</span>` : '';
+      const details = [recommendationBracket, Number.isFinite(item.itemLevel) ? `<span><strong>Item level</strong>${item.itemLevel}</span>` : '',
+        dungeonLink, questLinkRow, explanation].filter(Boolean).join('');
+      return `<article class="wow-warrior-gear-item wow-shaman-gear-item" data-gear-category="${escapeHtml(item.category)}" data-gear-slot="${escapeHtml(item.slot)}"><header><h5>${itemName}</h5><span>${escapeHtml(status)}</span></header><div class="wow-warrior-gear-item-facts"><span><strong>Slot</strong>${escapeHtml(item.slot)}</span><span><strong>Required level</strong>${escapeHtml(hasRequirement ? requirement : 'Not verified in item record')}</span>${guideTiming}${proficiency}<span><strong>Suitable for</strong>${escapeHtml(specializationNames.join(' · ') || 'Not recorded')}</span></div><p><strong>Important stats</strong> ${escapeHtml(item.attributes?.join(' · ') || 'No item attributes are recorded.')}</p><p><strong>Acquisition</strong> ${escapeHtml(item.acquisition || 'Acquisition method not recorded.')}</p>${details ? `<details class="wow-shaman-gear-details"><summary>More details</summary><div>${details}</div></details>` : ''}</article>`;
+    }
     return `<article class="wow-warrior-gear-item" data-gear-category="${escapeHtml(item.category)}" data-gear-slot="${escapeHtml(item.slot)}"><header><h5>${itemName}</h5><span>${escapeHtml(status)}</span></header><div class="wow-warrior-gear-item-facts"><span><strong>Required level</strong>${escapeHtml(requirement)}</span>${!hasRequirement && Number.isFinite(item.availabilityLevel) ? `<span><strong>Source level</strong>${item.availabilityLevel} (item requirement not listed)</span>` : ''}<span><strong>Slot</strong>${escapeHtml(item.slot)}</span>${bracket}${Number.isFinite(item.itemLevel) ? `<span><strong>Item level</strong>${item.itemLevel}</span>` : ''}</div><p><strong>Relevant attributes</strong> ${escapeHtml(item.attributes?.join(' · ') || 'No item attributes are recorded.')}</p><p><strong>Obtain</strong> ${escapeHtml(item.acquisition || 'Acquisition method not recorded.')}</p>${dungeonLink}${questLinkRow}${explanation}</article>`;
   };
   const groupLevel = item => Number.isFinite(item.requiredLevel) ? item.requiredLevel
-    : Number.isFinite(item.availabilityLevel) ? item.availabilityLevel : null;
+    : !isShaman && Number.isFinite(item.availabilityLevel) ? item.availabilityLevel : null;
   const groups = [
     ['available', 'Available now', visibleItems.filter(item => Number.isFinite(item.requiredLevel) && item.requiredLevel <= level).sort((left, right) => left.requiredLevel - right.requiredLevel)],
     ['upcoming', 'Upcoming upgrades', visibleItems.filter(item => groupLevel(item) != null && groupLevel(item) > level).sort((left, right) => groupLevel(left) - groupLevel(right))],
-    ['unknown', 'Item requirements unverified', visibleItems.filter(item => !Number.isFinite(item.requiredLevel) && !(Number.isFinite(item.availabilityLevel) && item.availabilityLevel > level))]
+    ['unknown', isShaman ? 'Equipment with unverified requirements' : 'Item requirements unverified', visibleItems.filter(item => !Number.isFinite(item.requiredLevel) && (isShaman || !(Number.isFinite(item.availabilityLevel) && item.availabilityLevel > level)))]
   ].filter(([, , groupItems]) => groupItems.length);
   const equipment = groups.map(([id, title, groupItems]) => `<section class="wow-warrior-gear-group" data-gear-group="${id}"><h5>${escapeHtml(title)}</h5>${groupItems.map(renderItem).join('')}</section>`).join('');
   const filterButtons = categories.map(([category, label]) => `<button type="button" data-companion-gear-filter="${category}" aria-pressed="${category === selectedFilter}">${label}</button>`).join('');
@@ -1254,7 +1269,7 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
     : noVisibleItems && unrecordedSlots.length
       ? `${gearGuide.emptyState || `No verified ${classLabel} recommendation is recorded.`} Slots without records: ${unrecordedSlots.join(', ')}.`
       : 'No verified recommendations are recorded in this equipment category.';
-  return `<div class="wow-warrior-gear-guide" data-warrior-gear-guide>${advice}<section class="wow-warrior-gear-upgrades"><div class="wow-warrior-gear-section-heading"><h4>Equipment upgrades</h4><span>Level ${level} · verified records only</span></div><div class="wow-warrior-gear-filter" role="group" aria-label="Filter equipment by type">${filterButtons}</div><p class="wow-warrior-gear-empty" data-gear-filter-empty role="status"${noVisibleItems ? '' : ' hidden'}>${escapeHtml(emptyMessage)}</p><div class="wow-warrior-gear-groups"${noVisibleItems ? ' hidden' : ''}>${equipment}</div>${gearGuide.upgradeRationale ? `<p class="wow-warrior-gear-rationale"><strong>Why upgrades matter</strong> ${escapeHtml(gearGuide.upgradeRationale)}</p>` : ''}</section></div>`;
+  return `<div class="wow-warrior-gear-guide${isShaman ? ' wow-shaman-gear-guide' : ''}" data-warrior-gear-guide>${advice}<section class="wow-warrior-gear-upgrades"><div class="wow-warrior-gear-section-heading"><h4>${isShaman ? 'Equipment recommendations' : 'Equipment upgrades'}</h4><span>Level ${level} · verified records only</span></div><div class="wow-warrior-gear-filter" role="group" aria-label="Filter equipment by type">${filterButtons}</div><p class="wow-warrior-gear-empty" data-gear-filter-empty role="status"${noVisibleItems ? '' : ' hidden'}>${escapeHtml(emptyMessage)}</p><div class="wow-warrior-gear-groups"${noVisibleItems ? ' hidden' : ''}>${equipment}</div>${gearGuide.upgradeRationale ? `<p class="wow-warrior-gear-rationale"><strong>Why upgrades matter</strong> ${escapeHtml(gearGuide.upgradeRationale)}</p>` : ''}</section></div>`;
 }
 
 function renderOverviewHighlights(highlights, escapeHtml) {

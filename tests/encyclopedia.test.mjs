@@ -1853,7 +1853,7 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
   const knownDungeons = new Map([...wowPack.dungeons, ...dungeonPrepData.dungeons, ...wowPack.shamanLeveling.dungeons].map(dungeon => [dungeon.id, dungeon]));
   const guideData = { classRecord: shaman, shamanEquipment: gear, dungeons: [...knownDungeons.values()] };
   const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  assert.ok(gear.items.length >= 35, 'the guide contains expanded source-checked Shaman recommendations');
+  assert.ok(gear.items.length >= 35, 'existing source-checked Shaman recommendations are loaded');
   assert.equal(new Set(gear.items.map(item => item.itemId)).size, gear.items.length, 'stable item IDs are not duplicated');
   for (const slot of ['Head', 'Chest', 'Wrists', 'Cloak', 'Necklace', 'Trinket', 'Off Hand']) {
     assert.ok(gear.items.some(item => item.slot === slot), `${slot} now has a sourced Shaman recommendation`);
@@ -1869,7 +1869,7 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     if (item.requiredLevel == null) assert.equal(item.requirementStatus, 'not-listed', `${item.name} does not turn an undocumented requirement into a fact`);
   }
 
-  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [15, 25, 35, 45, 60]) for (const faction of ['Alliance', 'Horde']) {
+  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [15, 30, 45, 60]) for (const faction of ['Alliance', 'Horde']) {
     const panel = companion.getCompanionPanel({ classId: 'shaman', specializationId, level, faction, tab: 'gear' }, guideData);
     assert.ok(panel.gearGuide, `${specializationId} gear renders at level ${level}`);
     assert.equal(panel.level, level);
@@ -1878,13 +1878,24 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     assert.ok(panel.gearGuide.items.every(item => !item.faction || item.faction === faction));
     assert.ok(panel.gearGuide.items.every(item => item.specializations.includes(specializationId)));
     const html = companion.renderWarriorGearGuide(panel.gearGuide, level, 'all', escape);
+    assert.match(html, /wow-shaman-gear-guide/);
+    assert.match(html, /Equipment with unverified requirements/);
+    assert.match(html, /<details class="wow-shaman-gear-details"><summary>More details<\/summary>/, 'longer explanations remain collapsed by default');
+    assert.match(html, /Important stats/);
+    assert.match(html, /Acquisition/);
+    assert.match(html, /Suitable for/);
     assert.match(html, /Shaman value/);
     assert.match(html, /Armor type/);
     assert.match(html, /Required level/);
+    assert.match(portalStyles, /\.wow-shaman-gear-guide \{ gap:\.6rem; font-size:\.94rem; line-height:1\.55; \}/, 'Shaman equipment text uses readable body sizing');
+    assert.match(portalStyles, /\.wow-shaman-gear-details > summary:focus-visible/, 'expandable details show keyboard focus');
+    assert.match(portalStyles, /@media\(max-width:580px\) \{[\s\S]*?\.wow-warrior-guide \.wow-warrior-gear-item > header \{ align-items:flex-start; \}/, 'existing mobile card layout supports the Shaman presentation');
     assert.doesNotMatch(html, /Source\s*→|Verified on \d{4}/);
     for (const category of ['weapon', 'armor', 'accessory']) {
       const filtered = companion.renderWarriorGearGuide(panel.gearGuide, level, category, escape);
-      for (const match of filtered.matchAll(/data-gear-category="([^"]+)"/g)) assert.equal(match[1], category);
+      const renderedCategories = [...filtered.matchAll(/data-gear-category="([^"]+)"/g)].map(match => match[1]);
+      assert.ok(renderedCategories.every(value => value === category));
+      assert.equal(renderedCategories.length, panel.gearGuide.items.filter(item => item.category === category).length, `${category} filter keeps every valid record, including shared equipment`);
     }
   }
 
@@ -1898,10 +1909,12 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
 
   const level15Html = companion.renderWarriorGearGuide(horde15, 15, 'all', escape);
   const level25Html = companion.renderWarriorGearGuide(horde25, 25, 'all', escape);
-  assert.match(level15Html, /Upcoming · Available at Level 21/);
-  assert.match(level25Html, /Available now · Available at Level 21/);
-  assert.match(level15Html, /item requirement unverified/i);
+  assert.match(level15Html, /Item requirement unverified/);
+  assert.match(level25Html, /Item requirement unverified/);
+  assert.doesNotMatch(level25Html, /Available now · Available at Level 21/, 'recommendation timing never claims a verified item requirement');
   assert.match(level25Html, /Related quest/);
+  assert.match(level25Html, /Guide timing<\/strong>Level 18 \(not an item requirement\)/);
+  assert.match(level25Html, /data-gear-group="unknown"/);
   const alliance25Html = companion.renderWarriorGearGuide(companion.getCompanionPanel({ classId: 'shaman', specializationId: 'elemental', level: 25, faction: 'Alliance', tab: 'gear' }, guideData).gearGuide, 25, 'all', escape);
   assert.match(alliance25Html, /#game\/world-of-warcraft\/dungeons\/deadmines/);
 
@@ -1913,7 +1926,9 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
   assert.match(level35Html, /8 Heavy Leather, 2 Silken Thread and 6 Green Whelp Scale/);
   assert.match(level35Html, /Brewer&#39;s Bracers/);
   assert.match(level35Html, /equippable from level 40/i);
-  assert.match(level35Html, /Upcoming · Source available from level 40/);
+  assert.match(level35Html, /Guide timing<\/strong>Level 40 \(not an item requirement\)/);
+  assert.match(level35Html, /Class proficiency<\/strong>Mail proficiency from level 40/);
+  assert.match(level35Html, /data-gear-group="unknown"/);
   assert.ok(allianceEnhancement35.items.some(item => item.id === 'shaman-therazanes-touch') === false, 'caster off-hand is not recommended for Enhancement');
   const enhancement60 = companion.getCompanionPanel({ classId: 'shaman', specializationId: 'enhancement', level: 60, faction: 'Alliance', tab: 'gear' }, guideData).gearGuide;
   assert.ok(enhancement60.items.some(item => item.id === 'shaman-guidance-of-ursoc'));
