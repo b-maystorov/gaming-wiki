@@ -2021,7 +2021,7 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
     else assert.ok(totem.icon.includes(`/${totem.iconToken}.jpg`), `${totem.name} external icon matches its spell token`);
   }
 
-  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [10, 17, 30, 38, 60]) {
+  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [10, 15, 17, 30, 35, 38, 60]) {
     const state = { classId: 'shaman', specializationId, level, faction: 'Alliance', tab: 'combat' };
     const panel = companion.getCompanionPanel(state, guideData, engine);
     const combat = panel.shamanCombatGuide;
@@ -2043,7 +2043,19 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
     const html = companion.renderLevelingCompanion({ classId: 'shaman', selectedSpecialization: specializationId, currentLevel: level, guideData, progressionEngine: engine, storage });
     assert.match(html, new RegExp(`data-combat-level="${level}" data-combat-specialization="${specializationId}"`));
     assert.match(html, /Ability details/);
-    assert.match(html, /Totem guide/);
+    assert.match(html, /Before a Fight/);
+    assert.match(html, /Mana Management/);
+    assert.match(html, /Single Target/);
+    assert.match(html, /Multiple Targets/);
+    assert.match(html, /Defensive &amp; Utility/);
+    assert.match(html, /wow-shaman-combat-status/);
+    assert.match(html, /wow-shaman-combat-rank/);
+    assert.match(html, /wow-shaman-combat-when/);
+    assert.doesNotMatch(html, /<strong>[^<]+<\/strong>(?:Available|Upcoming|Quest required)/, 'ability name and status are separate elements');
+    assert.match(html, /wow-shaman-totem-meta/);
+    assert.match(html, /wow-shaman-totem-effect/);
+    assert.match(html, /Usage, alternatives and requirements/);
+    assert.match(html, /Totem Guide/);
     assert.match(html, /data-totem-element="(?:Earth|Fire|Water|Air)"/);
     assert.doesNotMatch(html, /Source\s*→|Creator-reported|Verified on \d{4}/);
     for (const totem of combat.totems) assert.ok(html.includes(`src="${totem.icon || totem.ability.icon}"`), `${totem.name} displays its mapped icon at level ${level}`);
@@ -2074,12 +2086,19 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
   completionStorage.setItem('bm-wow-leveling-companion-v1:shaman:enhancement', JSON.stringify({ level: 20, faction: 'Horde', tab: 'combat', specializationId: 'enhancement' }));
   completionStorage.setItem('bm-shaman-leveling-checklist-v1', JSON.stringify(['shaman-quest-call-of-fire']));
   const completionHtml = companion.renderLevelingCompanion({ classId: 'shaman', selectedSpecialization: 'enhancement', currentLevel: 20, guideData, progressionEngine: engine, storage: completionStorage });
-  assert.match(completionHtml, /data-quest-completed="true"[\s\S]*?Quest completion marked complete · level 10 eligibility met/);
-  assert.match(completionHtml, /data-quest-completed="false"[\s\S]*?Quest not marked complete · level 20 eligibility met/);
+  assert.match(completionHtml, /data-quest-completed="true"[\s\S]*?class="wow-shaman-totem-quest-status">Quest completion marked complete[\s\S]*?class="wow-shaman-totem-level-status">Level 10 eligibility met/);
+  assert.match(completionHtml, /data-quest-completed="false"[\s\S]*?class="wow-shaman-totem-quest-status">Quest not marked complete[\s\S]*?class="wow-shaman-totem-level-status">Level 20 eligibility met/);
   const restoAt30 = panelAt('restoration', 30);
   assert.ok(restoAt30.totems.some(totem => totem.id === 'mana-tide-totem' && totem.ability.talentId), 'Mana Tide appears only through the selected Restoration talent route');
   assert.match(portalStyles, /\.wow-shaman-totem-grid\s*\{\s*display:grid;\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(portalStyles, /@media\(max-width:760px\)[\s\S]*?\.wow-shaman-totem-grid\s*\{\s*grid-template-columns:1fr/);
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'desktop combat priorities use both columns');
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \{ display:grid; width:100%; min-width:0;/, 'the combat guide uses its available width without a forced minimum');
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \.wow-warrior-combat-step \{[^}]*min-width:0;/);
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \.wow-warrior-combat-ability-line > strong \{[^}]*overflow-wrap:anywhere;/);
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \.wow-warrior-combat-icon \{ width:3\.1rem; height:3\.1rem;/, 'spell icons render at 50px on wide screens');
+  assert.match(portalStyles, /@media\(max-width:760px\) \{\s*\.wow-shaman-companion \.wow-shaman-combat-grid,.wow-shaman-companion \.wow-shaman-totem-grid \{ grid-template-columns:1fr; \}/, 'combat and totem cards collapse to one column on mobile');
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat-when \{[^}]*font-size:1rem; line-height:1\.55;/, 'combat explanation text meets the body size target');
 });
 
 test('Shaman automatic builds render 10, 17, 38 and 60 point snapshots, then refund ranks at level 15', () => {

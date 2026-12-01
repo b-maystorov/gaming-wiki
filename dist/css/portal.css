@@ -1946,3 +1946,72 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
   .wow-shaman-companion .wow-stat-row > span:last-child { align-self:start; }
   .wow-shaman-companion .wow-warrior-profession-combinations { grid-template-columns:1fr; }
 }
+.wow-shaman-companion .wow-shaman-combat { display:grid; width:100%; min-width:0; gap:1.1rem; color:#e3eaf0; font:400 1.05rem/1.55 system-ui,sans-serif; }
+.wow-shaman-companion .wow-shaman-combat-disclosure { max-width:76ch; margin:0; color:#d0dbe4; font-size:1rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-combat-priority-title { margin:0; color:#f0d8af; font-size:1.4rem; line-height:1.25; }
+.wow-shaman-companion .wow-shaman-combat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:1rem 1.25rem; width:100%; min-width:0; }
+.wow-shaman-companion .wow-shaman-combat-section { min-width:0; padding-top:.7rem; border-top:1px solid #35495b; }
+.wow-shaman-companion .wow-shaman-combat-section.is-wide { grid-column:1/-1; }
+.wow-shaman-companion .wow-shaman-combat-section h4,.wow-shaman-companion .wow-shaman-combat-opening h4,.wow-shaman-companion .wow-shaman-mana h4,.wow-shaman-companion .wow-shaman-totems > h4 { margin:0 0 .65rem; color:#f0d8af; font-size:1.35rem; line-height:1.25; }
+.wow-shaman-companion .wow-shaman-combat-section ol,.wow-shaman-companion .wow-shaman-combat-opening ol { display:grid; gap:.55rem; margin:0; padding:0; list-style:none; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step { display:grid; grid-template-columns:2rem 3.25rem minmax(0,1fr); align-items:start; gap:.85rem; min-width:0; padding:.8rem .9rem; border:1px solid #304457; border-left:3px solid #637d91; border-radius:7px; background:linear-gradient(120deg,#172635,#101b26); }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step.is-available { border-left-color:#71997c; background:linear-gradient(120deg,#172820,#101b20); }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step.is-upcoming { border-left-color:#aa8957; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step.is-unverified { border-left-color:#7c8790; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-number { display:grid; width:1.8rem; height:1.8rem; place-items:center; margin-top:.08rem; border:1px solid #806b4b; border-radius:50%; color:#f3d9ae; background:#30291f; font-size:.95rem; font-weight:750; font-variant-numeric:tabular-nums; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-icon { width:3.1rem; height:3.1rem; border-radius:6px; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-icon img { border-radius:5px; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step-content { display:grid; gap:.55rem; min-width:0; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-ability-line { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; justify-content:initial; gap:.35rem .55rem; min-width:0; }
+.wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-ability-line > strong { min-width:0; color:#f3d7a8; font-size:1.12rem; font-weight:650; line-height:1.3; overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-shaman-combat-status,.wow-shaman-companion .wow-shaman-combat-rank { display:inline-flex; align-items:center; min-height:30px; padding:.18rem .48rem; border:1px solid #536a7c; border-radius:4px; color:#d5e0e8; background:#122130; font-size:.9rem; line-height:1.3; }
+.wow-shaman-companion .wow-shaman-combat-step[data-ability-availability="available"] .wow-shaman-combat-status { border-color:#476b52; color:#c2dfc9; background:#17251d; }
+.wow-shaman-companion .wow-shaman-combat-step[data-ability-availability="quest-required"] .wow-shaman-combat-status { border-color:#79623f; color:#ead3ab; background:#282319; }
+.wow-shaman-companion .wow-shaman-combat-step[data-ability-availability="upcoming"] .wow-shaman-combat-status { border-color:#68583f; color:#e5ca9d; }
+.wow-shaman-companion .wow-shaman-combat-when { display:grid; gap:.12rem; margin:0; color:#dbe4eb; font-size:1rem; line-height:1.55; overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-shaman-combat-when strong { color:#b8c9d6; font-size:.9rem; font-weight:700; }
+.wow-shaman-companion .wow-shaman-combat-step details { margin:0; color:#d1dce5; font-size:1rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-combat-step details > summary,.wow-shaman-companion .wow-shaman-combat-upcoming > summary { display:flex; align-items:center; min-height:44px; width:max-content; max-width:100%; padding:.35rem 0; color:#e1c18f; font-size:.94rem; font-weight:650; cursor:pointer; }
+.wow-shaman-companion .wow-shaman-combat-step details > summary:focus-visible,.wow-shaman-companion .wow-shaman-combat-upcoming > summary:focus-visible { outline:2px solid #a8d5fa; outline-offset:3px; border-radius:3px; }
+.wow-shaman-companion .wow-shaman-combat-step details p { margin:.25rem 0; color:#d5e0e8; font-size:1rem; line-height:1.55; overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-shaman-combat-opening,.wow-shaman-companion .wow-shaman-mana,.wow-shaman-companion .wow-shaman-totems,.wow-shaman-companion .wow-shaman-combat-upcoming { min-width:0; margin:0; padding-top:.8rem; border-top:1px solid #35495b; }
+.wow-shaman-companion .wow-shaman-combat-opening > p,.wow-shaman-companion .wow-shaman-mana > p,.wow-shaman-companion .wow-shaman-totems > p { max-width:78ch; margin:.25rem 0 .65rem; color:#d2dde6; font-size:1rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-totem-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; width:100%; min-width:0; }
+.wow-shaman-companion .wow-shaman-totem-card { display:grid; align-content:start; gap:.6rem; min-width:0; padding:.9rem 1rem; border:1px solid #304457; border-left:3px solid #8a7050; border-radius:7px; background:linear-gradient(135deg,#172634,#101a25); overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-shaman-totem-heading { display:flex; align-items:center; gap:.85rem; min-width:0; }
+.wow-shaman-companion .wow-shaman-totem-heading .wow-warrior-combat-icon { flex:0 0 3.1rem; width:3.1rem; height:3.1rem; }
+.wow-shaman-companion .wow-shaman-totem-heading > div { min-width:0; }
+.wow-shaman-companion .wow-shaman-totem-meta { margin:0 0 .12rem; color:#d3bc94; font-size:.9rem; line-height:1.4; }
+.wow-shaman-companion .wow-shaman-totem-heading h5 { margin:0; color:#f2d8ad; font-size:1.15rem; font-weight:650; line-height:1.3; overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-shaman-totem-status { display:flex; flex-wrap:wrap; gap:.35rem .5rem; margin:0; }
+.wow-shaman-companion .wow-shaman-totem-status > span { display:inline-flex; align-items:center; min-height:32px; padding:.22rem .5rem; border:1px solid #65553e; border-radius:4px; color:#e3cda9; background:#211f1a; font-size:.9rem; line-height:1.35; }
+.wow-shaman-companion .wow-shaman-totem-status > .wow-shaman-totem-level-status { border-color:#43596a; color:#d0dce5; background:#15212b; }
+.wow-shaman-companion .wow-shaman-totem-quest-link { display:inline-flex; align-items:center; min-height:44px; width:max-content; max-width:100%; color:#e4c28f; font-size:.95rem; text-underline-offset:3px; }
+.wow-shaman-companion .wow-shaman-totem-effect,.wow-shaman-companion .wow-shaman-totem-for { display:flex; flex-wrap:wrap; gap:.15rem .5rem; margin:0; color:#dce5eb; font-size:1rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-totem-effect strong,.wow-shaman-companion .wow-shaman-totem-for strong { color:#c3d0db; font-size:.9rem; }
+.wow-shaman-companion .wow-shaman-totem-card details { margin:0; color:#d4dfe8; font-size:1rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-totem-card details > summary { display:flex; align-items:center; min-height:44px; width:max-content; max-width:100%; padding:.35rem 0; color:#e1c18f; font-size:.94rem; font-weight:650; cursor:pointer; }
+.wow-shaman-companion .wow-shaman-totem-card details > summary:focus-visible { outline:2px solid #a8d5fa; outline-offset:3px; border-radius:3px; }
+.wow-shaman-companion .wow-shaman-totem-card details p { margin:.25rem 0; color:#d5e0e8; font-size:1rem; line-height:1.55; }
+.wow-shaman-companion .wow-shaman-totem-upcoming { margin-top:.6rem; border-top:1px solid #304457; padding-top:.55rem; }
+.wow-shaman-companion .wow-shaman-upcoming-list { display:grid; gap:.35rem; }
+.wow-shaman-companion .wow-shaman-upcoming-list li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:.4rem .7rem; padding:.45rem .55rem; border-bottom:1px solid #273a4b; font-size:1rem; line-height:1.45; }
+.wow-shaman-companion .wow-shaman-upcoming-list li strong { min-width:0; color:#edcf9f; font-size:1.05rem; overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-shaman-upcoming-list li > span:not(.wow-shaman-combat-status):not(.wow-shaman-combat-rank) { color:#d2dde6; font-size:.94rem; }
+.wow-shaman-companion .wow-shaman-combat-empty { color:#d1dce5; font-size:1rem; line-height:1.55; }
+@media(max-width:760px) {
+  .wow-shaman-companion .wow-shaman-combat-grid,.wow-shaman-companion .wow-shaman-totem-grid { grid-template-columns:1fr; }
+  .wow-shaman-companion .wow-shaman-combat-section.is-wide { grid-column:auto; }
+  .wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step { grid-template-columns:1.8rem 3rem minmax(0,1fr); gap:.65rem; padding:.75rem; }
+  .wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-icon,.wow-shaman-companion .wow-shaman-totem-heading .wow-warrior-combat-icon { flex-basis:2.9rem; width:2.9rem; height:2.9rem; }
+}
+@media(max-width:480px) {
+  .wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step { grid-template-columns:1.6rem minmax(0,1fr); gap:.45rem .6rem; }
+  .wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-number { grid-column:1; grid-row:1; }
+  .wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-icon { grid-column:1; grid-row:2; width:2.9rem; height:2.9rem; }
+  .wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-step-content { grid-column:2; grid-row:1 / span 2; }
+  .wow-shaman-companion .wow-shaman-combat .wow-warrior-combat-ability-line { grid-template-columns:minmax(0,1fr) auto; }
+  .wow-shaman-companion .wow-shaman-combat-rank { grid-column:2; }
+  .wow-shaman-companion .wow-shaman-upcoming-list li { grid-template-columns:minmax(0,1fr) auto; }
+  .wow-shaman-companion .wow-shaman-upcoming-list li strong { grid-column:1/-1; }
+}
