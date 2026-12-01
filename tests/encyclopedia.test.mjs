@@ -3387,6 +3387,11 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.match(html, new RegExp(`data-leveling-class="shaman"`));
     assert.match(html, /Mana pacing|two-handed melee progression|group healing and slower solo play/);
     assert.match(html, /Track milestones manually; level eligibility does not mean a quest is complete/);
+    assert.ok(html.indexOf('Where should I go now?') < html.indexOf('Recommended now'), 'the selected faction and current zone guidance appear first');
+    assert.ok(html.indexOf('Recommended now') < html.indexOf('Shaman Leveling Checklist'), 'current zone recommendations precede checklist details');
+    assert.match(html, /data-quest-kind="totem"/, 'totem quest tasks are identified separately in the checklist');
+    assert.match(html, /wow-shaman-quest-kind is-totem">Totem quest/);
+    assert.match(html, /<summary>Travel and progression details<\/summary>/, 'zone travel and progression details are expandable');
     assert.doesNotMatch(html, /data-warrior-checklist-task="shaman-quest-[^"]+" checked/, 'eligible Shaman quests are never auto-completed');
     assert.match(html, new RegExp(`${spec === 'restoration' ? 'Restoration' : spec === 'elemental' ? 'Elemental' : 'Enhancement'} · Levels ${level <= 20 ? '1–20' : level <= 40 ? '21–40' : level < 60 ? '41–59' : '60–60'}`));
     const panel = module.getCompanionPanel({ classId: 'shaman', faction, specializationId: spec, level, tab: 'leveling' }, guideData).warriorLeveling;
@@ -3401,6 +3406,12 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.ok(panel.routeStops.every(stop => stop.quests.every(quest => !quest.faction || quest.faction === faction)));
     assert.ok(panel.routeStops.every(stop => stop.equipment.every(item => !item.faction || item.faction === faction)));
   }
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-leveling \{ gap:1rem; color:#e3eaf0; font:400 1rem\/1\.58 system-ui,sans-serif; \}/);
+  assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-leveling-section > h4 \{[^}]*font-size:1\.3rem/);
+  assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-level-zone h5 \{[^}]*font-size:1\.2rem/);
+  assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-checklist-item label \{[^}]*min-height:56px/);
+  assert.match(portalStyles, /@media\(max-width:760px\) \{\s*\.wow-shaman-companion \.wow-shaman-leveling \.wow-warrior-level-zones \{ grid-template-columns:1fr; \}/);
+  assert.match(portalStyles, /\.wow-shaman-leveling :is\([^}]+summary\):focus-visible \{ outline:2px solid #a8d5fa/);
   for (const band of wowPack.shamanLeveling.levelBands) for (const [spec, rec] of Object.entries(band.specializations)) {
     assert.ok(rec.sourceIds?.length || band.sourceIds.length, `${band.minLevel}-${band.maxLevel} ${spec} recommendation retains source attribution`);
     assert.ok(rec.questIds.every(id => wowPack.shamanLeveling.classQuests.some(quest => quest.id === id)), 'quest references resolve to canonical Shaman quest records');
