@@ -2915,59 +2915,59 @@
     "abilityIcons": {
       "Lightning Bolt": {
         "token": "spell_nature_lightning",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_lightning.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_lightning.jpg"
       },
       "Flame Shock": {
         "token": "spell_fire_flameshock",
-        "url": "dist/assets/images/wow-forever/icons/spell_fire_flameshock.jpg"
+        "url": "assets/images/wow-forever/icons/spell_fire_flameshock.jpg"
       },
       "Earth Shock": {
         "token": "spell_nature_earthshock",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_earthshock.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_earthshock.jpg"
       },
       "Chain Lightning": {
         "token": "spell_nature_chainlightning",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_chainlightning.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_chainlightning.jpg"
       },
       "Fire Nova": {
         "token": "spell_fire_sealoffire",
-        "url": "dist/assets/images/wow-forever/icons/spell_fire_sealoffire.jpg"
+        "url": "assets/images/wow-forever/icons/spell_fire_sealoffire.jpg"
       },
       "Healing Wave": {
         "token": "spell_nature_healingwavegreater",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_healingwavegreater.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_healingwavegreater.jpg"
       },
       "Lesser Healing Wave": {
         "token": "spell_nature_healingwavelesser",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_healingwavelesser.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_healingwavelesser.jpg"
       },
       "Chain Heal": {
         "token": "spell_nature_healingwavegreater",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_healingwavegreater.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_healingwavegreater.jpg"
       },
       "Lightning Shield": {
         "token": "spell_nature_lightningshield",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_lightningshield.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_lightningshield.jpg"
       },
       "Water Shield": {
         "token": "ability_shaman_watershield",
-        "url": "dist/assets/images/wow-forever/icons/ability_shaman_watershield.jpg"
+        "url": "assets/images/wow-forever/icons/ability_shaman_watershield.jpg"
       },
       "Ghost Wolf": {
         "token": "spell_nature_spiritwolf",
-        "url": "dist/assets/images/wow-forever/icons/spell_nature_spiritwolf.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_spiritwolf.jpg"
       },
       "Rockbiter Weapon": {
         "token": "spell_nature_rockbiter",
-        "url": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_rockbiter.jpg"
+        "url": "assets/images/wow-forever/icons/spell_nature_rockbiter.jpg"
       },
       "Flametongue Weapon": {
         "token": "spell_fire_flametounge",
-        "url": "dist/assets/images/wow-forever/icons/spell_fire_flametounge.jpg"
+        "url": "assets/images/wow-forever/icons/spell_fire_flametounge.jpg"
       },
       "Windfury Weapon": {
-        "token": "spell_nature_windfury",
-        "url": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_windfury.jpg"
+        "token": "spell_nature_cyclone",
+        "url": "assets/images/wow-forever/icons/spell_nature_cyclone.jpg"
       }
     },
     "totems": [
@@ -2976,7 +2976,7 @@
         "name": "Stoneskin Totem",
         "element": "Earth",
         "iconToken": "spell_nature_stoneskintotem",
-        "icon": "dist/assets/images/wow-forever/icons/spell_nature_stoneskintotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_stoneskintotem.jpg",
         "spellName": "Stoneskin Totem",
         "unlockLevel": 4,
         "quest": "Call of Earth",
@@ -2998,7 +2998,7 @@
         "name": "Stoneclaw Totem",
         "element": "Earth",
         "iconToken": "spell_nature_stoneclawtotem",
-        "icon": "dist/assets/images/wow-forever/icons/spell_nature_stoneclawtotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_stoneclawtotem.jpg",
         "spellName": "Stoneclaw Totem",
         "unlockLevel": 8,
         "quest": "Call of Earth",
@@ -3020,7 +3020,7 @@
         "name": "Earthbind Totem",
         "element": "Earth",
         "iconToken": "spell_nature_earthbindtotem",
-        "icon": "dist/assets/images/wow-forever/icons/spell_nature_earthbindtotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_earthbindtotem.jpg",
         "spellName": "Earthbind Totem",
         "unlockLevel": 6,
         "totemItem": "Earth Totem",
@@ -3040,7 +3040,7 @@
         "name": "Strength of Earth Totem",
         "element": "Earth",
         "iconToken": "spell_nature_strengthofearthtotem02",
-        "icon": "dist/assets/images/wow-forever/icons/spell_nature_strengthofearthtotem02.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_strengthofearthtotem02.jpg",
         "spellName": "Strength of Earth Totem",
         "unlockLevel": 10,
         "totemItem": "Earth Totem",
@@ -3060,7 +3060,7 @@
         "name": "Tremor Totem",
         "element": "Earth",
         "iconToken": "spell_nature_tremortotem",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_tremortotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_tremortotem.jpg",
         "spellName": "Tremor Totem",
         "unlockLevel": 18,
         "totemItem": "Earth Totem",
@@ -3080,7 +3080,7 @@
         "name": "Searing Totem",
         "element": "Fire",
         "iconToken": "spell_fire_searingtotem",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_fire_searingtotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_fire_searingtotem.jpg",
         "spellName": "Searing Totem",
         "unlockLevel": 10,
         "quest": "Call of Fire",
@@ -3102,7 +3102,7 @@
         "name": "Flametongue Totem",
         "element": "Fire",
         "iconToken": "spell_nature_guardianward",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_guardianward.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_guardianward.jpg",
         "spellName": "Flametongue Totem",
         "unlockLevel": 28,
         "totemItem": "Fire Totem",
@@ -3123,7 +3123,7 @@
         "name": "Fire Resistance Totem",
         "element": "Fire",
         "iconToken": "spell_fireresistancetotem_01",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_fireresistancetotem_01.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_fireresistancetotem_01.jpg",
         "spellName": "Fire Resistance Totem",
         "unlockLevel": 28,
         "totemItem": "Fire Totem",
@@ -3143,7 +3143,7 @@
         "name": "Magma Totem",
         "element": "Fire",
         "iconToken": "spell_fire_selfdestruct",
-        "icon": "dist/assets/images/wow-forever/icons/spell_fire_selfdestruct.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_fire_selfdestruct.jpg",
         "spellName": "Magma Totem",
         "unlockLevel": 26,
         "totemItem": "Fire Totem",
@@ -3165,7 +3165,7 @@
         "name": "Healing Stream Totem",
         "element": "Water",
         "iconToken": "inv_spear_04",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_spear_04.jpg",
+        "icon": "assets/images/wow-forever/icons/inv_spear_04.jpg",
         "spellName": "Healing Stream Totem",
         "unlockLevel": 20,
         "quest": "Call of Water",
@@ -3187,7 +3187,7 @@
         "name": "Mana Spring Totem",
         "element": "Water",
         "iconToken": "spell_nature_manaregentotem",
-        "icon": "dist/assets/images/wow-forever/icons/spell_nature_manaregentotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_manaregentotem.jpg",
         "spellName": "Mana Spring Totem",
         "unlockLevel": 26,
         "totemItem": "Water Totem",
@@ -3218,14 +3218,14 @@
           "icy-restoration-rotation",
           "foreverdb-shaman-spells"
         ],
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_frost_summonwaterelemental.jpg"
+        "icon": "assets/images/wow-forever/icons/spell_frost_summonwaterelemental.jpg"
       },
       {
         "id": "poison-cleansing-totem",
         "name": "Poison Cleansing Totem",
         "element": "Water",
         "iconToken": "spell_nature_poisoncleansingtotem",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_poisoncleansingtotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_poisoncleansingtotem.jpg",
         "spellName": "Poison Cleansing Totem",
         "unlockLevel": 22,
         "totemItem": "Water Totem",
@@ -3245,7 +3245,7 @@
         "name": "Windfury Totem",
         "element": "Air",
         "iconToken": "spell_nature_windfury",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_windfury.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_windfury.jpg",
         "spellName": "Windfury Totem",
         "unlockLevel": 32,
         "quest": "Call of Air",
@@ -3268,7 +3268,7 @@
         "name": "Grounding Totem",
         "element": "Air",
         "iconToken": "spell_nature_groundingtotem",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_groundingtotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_groundingtotem.jpg",
         "spellName": "Grounding Totem",
         "unlockLevel": 30,
         "quest": "Call of Air",
@@ -3290,7 +3290,7 @@
         "name": "Grace of Air Totem",
         "element": "Air",
         "iconToken": "spell_nature_invisibilitytotem",
-        "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_nature_invisibilitytotem.jpg",
+        "icon": "assets/images/wow-forever/icons/spell_nature_invisibilitytotem.jpg",
         "spellName": "Grace of Air Totem",
         "unlockLevel": 42,
         "quest": "Call of Air",

@@ -2013,17 +2013,21 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
     resolve: h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace.resolveWowGuidedBuild
   };
   const records = new Map(wowPack.shamanCombat.sources.map(source => [source.id, source]));
+  const sourceIds = new Set(records.keys());
+  assert.ok(records.has('wowhead-forever-spell-data'), 'the canonical Shaman spell-icon source remains attributed');
   assert.ok(wowPack.shamanCombat.totems.length >= 12);
   for (const totem of wowPack.shamanCombat.totems) {
     assert.ok(totem.sourceIds.every(id => records.has(id)), `${totem.name} keeps source attribution in the data`);
     assert.ok(totem.iconToken && totem.icon, `${totem.name} has an explicit Shaman icon mapping`);
-    if (totem.icon.startsWith('dist/')) assert.ok((await readFile(resolve(root, totem.icon))).length > 0, `${totem.name} local spell icon exists`);
-    else assert.ok(totem.icon.includes(`/${totem.iconToken}.jpg`), `${totem.name} external icon matches its spell token`);
+    assert.equal(totem.icon, `assets/images/wow-forever/icons/${totem.iconToken}.jpg`, `${totem.name} uses its exact local spell icon`);
+    const bytes = await readFile(resolve(root, 'dist', totem.icon));
+    assert.ok(bytes[0] === 0xff && bytes[1] === 0xd8, `${totem.name} image is a local JPEG`);
   }
   for (const [name, icon] of Object.entries(wowPack.shamanCombat.abilityIcons)) {
     assert.ok(icon.token && icon.url, `${name} has an explicit Shaman spell icon mapping`);
-    if (icon.url.startsWith('dist/')) assert.ok((await readFile(resolve(root, icon.url))).length > 0, `${name} local spell icon exists`);
-    else assert.ok(icon.url.includes(`/${icon.token}.jpg`), `${name} external icon matches its spell token`);
+    assert.equal(icon.url, `assets/images/wow-forever/icons/${icon.token}.jpg`, `${name} uses its exact local spell icon`);
+    const bytes = await readFile(resolve(root, 'dist', icon.url));
+    assert.ok(bytes[0] === 0xff && bytes[1] === 0xd8, `${name} image is a local JPEG`);
   }
 
   for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [10, 15, 17, 30, 35, 38, 60]) {
@@ -2034,6 +2038,12 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
     assert.match(panel.heading, new RegExp(`${specializationId}.*Level ${level}`, 'i'));
     assert.equal(combat.specializationId, specializationId);
     assert.equal(combat.level, level);
+    for (const ability of combat.abilities) {
+      if (sourceIds.has(ability.name)) continue;
+      assert.ok(ability.icon && ability.iconToken, `${ability.name} has an authentic mapped spell or talent icon`);
+      assert.match(ability.icon, /^assets\/images\/wow-forever\/icons\//, `${ability.name} uses a local icon URL`);
+      assert.ok((await readFile(resolve(root, 'dist', ability.icon))).length > 0, `${ability.name} local icon file exists`);
+    }
     assert.ok(combat.singleTarget.every(step => combat.abilities.find(item => item.name === step.ability)?.availability === 'available'));
     assert.ok(combat.multipleEnemies.every(step => combat.abilities.find(item => item.name === step.ability)?.availability === 'available'));
     assert.ok(combat.defensive.every(step => combat.abilities.find(item => item.name === step.ability)?.availability === 'available'));
@@ -2063,7 +2073,6 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
     assert.match(html, /Totem Guide/);
     assert.match(html, /data-totem-element="(?:Earth|Fire|Water|Air)"/);
     assert.match(html, /data-shaman-combat-icon[^>]+src=/, 'combat and totem icons use the shared image loading pattern');
-    assert.match(html, /wow-shaman-combat-icon-fallback[^>]+hidden/, 'mapped images have a fallback in the same icon frame');
     assert.doesNotMatch(html, /Source\s*→|Creator-reported|Verified on \d{4}/);
     for (const totem of combat.totems) assert.ok(html.includes(`src="${totem.icon || totem.ability.icon}"`), `${totem.name} displays its mapped icon at level ${level}`);
   }
@@ -2093,8 +2102,8 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
   ]);
   const missingIconStorage = { getItem: key => missingIconValues.get(key) || null, setItem() {} };
   const missingIconHtml = companion.renderLevelingCompanion({ classId: 'shaman', selectedSpecialization: 'elemental', currentLevel: 20, guideData: missingIconGuide, progressionEngine: engine, storage: missingIconStorage });
-  assert.match(missingIconHtml, /wow-shaman-combat-icon-fallback[^>]*>✦<\/span>/, 'an unmapped ability has a visible placeholder rather than an empty icon frame');
-  assert.match(portalStyles, /wow-shaman-combat-icon-fallback\[hidden\]\s*\{\s*display:\s*none/);
+  assert.doesNotMatch(missingIconHtml, /✦|★|⚡/, 'unmapped abilities do not use generic substitute icons');
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \.wow-warrior-combat-icon img\[hidden\] \{ display:none; \}/, 'a genuinely failed image is hidden without leaving a browser broken-image glyph');
   assert.ok(panelAt('enhancement', 17).totems.some(totem => totem.id === 'searing-totem' && totem.quest === 'Call of Fire'));
   assert.ok(!panelAt('elemental', 17).totems.some(totem => totem.id === 'healing-stream-totem'));
   const airTotemAt30 = panelAt('restoration', 30).totems.find(totem => totem.id === 'grounding-totem');
