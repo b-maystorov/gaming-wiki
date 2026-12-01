@@ -2020,6 +2020,11 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
     if (totem.icon.startsWith('dist/')) assert.ok((await readFile(resolve(root, totem.icon))).length > 0, `${totem.name} local spell icon exists`);
     else assert.ok(totem.icon.includes(`/${totem.iconToken}.jpg`), `${totem.name} external icon matches its spell token`);
   }
+  for (const [name, icon] of Object.entries(wowPack.shamanCombat.abilityIcons)) {
+    assert.ok(icon.token && icon.url, `${name} has an explicit Shaman spell icon mapping`);
+    if (icon.url.startsWith('dist/')) assert.ok((await readFile(resolve(root, icon.url))).length > 0, `${name} local spell icon exists`);
+    else assert.ok(icon.url.includes(`/${icon.token}.jpg`), `${name} external icon matches its spell token`);
+  }
 
   for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [10, 15, 17, 30, 35, 38, 60]) {
     const state = { classId: 'shaman', specializationId, level, faction: 'Alliance', tab: 'combat' };
@@ -2057,6 +2062,8 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
     assert.match(html, /Usage, alternatives and requirements/);
     assert.match(html, /Totem Guide/);
     assert.match(html, /data-totem-element="(?:Earth|Fire|Water|Air)"/);
+    assert.match(html, /data-shaman-combat-icon[^>]+src=/, 'combat and totem icons use the shared image loading pattern');
+    assert.match(html, /wow-shaman-combat-icon-fallback[^>]+hidden/, 'mapped images have a fallback in the same icon frame');
     assert.doesNotMatch(html, /Source\s*→|Creator-reported|Verified on \d{4}/);
     for (const totem of combat.totems) assert.ok(html.includes(`src="${totem.icon || totem.ability.icon}"`), `${totem.name} displays its mapped icon at level ${level}`);
   }
@@ -2076,6 +2083,18 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
   assert.ok(panelAt('enhancement', 60).singleTarget.some(step => step.ability === 'Stormstrike'));
   assert.ok(panelAt('restoration', 38).upcoming.some(item => item.name === 'Chain Heal'));
   assert.ok(panelAt('restoration', 60).multipleEnemies.some(step => step.ability === 'Chain Heal'));
+
+  const missingIconGuide = structuredClone(guideData);
+  delete missingIconGuide.shamanCombat.abilityIcons['Lightning Bolt'];
+  const missingIconState = JSON.stringify({ classId: 'shaman', specializationId: 'elemental', level: 20, faction: 'Alliance', tab: 'combat' });
+  const missingIconValues = new Map([
+    ['bm-wow-leveling-companion-v1:shaman:elemental', missingIconState],
+    ['bm-wow-leveling-companion-v1:shaman', missingIconState]
+  ]);
+  const missingIconStorage = { getItem: key => missingIconValues.get(key) || null, setItem() {} };
+  const missingIconHtml = companion.renderLevelingCompanion({ classId: 'shaman', selectedSpecialization: 'elemental', currentLevel: 20, guideData: missingIconGuide, progressionEngine: engine, storage: missingIconStorage });
+  assert.match(missingIconHtml, /wow-shaman-combat-icon-fallback[^>]*>✦<\/span>/, 'an unmapped ability has a visible placeholder rather than an empty icon frame');
+  assert.match(portalStyles, /wow-shaman-combat-icon-fallback\[hidden\]\s*\{\s*display:\s*none/);
   assert.ok(panelAt('enhancement', 17).totems.some(totem => totem.id === 'searing-totem' && totem.quest === 'Call of Fire'));
   assert.ok(!panelAt('elemental', 17).totems.some(totem => totem.id === 'healing-stream-totem'));
   const airTotemAt30 = panelAt('restoration', 30).totems.find(totem => totem.id === 'grounding-totem');

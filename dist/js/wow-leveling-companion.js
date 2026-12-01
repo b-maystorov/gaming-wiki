@@ -1311,7 +1311,9 @@ function renderShamanCombatGuide(data, escapeHtml, checklistProgress = []) {
     const requirements = ability.abilityRecord
       ? `${ability.abilityRecord.quest ? `Complete ${ability.abilityRecord.quest}` : `Requires ${ability.abilityRecord.totemItem || 'the relevant totem item'}`}; level ${ability.unlockLevel} requirement met.`
       : ability.unlockLevel ? `Spell or talent unlocks at level ${ability.unlockLevel}.` : 'Unlock requirement is not recorded.';
-    const icon = ability.icon ? `<img src="${escapeHtml(ability.icon)}" alt="" loading="lazy">` : `<span aria-hidden="true">${escapeHtml(step.ability.slice(0, 1))}</span>`;
+    const icon = ability.icon
+      ? `<img data-shaman-combat-icon src="${escapeHtml(ability.icon)}" alt="" loading="lazy"><span class="wow-shaman-combat-icon-fallback" aria-hidden="true" hidden>✦</span>`
+      : `<span class="wow-shaman-combat-icon-fallback" aria-hidden="true">✦</span>`;
     return `<li class="wow-warrior-combat-step${stateClass}" data-ability-name="${escapeHtml(step.ability)}" data-ability-availability="${ability.availability}"><span class="wow-warrior-combat-number" aria-label="Priority ${index + 1}">${index + 1}</span><span class="wow-warrior-combat-icon">${icon}</span><div class="wow-warrior-combat-step-content"><div class="wow-warrior-combat-ability-line"><strong>${escapeHtml(step.ability)}</strong> <span class="wow-shaman-combat-status">${escapeHtml(statusFor(ability))}</span> ${ability.rank > 0 ? `<span class="wow-shaman-combat-rank">Rank ${ability.rank}</span>` : ''}</div><p class="wow-shaman-combat-when"><strong>When to use:</strong> ${escapeHtml(step.when)}</p><details><summary>Ability details</summary><p>${escapeHtml(ability.description || 'No verified tooltip description is available.')}</p><p>${escapeHtml([ability.mana, requirements].filter(Boolean).join(' · '))}</p></details></div></li>`;
   };
   const section = (title, steps, wide = false) => `<section class="wow-warrior-combat-section wow-shaman-combat-section${wide ? ' is-wide' : ''}"><h4>${escapeHtml(title)}</h4>${steps.length ? `<ol>${steps.map(renderStep).join('')}</ol>` : '<p class="wow-warrior-combat-empty">No matching priorities are available at this level.</p>'}</section>`;
@@ -1323,7 +1325,9 @@ function renderShamanCombatGuide(data, escapeHtml, checklistProgress = []) {
     const ability = totem.ability;
     const specNames = totem.specializations.map(id => ({ elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration' })[id]).join(', ');
     const iconSource = totem.icon || ability.icon;
-    const icon = iconSource ? `<img src="${escapeHtml(iconSource)}" alt="" loading="lazy">` : '<span aria-hidden="true">✦</span>';
+    const icon = iconSource
+      ? `<img data-shaman-combat-icon src="${escapeHtml(iconSource)}" alt="" loading="lazy"><span class="wow-shaman-combat-icon-fallback" aria-hidden="true" hidden>✦</span>`
+      : '<span class="wow-shaman-combat-icon-fallback" aria-hidden="true">✦</span>';
     const questRecord = Object.values(data.totemQuests || {}).find(record => record.name === totem.quest);
     const questCompleted = Boolean(questRecord && checklistProgress.includes(questRecord.checklistId));
     const questLevel = questRecord?.requiredLevel ?? questRecord?.level;
@@ -1617,6 +1621,13 @@ export function initializeLevelingCompanion(root, { classId, currentLevel = 1, s
   companion.addEventListener('input', event => {
     if (event.target.matches('[data-companion-level-input]')) update({ level: event.target.value });
   });
+  companion.addEventListener('error', event => {
+    const image = event.target;
+    if (!image.matches?.('[data-shaman-combat-icon]')) return;
+    image.hidden = true;
+    const fallback = image.nextElementSibling;
+    if (fallback) fallback.hidden = false;
+  }, true);
   companion.addEventListener('change', event => {
     if (event.target.matches('[data-companion-spec]')) update({ specializationId: event.target.value });
     if (event.target.matches('[data-companion-faction]')) update({ faction: event.target.value });
