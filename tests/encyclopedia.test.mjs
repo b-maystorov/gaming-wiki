@@ -3041,6 +3041,17 @@ test('Shaman profession recommendations follow specialization and levels 15, 30,
   assert.equal(wowPack.shamanProfessions.combinations.length, 7);
   assert.ok(wowPack.shamanProfessions.combinations.every(pair => pair.levelingBenefit && pair.healingBenefit && pair.goldPotential && pair.tradeoff && pair.sourceIds.length));
   assert.equal(wowPack.shamanProfessions.craftExamples.length, 0, 'no recipe, materials or gear should be invented without a verified Shaman craft record');
+  for (const level of [15, 35, 60]) for (const specializationId of ['elemental', 'enhancement', 'restoration']) {
+    const html = module.renderLevelingCompanion({
+      classId: 'shaman', currentLevel: level, selectedSpecialization: specializationId,
+      guideData, storage: { getItem: () => JSON.stringify({ level, specializationId, tab: 'professions' }) }
+    });
+    assert.ok(html.includes(`data-specialization="${specializationId}"`), `${specializationId} profession view at ${level}`);
+    assert.match(html, /wow-shaman-profession-details"><summary>Leveling, dungeon and trade-off details/);
+    assert.match(html, /<dt>Gathering and gold<\/dt>/);
+    assert.match(html, /wow-shaman-profession-rank/);
+    assert.ok(html.includes('Recommended now'), 'the selected pairing is visibly identified');
+  }
 });
 
 test('Warrior profession guidance filters craft status by level and changes by specialization', () => {
