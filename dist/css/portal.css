@@ -2019,12 +2019,23 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-shaman-companion .wow-shaman-profession-rank > div strong { color:#f0d8af; font-size:1.05rem; }
 .wow-shaman-companion .wow-shaman-profession-rank > div span,.wow-shaman-companion .wow-shaman-profession-rank p { color:#d1dce5; font-size:.94rem; line-height:1.5; }
 .wow-shaman-companion .wow-shaman-profession-rank p { margin:.45rem 0 0; }
-.wow-shaman-companion .wow-gold-farming { font-size:.96rem; line-height:1.58; }
-.wow-shaman-companion .wow-gold-disclosure,.wow-shaman-companion .wow-gold-band,.wow-shaman-companion .wow-gold-other,.wow-shaman-companion .wow-gold-shaman-focus,.wow-shaman-companion .wow-gold-upcoming { padding:.9rem 1rem; font-size:.94rem; }
-.wow-shaman-companion .wow-gold-card { padding:.85rem .95rem; }
-.wow-shaman-companion .wow-gold-card h5 { font-size:1.05rem; }
-.wow-shaman-companion .wow-gold-card .wow-gold-level,.wow-shaman-companion .wow-gold-card dt { font-size:.88rem; }
-.wow-shaman-companion .wow-gold-card details summary,.wow-shaman-companion .wow-gold-card details p,.wow-shaman-companion .wow-gold-rate,.wow-shaman-companion .wow-gold-empty,.wow-shaman-companion .wow-gold-other li,.wow-shaman-companion .wow-gold-upcoming li { font-size:.94rem; line-height:1.55; }
+.wow-shaman-companion .wow-gold-farming { gap:1rem; font-size:1.05rem; line-height:1.58; }
+.wow-shaman-companion .wow-gold-disclosure,.wow-shaman-companion .wow-gold-band,.wow-shaman-companion .wow-gold-other,.wow-shaman-companion .wow-gold-shaman-focus,.wow-shaman-companion .wow-gold-upcoming { padding:1rem 1.1rem; border-radius:7px; font-size:1.05rem; line-height:1.58; }
+.wow-shaman-companion .wow-gold-band h4,.wow-shaman-companion .wow-gold-other h4,.wow-shaman-companion .wow-gold-shaman-focus h4,.wow-shaman-companion .wow-gold-upcoming h4,.wow-shaman-companion .wow-gold-category h4 { margin-bottom:.65rem; font-size:1.35rem; line-height:1.25; }
+.wow-shaman-companion .wow-gold-card { padding:1rem 1.1rem; border-radius:7px; }
+.wow-shaman-companion .wow-gold-card header { align-items:flex-start; gap:.65rem; }
+.wow-shaman-companion .wow-gold-card h5 { margin:0; font-size:1.2rem; line-height:1.3; overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-gold-card .wow-gold-level { max-width:52%; font-size:.9rem; line-height:1.4; }
+.wow-shaman-companion .wow-gold-card dl { gap:.7rem 1rem; }
+.wow-shaman-companion .wow-gold-card dt { font-size:.9rem; line-height:1.4; }
+.wow-shaman-companion .wow-gold-card dd { font-size:1.05rem; line-height:1.55; }
+.wow-shaman-companion .wow-gold-card details { margin-top:.4rem; }
+.wow-shaman-companion .wow-gold-card details summary { display:flex; align-items:center; min-height:44px; padding:.45rem 0; font-size:1rem; font-weight:650; }
+.wow-shaman-companion .wow-gold-card details summary:focus-visible { outline:2px solid #a8d5fa; outline-offset:3px; border-radius:3px; }
+.wow-shaman-companion .wow-gold-card details p,.wow-shaman-companion .wow-gold-rate,.wow-shaman-companion .wow-gold-empty,.wow-shaman-companion .wow-gold-other li,.wow-shaman-companion .wow-gold-upcoming li { font-size:1rem; line-height:1.58; }
+.wow-shaman-companion .wow-gold-rate { padding:.55rem .65rem; border-left:2px solid #a47c4c; background:#101a24; }
+.wow-shaman-companion .wow-gold-card.is-creator-reported .wow-gold-rate { border-left-color:#b17d4b; }
+.wow-shaman-companion .wow-gold-empty { display:block; padding:.75rem .85rem; }
 .wow-shaman-companion :is(.wow-shaman-gear-details > summary,.wow-shaman-dungeon-details > summary,.wow-shaman-totem-card summary,.wow-warrior-class-quest-details summary,.wow-warrior-leveling-details > summary):focus-visible { outline:2px solid #a8d5fa; outline-offset:2px; border-radius:3px; }
 @media(max-width:760px) {
   .wow-shaman-companion .wow-stat-priority-groups,.wow-shaman-companion .wow-stat-rows,.wow-shaman-companion .wow-shaman-profession-ranks,.wow-shaman-companion .wow-shaman-profession-details dl { grid-template-columns:1fr; }

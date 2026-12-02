@@ -3812,7 +3812,7 @@ test('Shaman gold farming filters current and upcoming recommendations by level 
     guideData: { classRecord: shaman },
     storage: { getItem: key => key.endsWith(`:shaman:${specializationId}`) ? JSON.stringify({ level, faction, specializationId, tab: 'gold-farming' }) : null }
   });
-  for (const level of [15, 30, 45, 60]) for (const specializationId of ['elemental', 'enhancement', 'restoration']) {
+  for (const level of [15, 30, 35, 45, 60]) for (const specializationId of ['elemental', 'enhancement', 'restoration']) {
     const faction = level === 15 ? 'Alliance' : 'Horde';
     const html = render(level, specializationId, faction);
     assert.match(html, new RegExp(`data-gold-level="${level}"`));
@@ -3820,7 +3820,19 @@ test('Shaman gold farming filters current and upcoming recommendations by level 
     assert.match(html, new RegExp(`data-gold-faction="${faction}"`));
     assert.match(html, /Open Shaman profession pairings/);
     assert.match(html, /Practical instructions and risks/);
+    assert.match(html, /Recommended for your current level/);
+    assert.doesNotMatch(html, /wow-gold-category[^>]*><h4>[^<]+<\/h4><p class="wow-gold-empty"/, 'empty categories are omitted for Shaman');
   }
+  assert.match(render(45, 'elemental', 'Horde'), /Creator-reported result \(not verified as typical\)/);
+  const level35 = render(35, 'elemental', 'Alliance');
+  assert.match(level35, /Gathering professions/);
+  assert.match(level35, /class="wow-gold-card[^>]+data-gold-method=/);
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-gold-card details summary:focus-visible/,
+    'farming instructions have a visible keyboard focus state');
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-gold-card h5 \{[^}]*font-size:1\.2rem/,
+    'Shaman farming method titles use the requested readable size');
+  assert.match(portalStyles, /\.wow-shaman-companion \.wow-gold-card dd \{[^}]*font-size:1\.05rem/,
+    'Shaman farming details use readable body text');
   const elemental = render(30, 'elemental', 'Alliance');
   const enhancement = render(30, 'enhancement', 'Alliance');
   const restoration = render(30, 'restoration', 'Alliance');
