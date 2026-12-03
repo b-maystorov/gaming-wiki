@@ -1727,6 +1727,12 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   assert.equal((page.match(/class="wow-warrior-spec-card"/g) || []).length, 3);
   assert.match(page, /id="shaman-specializations"[^>]*aria-labelledby="shaman-specializations-title"/);
   assert.match(page, /class="wow-warrior-section-heading"[\s\S]*?<h2 id="shaman-specializations-title">Specializations<\/h2>/);
+  assert.match(page, /id="shaman-overview-title">A flexible caster, fighter and healer/);
+  assert.match(page, /data-shaman-overview-tab="combat"/);
+  assert.match(page, /data-shaman-overview-tab="leveling"/);
+  assert.match(page, /Important milestones[\s\S]*?Level 60/);
+  assert.match(page, /Specialization strengths and weaknesses[\s\S]*?Elemental[\s\S]*?Weakness:[\s\S]*?Enhancement[\s\S]*?Weakness:[\s\S]*?Restoration[\s\S]*?Weakness:/);
+  assert.doesNotMatch(page, /Source:/);
   assert.doesNotMatch(page, /wow-class-hero-illustrated|wow-shaman-hero-icon-panel|wow-shaman-spec-card|wow-shaman-choose/);
   assert.doesNotMatch(page, /src="assets\/images\/wow-forever\/(?:elemental|enhancement|restoration)-shaman\.svg"/);
   assert.doesNotMatch(page, /data-warrior-spec-tab|Warrior Guide|Arms ·|Fury ·|Protection ·/);
@@ -1738,8 +1744,8 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   }
   const guideData = { classRecord: shaman, shamanGuide: wowPack.shamanGuide, shamanLeveling: wowPack.shamanLeveling, shamanCombat: wowPack.shamanCombat, shamanEquipment: wowPack.shamanEquipment, dungeons: [...wowPack.dungeons, ...dungeonPrepData.dungeons], combatCatalog: wowClientData, raceCombinations: wowPack.raceCombinations, talentClass };
   const shamanEngine = { builds: wowGuidedData.builds, catalog: wowClientData, resolve: h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace.resolveWowGuidedBuild, availablePoints: h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace.availableWowTalentPoints };
-  const expectedPoints = new Map([[10, 1], [30, 21], [60, 51]]);
-  for (const faction of ['Alliance', 'Horde']) for (const spec of shaman.specializations) for (const level of [10, 30, 60]) {
+  const expectedPoints = new Map([[10, 1], [15, 6], [30, 21], [35, 26], [60, 51]]);
+  for (const faction of ['Alliance', 'Horde']) for (const spec of shaman.specializations) for (const level of [10, 15, 30, 35, 60]) {
     const base = { classId: 'shaman', specializationId: spec.id, level, faction };
     const overview = module.getCompanionPanel({ ...base, tab: 'overview' }, guideData);
     assert.ok(overview.heading.includes(spec.name) && overview.heading.includes(`Level ${level}`));
