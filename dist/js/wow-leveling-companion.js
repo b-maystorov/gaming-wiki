@@ -1279,7 +1279,9 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
       ? `Source available from level ${item.availabilityLevel}`
       : 'Source level not listed';
     const status = isShaman
-      ? hasRequirement ? level >= item.requiredLevel ? 'Level requirement met' : `Upcoming · requires level ${item.requiredLevel}` : 'Item requirement unverified'
+      ? hasRequirement ? level >= item.requiredLevel ? 'Available · requirement met' : `Upcoming · requires level ${item.requiredLevel}`
+        : Number.isFinite(item.availabilityLevel) ? level < item.availabilityLevel ? `Upcoming suggestion · from level ${item.availabilityLevel}; requirement unverified` : `Suggested from level ${item.availabilityLevel} · requirement unverified`
+          : 'Item requirement unverified'
       : !hasRequirement ? availabilityLevel != null && level < availabilityLevel
         ? `Upcoming · ${availabilityText}; item requirement unverified` : 'Item requirement unverified'
         : level >= availabilityLevel ? `Available now · ${availabilityText}` : `Upcoming · ${availabilityText}`;
@@ -1289,7 +1291,8 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
     const bracket = item.recommendationBracket ? `<span><strong>Bracket</strong>Levels ${escapeHtml(item.recommendationBracket)}</span>` : '';
     const explanation = item.whyUseful ? `<p><strong>${escapeHtml(classLabel)} value</strong> ${escapeHtml(item.whyUseful)}</p>` : '';
     const dungeon = item.dungeonId ? gearGuide.dungeons?.find(record => record.id === item.dungeonId) : null;
-    const dungeonLink = dungeon ? `<p><strong>Related dungeon</strong> <a href="#game/world-of-warcraft/dungeons/${escapeHtml(dungeon.id)}">${escapeHtml(dungeon.name)}</a></p>` : '';
+    const dungeonName = isShaman ? dungeon?.name || dungeon?.full?.name || dungeon?.detail?.name || item.dungeonId : dungeon?.name;
+    const dungeonLink = dungeon ? `<p><strong>Related dungeon</strong> <a href="#game/world-of-warcraft/dungeons/${escapeHtml(dungeon.id)}">${escapeHtml(dungeonName)}</a></p>` : '';
     const questLinks = item.questIds?.map(id => gearGuide.questReferences?.find(quest => quest.id === id && (!quest.faction || quest.faction === gearGuide.faction)))
       .filter(Boolean);
     const questLinkRow = questLinks?.length ? `<p><strong>Related quest</strong> ${questLinks.map(quest => `<a href="${escapeHtml(quest.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(quest.name)}</a>`).join(' · ')}</p>` : '';
@@ -1309,12 +1312,28 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
   };
   const groupLevel = item => Number.isFinite(item.requiredLevel) ? item.requiredLevel
     : !isShaman && Number.isFinite(item.availabilityLevel) ? item.availabilityLevel : null;
-  const groups = [
+  const groups = isShaman ? [
+    ['available', 'Available · verified requirement met', visibleItems.filter(item => Number.isFinite(item.requiredLevel) && item.requiredLevel <= level)],
+    ['upcoming', 'Upcoming · verified level requirement', visibleItems.filter(item => Number.isFinite(item.requiredLevel) && item.requiredLevel > level)],
+    ['suggested', 'Upcoming · suggested guide timing', visibleItems.filter(item => !Number.isFinite(item.requiredLevel) && Number.isFinite(item.availabilityLevel) && item.availabilityLevel > level)],
+    ['unknown', 'Equipment with unverified requirements', visibleItems.filter(item => !Number.isFinite(item.requiredLevel) && !(Number.isFinite(item.availabilityLevel) && item.availabilityLevel > level))]
+  ] : [
     ['available', 'Available now', visibleItems.filter(item => Number.isFinite(item.requiredLevel) && item.requiredLevel <= level).sort((left, right) => left.requiredLevel - right.requiredLevel)],
     ['upcoming', 'Upcoming upgrades', visibleItems.filter(item => groupLevel(item) != null && groupLevel(item) > level).sort((left, right) => groupLevel(left) - groupLevel(right))],
-    ['unknown', isShaman ? 'Equipment with unverified requirements' : 'Item requirements unverified', visibleItems.filter(item => !Number.isFinite(item.requiredLevel) && (isShaman || !(Number.isFinite(item.availabilityLevel) && item.availabilityLevel > level)))]
-  ].filter(([, , groupItems]) => groupItems.length);
-  const equipment = groups.map(([id, title, groupItems]) => `<section class="wow-warrior-gear-group" data-gear-group="${id}"><h5>${escapeHtml(title)}</h5>${groupItems.map(renderItem).join('')}</section>`).join('');
+    ['unknown', 'Item requirements unverified', visibleItems.filter(item => !Number.isFinite(item.requiredLevel) && !(Number.isFinite(item.availabilityLevel) && item.availabilityLevel > level))]
+  ];
+  const populatedGroups = groups.filter(([, , groupItems]) => groupItems.length);
+  const renderGroupItems = groupItems => {
+    if (!isShaman) return groupItems.map(renderItem).join('');
+    const slots = new Map();
+    for (const item of groupItems) {
+      const records = slots.get(item.slot) || new Map();
+      if (!records.has(item.id || `${item.name}:${item.slot}`)) records.set(item.id || `${item.name}:${item.slot}`, item);
+      slots.set(item.slot, records);
+    }
+    return [...slots].map(([slot, records]) => `<section class="wow-shaman-gear-slot" aria-label="${escapeHtml(slot)} equipment"><h6>${escapeHtml(slot)}</h6>${[...records.values()].map(renderItem).join('')}</section>`).join('');
+  };
+  const equipment = populatedGroups.map(([id, title, groupItems]) => `<section class="wow-warrior-gear-group" data-gear-group="${id}"><h5>${escapeHtml(title)}</h5>${renderGroupItems(groupItems)}</section>`).join('');
   const filterButtons = categories.map(([category, label]) => `<button type="button" data-companion-gear-filter="${category}" aria-pressed="${category === selectedFilter}">${label}</button>`).join('');
   const noItems = !items.length;
   const noVisibleItems = !visibleItems.length;

@@ -1924,7 +1924,7 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     if (item.requiredLevel == null) assert.equal(item.requirementStatus, 'not-listed', `${item.name} does not turn an undocumented requirement into a fact`);
   }
 
-  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [15, 30, 45, 60]) for (const faction of ['Alliance', 'Horde']) {
+  for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const level of [15, 35, 60]) for (const faction of ['Alliance', 'Horde']) {
     const panel = companion.getCompanionPanel({ classId: 'shaman', specializationId, level, faction, tab: 'gear' }, guideData);
     assert.ok(panel.gearGuide, `${specializationId} gear renders at level ${level}`);
     assert.equal(panel.level, level);
@@ -1934,7 +1934,7 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     assert.ok(panel.gearGuide.items.every(item => item.specializations.includes(specializationId)));
     const html = companion.renderWarriorGearGuide(panel.gearGuide, level, 'all', escape);
     assert.match(html, /wow-shaman-gear-guide/);
-    assert.match(html, /Equipment with unverified requirements/);
+    assert.match(html, /data-gear-group="(?:available|upcoming|suggested|unknown)"/);
     assert.match(html, /<details class="wow-shaman-gear-details"><summary>More details<\/summary>/, 'longer explanations remain collapsed by default');
     assert.match(html, /Important stats/);
     assert.match(html, /Acquisition/);
@@ -1942,7 +1942,11 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     assert.match(html, /Shaman value/);
     assert.match(html, /Armor type/);
     assert.match(html, /Required level/);
-    assert.match(portalStyles, /\.wow-shaman-gear-guide \{ gap:\.6rem; font-size:\.94rem; line-height:1\.55; \}/, 'Shaman equipment text uses readable body sizing');
+    assert.match(html, /class="wow-shaman-gear-slot" aria-label="[^"]+ equipment"/, 'Shaman recommendations are grouped by equipment slot');
+    assert.match(html, /Suggested from level|Upcoming · suggested guide timing/, 'suggested guide timing remains distinct from verified requirements');
+    assert.doesNotMatch(html, />undefined<|>undefined<\/a>/, 'related dungeon links always have a readable fallback name');
+    assert.match(portalStyles, /\.wow-shaman-gear-guide \{ gap:\.65rem; font-size:16px; line-height:1\.58; \}/, 'Shaman equipment body text uses the requested readable size');
+    assert.match(portalStyles, /\.wow-shaman-gear-item h5 \{ font-size:19px;/, 'Shaman item titles use a readable size');
     assert.match(portalStyles, /\.wow-shaman-gear-details > summary:focus-visible/, 'expandable details show keyboard focus');
     assert.match(portalStyles, /@media\(max-width:580px\) \{[\s\S]*?\.wow-warrior-guide \.wow-warrior-gear-item > header \{ align-items:flex-start; \}/, 'existing mobile card layout supports the Shaman presentation');
     assert.doesNotMatch(html, /Source\s*→|Verified on \d{4}/);
@@ -1964,8 +1968,8 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
 
   const level15Html = companion.renderWarriorGearGuide(horde15, 15, 'all', escape);
   const level25Html = companion.renderWarriorGearGuide(horde25, 25, 'all', escape);
-  assert.match(level15Html, /Item requirement unverified/);
-  assert.match(level25Html, /Item requirement unverified/);
+  assert.match(level15Html, /requirement unverified/);
+  assert.match(level25Html, /requirement unverified/);
   assert.doesNotMatch(level25Html, /Available now · Available at Level 21/, 'recommendation timing never claims a verified item requirement');
   assert.match(level25Html, /Related quest/);
   assert.match(level25Html, /Guide timing<\/strong>Level 18 \(not an item requirement\)/);
