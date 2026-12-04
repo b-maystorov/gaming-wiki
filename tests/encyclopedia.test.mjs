@@ -1940,13 +1940,19 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     assert.match(html, /Acquisition/);
     assert.match(html, /Suitable for/);
     assert.match(html, /Shaman value/);
-    assert.match(html, /Armor type/);
+    assert.match(html, /Armor progression/);
+    assert.match(html, /Gear plan/);
+    assert.match(html, /What matters now/);
+    assert.match(html, /Primary attributes/);
     assert.match(html, /Required level/);
     assert.match(html, /class="wow-shaman-gear-slot" aria-label="[^"]+ equipment"/, 'Shaman recommendations are grouped by equipment slot');
+    assert.match(html, /Slots without verified recommendations/, 'unrecorded slots have an explicit expandable empty state');
+    assert.match(html, /data-companion-gear-filter="all" aria-pressed="true"/);
     assert.match(html, /Suggested from level|Upcoming · suggested guide timing/, 'suggested guide timing remains distinct from verified requirements');
     assert.doesNotMatch(html, />undefined<|>undefined<\/a>/, 'related dungeon links always have a readable fallback name');
     assert.match(portalStyles, /\.wow-shaman-gear-guide \{ gap:\.65rem; font-size:16px; line-height:1\.58; \}/, 'Shaman equipment body text uses the requested readable size');
     assert.match(portalStyles, /\.wow-shaman-gear-item h5 \{ font-size:19px;/, 'Shaman item titles use a readable size');
+    assert.match(portalStyles, /\.wow-shaman-gear-summary-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
     assert.match(portalStyles, /\.wow-shaman-gear-details > summary:focus-visible/, 'expandable details show keyboard focus');
     assert.match(portalStyles, /@media\(max-width:580px\) \{[\s\S]*?\.wow-warrior-guide \.wow-warrior-gear-item > header \{ align-items:flex-start; \}/, 'existing mobile card layout supports the Shaman presentation');
     assert.doesNotMatch(html, /Source\s*→|Verified on \d{4}/);
@@ -3456,12 +3462,19 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
 
   assert.deepEqual(wowPack.shamanLeveling.routes.map(route => [route.minLevel, route.maxLevel]).filter((range, index, all) => all.findIndex(item => item.join('-') === range.join('-')) === index),
     [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50], [51, 60]], 'route data covers each requested level band');
-  for (const level of [10, 20, 30, 40, 50, 60]) for (const faction of ['Alliance', 'Horde']) for (const spec of ['elemental', 'enhancement', 'restoration']) {
+  for (const level of [10, 15, 20, 30, 35, 40, 50, 60]) for (const faction of ['Alliance', 'Horde']) for (const spec of ['elemental', 'enhancement', 'restoration']) {
     const html = render(level, faction, spec);
     assert.match(html, new RegExp(`data-leveling-class="shaman"`));
     assert.match(html, /Mana pacing|two-handed melee progression|group healing and slower solo play/);
     assert.match(html, /Track milestones manually; level eligibility does not mean a quest is complete/);
-    assert.ok(html.indexOf('Where should I go now?') < html.indexOf('Recommended now'), 'the selected faction and current zone guidance appear first');
+    assert.ok(html.indexOf('Shaman leveling planner') < html.indexOf('Recommended now'), 'the current level plan and faction appear before zone cards');
+    assert.match(html, /Current zone band/);
+    assert.match(html, /Travel note/);
+    assert.match(html, /Focus for this band/);
+    assert.match(html, /Before moving on/);
+    assert.match(html, /Linked quests, gear and dungeons/);
+    assert.match(html, /data-companion-tab="gear"/);
+    assert.match(html, /data-companion-tab="dungeons"/);
     assert.ok(html.indexOf('Recommended now') < html.indexOf('Shaman Leveling Checklist'), 'current zone recommendations precede checklist details');
     assert.match(html, /data-quest-kind="totem"/, 'totem quest tasks are identified separately in the checklist');
     assert.match(html, /wow-shaman-quest-kind is-totem">Totem quest/);
@@ -3482,6 +3495,8 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
   }
   assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-leveling \{ gap:1rem; color:#e3eaf0; font:400 1rem\/1\.58 system-ui,sans-serif; \}/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-leveling-section > h4 \{[^}]*font-size:1\.3rem/);
+  assert.match(portalStyles, /\.wow-shaman-plan-facts span \{ color:#d5dfe6; font-size:16px;/);
+  assert.match(portalStyles, /\.wow-shaman-leveling \.wow-shaman-leveling-linked-details > summary \{ display:flex; align-items:center; min-height:44px;/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-level-zone h5 \{[^}]*font-size:1\.2rem/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-checklist-item label \{[^}]*min-height:56px/);
   assert.match(portalStyles, /@media\(max-width:760px\) \{\s*\.wow-shaman-companion \.wow-shaman-leveling \.wow-warrior-level-zones \{ grid-template-columns:1fr; \}/);
@@ -3796,6 +3811,9 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.match(rendered, /In suggested range/);
   assert.match(rendered, /Lightning Bolt as your main cast/);
   assert.match(rendered, /<h6>Important bosses<\/h6>/);
+  assert.match(rendered, /<h4>Why run dungeons now\?<\/h4>/);
+  assert.match(rendered, /recorded elemental gear to compare/);
+  assert.match(rendered, /wow-shaman-dungeon-preparation-list/);
   assert.match(rendered, /<h6>Relevant Shaman equipment<\/h6>/);
   assert.match(rendered, /<dt>Slot<\/dt><dd>Chest<\/dd>/);
   assert.match(rendered, /<dt>Stats<\/dt><dd>Cloth · 84 Armor/);
@@ -3805,6 +3823,8 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.match(rendered, /Targets recorded elemental Shaman gear/);
   assert.doesNotMatch(rendered, /<details[^>]* open/, 'dungeon details are collapsed initially');
   assert.match(portalStyles, /\.wow-shaman-dungeons \{ gap:1rem; font-size:16px; line-height:1\.58; \}/, 'Shaman dungeon copy has readable body size and line spacing');
+  assert.match(portalStyles, /\.wow-shaman-dungeon-plan h4 \{ margin:0; color:#f0d8af; font-size:21px;/);
+  assert.match(portalStyles, /\.wow-shaman-dungeon-preparation-list li \{ padding-left:\.12rem; color:#d5dfe6; font-size:16px;/);
   assert.match(portalStyles, /\.wow-shaman-dungeon-details > summary:focus-visible/, 'native expandable details retain a visible keyboard focus indicator');
   assert.match(portalStyles, /@media\(max-width:580px\) \{\s*\.wow-warrior-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/, 'Shaman cards reuse the single-column mobile dungeon layout');
   assert.match(rendered, /Robes of Dark Summons[\s\S]*?<dt>Equip requirement<\/dt><dd>Level 54 · eligible now/);
