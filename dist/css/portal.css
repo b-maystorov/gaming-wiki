@@ -2206,6 +2206,21 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 }
 
 /* Shaman route, gear and dungeon panels use compact summaries with their existing data details below. */
+.wow-warrior-guide .wow-shaman-gear-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.45rem .7rem; margin:.2rem 0; }
+.wow-warrior-guide .wow-shaman-gear-facts > div { display:grid; align-content:start; gap:.1rem; min-width:0; padding:.45rem .55rem; border-left:2px solid #6f5a3d; background:#0c1925a8; }
+.wow-warrior-guide .wow-shaman-gear-facts dt { color:#c5a779; font-size:14px; font-weight:700; line-height:1.35; }
+.wow-warrior-guide .wow-shaman-gear-facts dd { margin:0; color:#e0e7eb; font-size:16px; line-height:1.45; overflow-wrap:anywhere; }
+.wow-warrior-guide .wow-shaman-gear-attributes,.wow-warrior-guide .wow-shaman-gear-acquisition { display:grid; gap:.15rem; }
+.wow-warrior-guide .wow-shaman-gear-attributes h6,.wow-warrior-guide .wow-shaman-gear-acquisition h6 { margin:0; color:#dfc596; font-size:15px; line-height:1.35; }
+.wow-warrior-guide .wow-shaman-gear-attributes ul { display:flex; flex-wrap:wrap; gap:.3rem; margin:0; padding:0; list-style:none; }
+.wow-warrior-guide .wow-shaman-gear-attributes li { padding:.22rem .45rem; border:1px solid #35495b; border-radius:4px; color:#d5dfe6; font-size:15px; line-height:1.4; background:#0d1925; }
+.wow-warrior-guide .wow-shaman-gear-acquisition p { margin:0; color:#d5dfe6; font-size:16px; line-height:1.5; overflow-wrap:anywhere; }
+.wow-warrior-guide .wow-shaman-zone-card > header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.35rem .65rem; }
+.wow-warrior-guide .wow-shaman-zone-card > header > div { display:grid; gap:.1rem; }
+.wow-warrior-guide .wow-shaman-zone-card > header small { color:#c5b18f; font-size:14px; }
+.wow-warrior-guide .wow-shaman-zone-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.35rem; margin:.2rem 0; padding:0; list-style:none; }
+.wow-warrior-guide .wow-shaman-zone-options li { padding:.4rem .55rem; border-left:2px solid #746044; color:#e0e7eb; font-size:16px; line-height:1.4; background:#0c1925a8; }
+.wow-warrior-guide .wow-shaman-dungeon-drops { display:grid; gap:.35rem; }
 .wow-warrior-guide .wow-shaman-gear-summary-grid h5 { line-height:1.35; }
 .wow-warrior-guide .wow-shaman-gear-rationale > summary:focus-visible,.wow-warrior-guide .wow-shaman-gear-empty-slots > summary:focus-visible { outline:2px solid #a8d5fa; outline-offset:3px; border-radius:3px; }
 .wow-warrior-guide .wow-shaman-dungeon-plan { display:grid; gap:.3rem; padding:.9rem 1rem; border:1px solid #574831; border-left:3px solid #b68d55; border-radius:7px; background:linear-gradient(115deg,#24231f,#132131 72%); }

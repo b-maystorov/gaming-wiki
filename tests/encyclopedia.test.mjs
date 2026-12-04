@@ -1936,7 +1936,13 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     assert.match(html, /wow-shaman-gear-guide/);
     assert.match(html, /data-gear-group="(?:available|upcoming|suggested|unknown)"/);
     assert.match(html, /<details class="wow-shaman-gear-details"><summary>More details<\/summary>/, 'longer explanations remain collapsed by default');
-    assert.match(html, /Important stats/);
+    assert.match(html, /Important attributes/);
+    assert.match(html, /<dl class="wow-shaman-gear-facts">[\s\S]*?<dt>Slot<\/dt><dd>[^<]+<\/dd>/, 'item slot and value are separate semantic fields');
+    assert.match(html, /<dt>Required level<\/dt><dd>[^<]+<\/dd>/, 'required level is rendered as a distinct value');
+    assert.match(html, /<dt>Suitable for<\/dt><dd>[^<]+<\/dd>/, 'specialization suitability has a separate value');
+    assert.match(html, /<section class="wow-shaman-gear-attributes"><h6>Important attributes<\/h6><ul><li>/, 'attributes render as structured list entries');
+    assert.match(html, /<section class="wow-shaman-gear-acquisition"><h6>Acquisition<\/h6><p>/, 'acquisition has a distinct section');
+    assert.doesNotMatch(html, /<strong>Slot<\/strong>(?:Head|Chest|Wrists|Two-Hand|One-Hand)/, 'the previous concatenated label/value pattern is absent');
     assert.match(html, /Acquisition/);
     assert.match(html, /Suitable for/);
     assert.match(html, /Shaman value/);
@@ -1954,7 +1960,8 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     assert.match(portalStyles, /\.wow-shaman-gear-item h5 \{ font-size:19px;/, 'Shaman item titles use a readable size');
     assert.match(portalStyles, /\.wow-shaman-gear-summary-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
     assert.match(portalStyles, /\.wow-shaman-gear-details > summary:focus-visible/, 'expandable details show keyboard focus');
-    assert.match(portalStyles, /@media\(max-width:580px\) \{[\s\S]*?\.wow-warrior-guide \.wow-warrior-gear-item > header \{ align-items:flex-start; \}/, 'existing mobile card layout supports the Shaman presentation');
+    assert.match(portalStyles, /\.wow-shaman-gear-facts > div \{ display:grid;/, 'gear facts use explicit label/value rows');
+    assert.match(portalStyles, /\.wow-shaman-gear-attributes li \{ padding:/, 'attributes have separate readable visual tokens');
     assert.doesNotMatch(html, /Source\s*→|Verified on \d{4}/);
     for (const category of ['weapon', 'armor', 'accessory']) {
       const filtered = companion.renderWarriorGearGuide(panel.gearGuide, level, category, escape);
@@ -1978,7 +1985,7 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
   assert.match(level25Html, /requirement unverified/);
   assert.doesNotMatch(level25Html, /Available now · Available at Level 21/, 'recommendation timing never claims a verified item requirement');
   assert.match(level25Html, /Related quest/);
-  assert.match(level25Html, /Guide timing<\/strong>Level 18 \(not an item requirement\)/);
+  assert.match(level25Html, /<dt>Guide timing<\/dt><dd>Level 18 \(not an item requirement\)<\/dd>/);
   assert.match(level25Html, /data-gear-group="unknown"/);
   const alliance25Html = companion.renderWarriorGearGuide(companion.getCompanionPanel({ classId: 'shaman', specializationId: 'elemental', level: 25, faction: 'Alliance', tab: 'gear' }, guideData).gearGuide, 25, 'all', escape);
   assert.match(alliance25Html, /#game\/world-of-warcraft\/dungeons\/deadmines/);
@@ -1986,13 +1993,13 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
   const allianceEnhancement35 = companion.getCompanionPanel({ classId: 'shaman', specializationId: 'enhancement', level: 35, faction: 'Alliance', tab: 'gear' }, guideData).gearGuide;
   const level35Html = companion.renderWarriorGearGuide(allianceEnhancement35, 35, 'all', escape);
   assert.match(level35Html, /Green Whelp Bracers/);
-  assert.match(level35Html, /Required level<\/strong>Level 33/);
+  assert.match(level35Html, /<dt>Required level<\/dt><dd>Level 33<\/dd>/);
   assert.match(level35Html, /Leatherworking craft/);
   assert.match(level35Html, /8 Heavy Leather, 2 Silken Thread and 6 Green Whelp Scale/);
   assert.match(level35Html, /Brewer&#39;s Bracers/);
   assert.match(level35Html, /equippable from level 40/i);
-  assert.match(level35Html, /Guide timing<\/strong>Level 40 \(not an item requirement\)/);
-  assert.match(level35Html, /Class proficiency<\/strong>Mail proficiency from level 40/);
+  assert.match(level35Html, /<dt>Guide timing<\/dt><dd>Level 40 \(not an item requirement\)<\/dd>/);
+  assert.match(level35Html, /<dt>Class proficiency<\/dt><dd>Mail proficiency from level 40<\/dd>/);
   assert.match(level35Html, /data-gear-group="unknown"/);
   assert.ok(allianceEnhancement35.items.some(item => item.id === 'shaman-therazanes-touch') === false, 'caster off-hand is not recommended for Enhancement');
   const enhancement60 = companion.getCompanionPanel({ classId: 'shaman', specializationId: 'enhancement', level: 60, faction: 'Alliance', tab: 'gear' }, guideData).gearGuide;
@@ -3479,6 +3486,8 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.match(html, /data-quest-kind="totem"/, 'totem quest tasks are identified separately in the checklist');
     assert.match(html, /wow-shaman-quest-kind is-totem">Totem quest/);
     assert.match(html, /<summary>Travel and progression details<\/summary>/, 'zone travel and progression details are expandable');
+    assert.match(html, /class="wow-shaman-zone-options" aria-label="Zone options in this level band"><li>[^<]+<\/li>/, 'source zone options render as individual list items');
+    assert.doesNotMatch(html, /Feralas · Tanaris · The Hinterlands/, 'multiple zone names are not concatenated into a route heading');
     assert.doesNotMatch(html, /data-warrior-checklist-task="shaman-quest-[^"]+" checked/, 'eligible Shaman quests are never auto-completed');
     assert.match(html, new RegExp(`${spec === 'restoration' ? 'Restoration' : spec === 'elemental' ? 'Elemental' : 'Enhancement'} · Levels ${level <= 20 ? '1–20' : level <= 40 ? '21–40' : level < 60 ? '41–59' : '60–60'}`));
     const panel = module.getCompanionPanel({ classId: 'shaman', faction, specializationId: spec, level, tab: 'leveling' }, guideData).warriorLeveling;
@@ -3815,6 +3824,8 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.match(rendered, /recorded elemental gear to compare/);
   assert.match(rendered, /wow-shaman-dungeon-preparation-list/);
   assert.match(rendered, /<h6>Relevant Shaman equipment<\/h6>/);
+  assert.match(rendered, /<article class="wow-warrior-dungeon-card wow-shaman-dungeon-card[^"]*">[\s\S]*?<details class="wow-warrior-dungeon-details wow-shaman-dungeon-details">/, 'each Shaman dungeon is a real card with expandable detail');
+  assert.match(rendered, /class="wow-warrior-dungeon-why"[\s\S]*?class="wow-shaman-dungeon-bosses"[\s\S]*?class="wow-shaman-dungeon-drops"[\s\S]*?class="wow-warrior-dungeon-quests"/, 'bosses, drops and quests have distinct detail groups');
   assert.match(rendered, /<dt>Slot<\/dt><dd>Chest<\/dd>/);
   assert.match(rendered, /<dt>Stats<\/dt><dd>Cloth · 84 Armor/);
   assert.match(rendered, /<dt>Source<\/dt><dd>Boss: Impaan the Imprisoner<\/dd>/);
