@@ -4494,7 +4494,7 @@ test('companion renders resolver-provided ranks, local icons, descriptions, and 
     specializations: [{ id: 'path', name: 'Path', role: 'Damage' }],
     trees: [{ id: 'path', talents: [
       { id: 'fixture-learned', name: 'Learned Talent', row: 1, column: 1, maxRank: 3, rankEffects: ['Rank one text', 'Rank two text', 'Rank three text'], icon: 'assets/images/wow-forever/icons/ability_warrior_charge.jpg' },
-      { id: 'fixture-next', name: 'Next Talent', row: 1, column: 2, maxRank: 1, rankEffects: ['Next description'], icon: 'assets/images/wow-forever/icons/ability_warrior_devastate.jpg' }
+      { id: 'fixture-next', name: 'Next Talent', row: 2, column: 2, maxRank: 1, rankEffects: ['Next description'], icon: 'assets/images/wow-forever/icons/ability_warrior_devastate.jpg' }
     ] }]
   };
   const build = { id: 'fixture-only', classId: 'fixture', specializationId: 'path', verificationStatus: 'verified', coverage: { status: 'complete', highestDocumentedLevel: 60 } };
@@ -4513,6 +4513,130 @@ test('companion renders resolver-provided ranks, local icons, descriptions, and 
   assert.ok(html.includes('Rank two text'));
   assert.ok(html.includes('assets/images/wow-forever/icons/ability_warrior_charge.jpg'));
   assert.ok(html.includes('Next recommended talent · Unlocks at level 16 · Next Talent'));
+  assert.ok(html.includes('role="dialog" aria-label="Talent details" hidden'));
+  assert.match(html, /data-companion-talent="fixture-learned" data-talent-tooltip=/);
+  assert.match(html, /aria-describedby="fixture-companion-talent-tooltip" aria-controls="fixture-companion-talent-tooltip" aria-expanded="false"/);
+  assert.ok(html.includes('&quot;currentEffect&quot;:&quot;Rank two text&quot;'));
+  assert.ok(html.includes('&quot;nextEffect&quot;:&quot;Rank three text&quot;'));
+  assert.ok(html.includes('&quot;rankOneEffect&quot;:&quot;Next description&quot;'), 'unallocated talents carry their verified rank-one preview');
+  const rankTooltip = companionModule.renderTalentTooltipContent({ name: 'Learned Talent', rank: 2, maxRank: 3, currentEffect: 'Rank two text', rankOneEffect: 'Rank one text', nextEffect: 'Rank three text', level: 15, availablePoints: 6, requiredPoints: 0, pointsSpent: 0, prerequisite: '', locked: false }, String);
+  assert.match(rankTooltip, /<strong>Current effect:<\/strong> Rank two text/);
+  assert.match(rankTooltip, /<strong>Next rank \(3\):<\/strong> Rank three text/);
+  const previewTooltip = companionModule.renderTalentTooltipContent({ name: 'Next Talent', rank: 0, maxRank: 1, currentEffect: '', rankOneEffect: 'Next description', nextEffect: '', level: 15, availablePoints: 6, requiredPoints: 5, pointsSpent: 2, prerequisite: 'Learned Talent', prerequisiteRank: 2, prerequisiteMaxRank: 3, locked: true }, String);
+  assert.match(previewTooltip, /Preview · Rank 1 effect \(not allocated\):<\/strong> Next description/);
+  assert.match(previewTooltip, /not independently verified for Forever/);
+  assert.match(previewTooltip, /Requires Learned Talent at full rank \(2\/3\)/);
+  const placeTooltip = companionModule.calculateTalentTooltipPosition;
+  assert.deepEqual(JSON.parse(JSON.stringify(placeTooltip({ left: 50, right: 106, top: 50, bottom: 106, width: 56, height: 56 }, { width: 340, height: 180 }, { width: 1000, height: 800 }))), { left: 116, top: 50 });
+  assert.deepEqual(JSON.parse(JSON.stringify(placeTooltip({ left: 4, right: 60, top: 2, bottom: 58, width: 56, height: 56 }, { width: 296, height: 180 }, { width: 320, height: 240 }))), { left: 8, top: 8 }, 'top-left placement stays within the viewport');
+  assert.deepEqual(JSON.parse(JSON.stringify(placeTooltip({ left: 280, right: 336, top: 170, bottom: 226, width: 56, height: 56 }, { width: 296, height: 200 }, { width: 320, height: 240 }, { left: 4, top: 10 }))), { left: 12, top: 16 }, 'the tooltip flips and clamps inside the viewport near bottom-right edges');
+});
+
+test('talent tooltip opens on hover, focus and tap and closes with Escape, outside click, or its close control', () => {
+  const companionModule = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const fixtureClass = {
+    id: 'fixture', name: 'Fixture', color: '#aabbcc',
+    specializations: [{ id: 'path', name: 'Path', role: 'Damage' }],
+    trees: [{ id: 'path', name: 'Path', talents: [{ id: 'fixture-talent', name: 'Fixture Talent', row: 1, column: 1, maxRank: 2, rankEffects: ['Effect at rank one.', 'Effect at rank two.'] }] }]
+  };
+  const handlers = {};
+  const buttonAttributes = new Map();
+  const tooltip = {
+    hidden: true, style: {}, innerHTML: '',
+    closest: selector => selector === '[data-companion-tree-layout]' ? layout : null,
+    contains: target => target === closeButton,
+    getBoundingClientRect: () => ({ width: 296, height: 160 })
+  };
+  const layout = { getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+  const closeButton = { closest: selector => selector === '[data-talent-tooltip-close]' ? closeButton : null };
+  const icon = {
+    dataset: { companionTalent: 'fixture-talent', talentTooltip: JSON.stringify({ name: 'Fixture Talent', rank: 1, maxRank: 2, level: 15, availablePoints: 6, currentEffect: 'Effect at rank one.', rankOneEffect: 'Effect at rank one.', nextEffect: 'Effect at rank two.', requiredPoints: 0, pointsSpent: 0, prerequisite: '', locked: false }) },
+    attributes: buttonAttributes,
+    setAttribute(name, value) { buttonAttributes.set(name, value); },
+    getBoundingClientRect: () => ({ left: 20, right: 76, top: 20, bottom: 76, width: 56, height: 56 }),
+    focus() { this.focused = true; },
+    contains: () => false,
+    closest: selector => selector === '[data-companion-talent]' ? icon : null
+  };
+  const outside = { closest: () => null };
+  const documentHandlers = {};
+  const document = { addEventListener: (type, handler) => { documentHandlers[type] = handler; }, removeEventListener: type => { delete documentHandlers[type]; } };
+  const values = { level: { value: '15', matches: selector => selector === '[data-companion-level-input]', setAttribute() {} }, output: { value: '15', textContent: '15' }, badge: { textContent: 'Level 15' }, spec: { value: 'path' }, panel: { innerHTML: '', setAttribute() {}, querySelector: () => tooltip, querySelectorAll: () => [icon] }, status: { textContent: '' } };
+  const previous = { disabled: false };
+  const next = { disabled: false };
+  const companion = {
+    dataset: {}, ownerDocument: document, contains: target => target === icon || target === closeButton,
+    querySelector(selector) {
+      return ({ '[data-companion-level-input]': values.level, '[data-companion-level]': values.output, '[data-companion-level-badge]': values.badge, '[data-companion-level-step="-1"]': previous, '[data-companion-level-step="1"]': next, '[data-companion-spec]': values.spec, '[data-companion-panel]': values.panel, '[data-companion-status]': values.status })[selector];
+    },
+    querySelectorAll: () => [],
+    addEventListener: (type, handler) => { handlers[type] = handler; }
+  };
+  const storage = { getItem: () => JSON.stringify({ level: 15, specializationId: 'path', tab: 'talents' }), setItem() {} };
+  companionModule.initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'fixture', currentLevel: 15, selectedSpecialization: 'path', guideData: { classRecord: fixtureClass, talentClass: fixtureClass }, storage });
+  handlers.pointerover({ pointerType: 'mouse', target: icon });
+  assert.equal(tooltip.hidden, false);
+  assert.ok(tooltip.innerHTML.includes('Effect at rank one.'));
+  handlers.pointerout({ target: icon, relatedTarget: null });
+  assert.equal(tooltip.hidden, true);
+  handlers.focusin({ target: icon });
+  assert.equal(tooltip.hidden, false, 'keyboard focus opens the tooltip');
+  let escapePrevented = false;
+  handlers.keydown({ key: 'Escape', target: icon, preventDefault() { escapePrevented = true; } });
+  assert.equal(escapePrevented, true);
+  assert.equal(tooltip.hidden, true);
+  assert.equal(icon.focused, true, 'Escape restores focus to the talent');
+  handlers.pointerover({ pointerType: 'touch', target: icon });
+  assert.equal(tooltip.hidden, true, 'touch does not depend on hover');
+  handlers.click({ target: icon });
+  assert.equal(tooltip.hidden, false, 'tap opens and pins the details');
+  documentHandlers.click({ target: outside });
+  assert.equal(tooltip.hidden, true, 'tapping elsewhere in the document dismisses the tooltip');
+  handlers.click({ target: icon });
+  handlers.click({ target: closeButton, preventDefault() {} });
+  assert.equal(tooltip.hidden, true, 'the close control dismisses a pinned tooltip');
+  handlers.click({ target: icon });
+  handlers.click({ target: outside });
+  assert.equal(tooltip.hidden, true, 'tapping outside dismisses the tooltip');
+});
+
+test('Warrior and Shaman talent tooltip data follows every supported build, specialization, and requested level', () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const wowModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const engine = { builds: wowGuidedData.builds, catalog: wowClientData, resolve: wowModule.resolveWowGuidedBuild, availablePoints: wowModule.availableWowTalentPoints, validate: wowModule.validateWowTalentAllocation };
+  const decodeAttribute = value => value.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  const readTooltip = (html, talentId) => {
+    const escapedId = talentId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = html.match(new RegExp(`data-companion-talent="${escapedId}" data-talent-tooltip="([^"]+)"`));
+    assert.ok(match, `${talentId} has a rendered tooltip payload`);
+    return JSON.parse(decodeAttribute(match[1]));
+  };
+
+  for (const classId of ['warrior', 'shaman']) {
+    const classRecord = wowPack.classes.find(record => record.id === classId);
+    const talentClass = wowClientData.classes.find(record => record.id === classId);
+    const guideData = { classRecord, talentClass, warriorLeveling: wowPack.warriorLeveling, warriorCombat: wowPack.warriorCombat, warriorEquipment: wowPack.warriorEquipment, shamanGuide: wowPack.shamanGuide, shamanLeveling: wowPack.shamanLeveling, shamanCombat: wowPack.shamanCombat, shamanEquipment: wowPack.shamanEquipment, raceCombinations: wowPack.raceCombinations, combatCatalog: wowClientData, dungeons: wowPack.dungeons };
+    for (const specialization of classRecord.specializations) for (const level of [10, 25, 38, 60]) {
+      const state = { classId, specializationId: specialization.id, level, faction: 'Alliance', tab: 'talents' };
+      const panel = companion.getCompanionPanel(state, guideData, engine);
+      assert.ok(panel.treeData.recommended?.valid, `${classId} ${specialization.id} has an automatic allocation at level ${level}`);
+      const storedState = JSON.stringify({ level, specializationId: specialization.id, faction: 'Alliance', tab: 'talents' });
+      const html = companion.renderLevelingCompanion({ classId, currentLevel: level, selectedSpecialization: specialization.id, guideData, progressionEngine: engine, storage: { getItem: key => key.endsWith(`:${classId}:${specialization.id}`) || key.endsWith(`:${classId}`) ? storedState : null } });
+      const allocatedTalent = panel.treeData.tree.talents.find(talent => Number(panel.treeData.allocation[talent.id]) > 0);
+      const unallocatedTalent = panel.treeData.allTrees.flatMap(tree => tree.talents).find(talent => !(Number(panel.treeData.allocation[talent.id]) > 0));
+      assert.ok(allocatedTalent && unallocatedTalent, `${classId} ${specialization.id} has allocated and preview talents at level ${level}`);
+      const allocatedRank = Number(panel.treeData.allocation[allocatedTalent.id]);
+      const allocatedTooltip = readTooltip(html, allocatedTalent.id);
+      assert.equal(allocatedTooltip.rank, allocatedRank);
+      assert.equal(allocatedTooltip.currentEffect, allocatedTalent.rankEffects[allocatedRank - 1]);
+      assert.equal(allocatedTooltip.nextEffect, allocatedRank < allocatedTalent.maxRank ? allocatedTalent.rankEffects[allocatedRank] : '');
+      assert.equal(allocatedTooltip.level, level);
+      const previewTooltip = readTooltip(html, unallocatedTalent.id);
+      assert.equal(previewTooltip.rank, 0);
+      assert.equal(previewTooltip.rankOneEffect, unallocatedTalent.rankEffects[0]);
+      assert.equal(previewTooltip.level, level);
+    }
+  }
 });
 
 test('guided progression validates prerequisites and maximum talent ranks', () => {

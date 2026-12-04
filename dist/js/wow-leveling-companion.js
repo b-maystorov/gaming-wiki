@@ -1105,6 +1105,42 @@ function buildShamanGearGuide(state, guideData) {
   };
 }
 
+export function calculateTalentTooltipPosition(anchorRect, tooltipRect, viewport, boundaryRect = { left: 0, top: 0 }) {
+  const margin = 8;
+  const gap = 10;
+  const right = anchorRect.right + gap;
+  const left = anchorRect.left - tooltipRect.width - gap;
+  let x = right + tooltipRect.width <= viewport.width - margin
+    ? right
+    : left >= margin
+      ? left
+      : Math.max(margin, Math.min(viewport.width - tooltipRect.width - margin, anchorRect.left + (anchorRect.width - tooltipRect.width) / 2));
+  let y = Math.max(margin, anchorRect.top);
+  if (y + tooltipRect.height > viewport.height - margin) {
+    const above = anchorRect.bottom - tooltipRect.height;
+    y = above >= margin ? above : Math.max(margin, viewport.height - tooltipRect.height - margin);
+  }
+  x = Math.max(margin, Math.min(viewport.width - tooltipRect.width - margin, x));
+  y = Math.max(margin, Math.min(viewport.height - tooltipRect.height - margin, y));
+  return { left: x - boundaryRect.left, top: y - boundaryRect.top };
+}
+
+export function renderTalentTooltipContent(data, escapeHtml = escapeText) {
+  const currentLabel = data.rank > 0 ? 'Current effect' : 'Preview · Rank 1 effect (not allocated)';
+  const displayedEffect = data.rank > 0 ? data.currentEffect : data.rankOneEffect;
+  const availability = data.availablePoints < 1
+    ? 'No talent points are available yet.'
+    : data.locked
+      ? 'The planner currently marks it locked by tree or prerequisite checks.'
+      : data.rank >= data.maxRank
+        ? 'Maximum rank reached.'
+        : 'Available to allocate at this level.';
+  const requirements = [];
+  if (data.requiredPoints > 0) requirements.push(`Planner row threshold: ${data.requiredPoints} points; ${data.pointsSpent} currently spent above this row. This threshold is not independently verified for Forever.`);
+  if (data.prerequisite) requirements.push(`Requires ${data.prerequisite} at full rank (${data.prerequisiteRank}/${data.prerequisiteMaxRank}).`);
+  return `<div class="wow-companion-talent-tooltip-heading"><strong>${escapeHtml(data.name)}</strong><span>Rank ${data.rank}/${data.maxRank}</span><button type="button" data-talent-tooltip-close aria-label="Close ${escapeHtml(data.name)} details">×</button></div><p><strong>${currentLabel}:</strong> ${escapeHtml(displayedEffect || 'Rank-specific effect not recorded.')}</p>${data.rank > 0 && data.rank < data.maxRank ? `<p><strong>Next rank (${data.rank + 1}):</strong> ${escapeHtml(data.nextEffect || 'Rank-specific effect not recorded.')}</p>` : ''}<p class="wow-companion-talent-availability"><strong>Level ${data.level}:</strong> ${data.availablePoints} talent point${data.availablePoints === 1 ? '' : 's'} available · ${availability}</p>${requirements.length ? `<ul>${requirements.map(requirement => `<li>${escapeHtml(requirement)}</li>`).join('')}</ul>` : ''}`;
+}
+
 function renderTalentTree(state, treeData, escapeHtml) {
   const { tree, allTrees, selectedTree, allocation, validation, selectedTalent } = treeData;
   if (!tree) return '';
@@ -1125,7 +1161,26 @@ function renderTalentTree(state, treeData, escapeHtml) {
       const lockHint = lock.tierLocked
         ? `Requires ${lock.requiredPoints} points spent in this tree.`
         : lock.prerequisiteLocked ? `Requires ${talent.prerequisite} at full rank.` : '';
-      return `<article class="${classes}" style="grid-row:${talent.row};grid-column:${talent.column}"><button type="button" class="wow-companion-tree-icon" data-companion-talent="${escapeHtml(talent.id)}" aria-label="Inspect ${escapeHtml(talent.name)}, rank ${rank} of ${talent.maxRank}${lockHint ? `, locked: ${lockHint}` : ''}" aria-pressed="${talent.id === state.selectedTalentId}" title="${escapeHtml(lockHint || talent.name)}">${talent.icon ? `<img src="${escapeHtml(talent.icon)}" alt="" width="56" height="56" loading="lazy">` : `<span>${escapeHtml(talent.name.slice(0, 1))}</span>`}<strong>${rank}/${talent.maxRank}</strong></button><span class="wow-companion-tree-name">${escapeHtml(talent.name)}</span></article>`;
+      const prerequisite = talent.prerequisite ? currentTree.talents.find(item => item.name === talent.prerequisite) : null;
+      const rankEffects = talent.rankEffects || [];
+      const tooltipData = {
+        name: talent.name,
+        rank,
+        maxRank: talent.maxRank,
+        level: state.level,
+        availablePoints: treeData.availablePoints,
+        currentEffect: rankEffects[rank - 1] || '',
+        rankOneEffect: rankEffects[0] || '',
+        nextEffect: rankEffects[rank] || '',
+        requiredPoints: lock.requiredPoints,
+        pointsSpent: lock.spent,
+        prerequisite: talent.prerequisite || '',
+        prerequisiteRank: prerequisite ? Number(allocation[prerequisite.id]) || 0 : 0,
+        prerequisiteMaxRank: prerequisite?.maxRank || 0,
+        locked: lock.locked
+      };
+      const tooltipId = `${state.classId}-companion-talent-tooltip`;
+      return `<article class="${classes}" style="grid-row:${talent.row};grid-column:${talent.column}"><button type="button" class="wow-companion-tree-icon" data-companion-talent="${escapeHtml(talent.id)}" data-talent-tooltip="${escapeHtml(JSON.stringify(tooltipData))}" aria-label="Inspect ${escapeHtml(talent.name)}, rank ${rank} of ${talent.maxRank}${lockHint ? `, locked: ${lockHint}` : ''}" aria-describedby="${tooltipId}" aria-controls="${tooltipId}" aria-expanded="false" aria-pressed="${talent.id === state.selectedTalentId}">${talent.icon ? `<img src="${escapeHtml(talent.icon)}" alt="" width="56" height="56" loading="lazy">` : `<span>${escapeHtml(talent.name.slice(0, 1))}</span>`}<strong>${rank}/${talent.maxRank}</strong></button><span class="wow-companion-tree-name">${escapeHtml(talent.name)}</span></article>`;
     }).join('');
     const selectedPath = currentTree.id === tree.id;
     return `<section class="wow-companion-tree${selectedPath ? ' is-primary' : ' is-secondary'} tree-${escapeHtml(currentTree.id)}" aria-label="${escapeHtml(currentTree.name)} talent tree"${selectedPath ? ' aria-current="true"' : ''}><header><h4>${escapeHtml(currentTree.name)}</h4><span>${selectedPath ? 'Selected path · ' : ''}${treePoints(currentTree, allocation)} points</span></header><div class="wow-companion-tree-scroll"><div class="wow-companion-tree-grid" style="--talent-columns:${maxColumn};--talent-rows:${maxRow}"><svg class="wow-companion-connectors" viewBox="0 0 ${maxColumn} ${maxRow}" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="companion-arrow-${escapeHtml(currentTree.id)}" viewBox="0 0 4 3" refX="3.4" refY="1.5" markerWidth="4" markerHeight="3" orient="auto" markerUnits="strokeWidth"><path d="M 0 0 L 4 1.5 L 0 3 z" fill="#49657f"></path></marker><marker id="companion-arrow-${escapeHtml(currentTree.id)}-active" viewBox="0 0 4 3" refX="3.4" refY="1.5" markerWidth="4" markerHeight="3" orient="auto" markerUnits="strokeWidth"><path d="M 0 0 L 4 1.5 L 0 3 z" fill="#d6a34e"></path></marker></defs>${connectors}</svg>${nodes}</div></div></section>`;
@@ -1134,7 +1189,8 @@ function renderTalentTree(state, treeData, escapeHtml) {
   const selectedRank = selectedTalent ? Number(allocation[selectedTalent.id]) || 0 : 0;
   const selectedLock = selectedTalent ? companionTalentLock(selectedTalent, selectedTree, allocation) : null;
   const detail = selectedTalent ? `<aside class="wow-companion-talent-detail" aria-live="polite"><div class="wow-companion-talent-detail-heading">${selectedTalent.icon ? `<img src="${escapeHtml(selectedTalent.icon)}" alt="" width="48" height="48">` : ''}<div><h4>${escapeHtml(selectedTalent.name)}</h4><p>Rank ${selectedRank} / ${selectedTalent.maxRank}</p></div></div><p>${escapeHtml(selectedTalent.rankEffects?.[Math.max(0, selectedRank - 1)] || selectedTalent.rankEffects?.[0] || 'Description not recorded.')}</p>${selectedTalent.rankEffects?.length > 1 ? `<ol>${selectedTalent.rankEffects.map((effect, index) => `<li${index + 1 === selectedRank ? ' aria-current="true"' : ''}><strong>Rank ${index + 1}:</strong> ${escapeHtml(effect)}</li>`).join('')}</ol>` : ''}${selectedLock?.locked ? `<p class="wow-companion-tree-lock-note">${selectedLock.tierLocked ? `Spend ${selectedLock.requiredPoints} points in this tree to unlock this row.` : `Requires ${escapeHtml(selectedTalent.prerequisite)} at full rank.`}</p>` : ''}</aside>` : '';
-  return `<div class="wow-companion-tree-layout"><div class="wow-companion-tree-stack">${visibleTrees.map(renderTree).join('')}</div>${detail}</div>`;
+  const tooltip = `<div class="wow-companion-talent-tooltip" id="${state.classId}-companion-talent-tooltip" data-companion-talent-tooltip role="dialog" aria-label="Talent details" hidden></div>`;
+  return `<div class="wow-companion-tree-layout" data-companion-tree-layout><div class="wow-companion-tree-stack">${visibleTrees.map(renderTree).join('')}</div>${detail}${tooltip}</div>`;
 }
 
 const WARRIOR_STAT_SYMBOLS = {
@@ -1627,6 +1683,69 @@ export function initializeLevelingCompanion(root, { classId, currentLevel = 1, s
   const panelElement = companion.querySelector('[data-companion-panel]');
   const status = companion.querySelector('[data-companion-status]');
   const tabs = [...companion.querySelectorAll('[data-companion-tab]')];
+  let activeTalentId = '';
+  let talentTooltipPinned = false;
+  let outsideClickListener = null;
+  let escapeKeyListener = null;
+
+  const findTalentButton = talentId => [...(panelElement.querySelectorAll?.('[data-companion-talent]') || [])]
+    .find(button => button.dataset.companionTalent === talentId);
+  const closeTalentTooltip = (restoreFocus = false) => {
+    if (!activeTalentId) return;
+    if (outsideClickListener) {
+      companion.ownerDocument?.removeEventListener('click', outsideClickListener, true);
+      outsideClickListener = null;
+    }
+    if (escapeKeyListener) {
+      companion.ownerDocument?.removeEventListener('keydown', escapeKeyListener, true);
+      escapeKeyListener = null;
+    }
+    findTalentButton(activeTalentId)?.setAttribute('aria-expanded', 'false');
+    const tooltip = panelElement.querySelector?.('[data-companion-talent-tooltip]');
+    if (tooltip) tooltip.hidden = true;
+    const previousId = activeTalentId;
+    activeTalentId = '';
+    talentTooltipPinned = false;
+    if (restoreFocus) findTalentButton(previousId)?.focus?.({ preventScroll: true });
+  };
+  const showTalentTooltip = (button, pinned = false) => {
+    let data;
+    try { data = JSON.parse(button.dataset.talentTooltip || '{}'); } catch { return; }
+    if (activeTalentId && activeTalentId !== button.dataset.companionTalent) {
+      findTalentButton(activeTalentId)?.setAttribute('aria-expanded', 'false');
+    }
+    activeTalentId = button.dataset.companionTalent;
+    talentTooltipPinned = pinned;
+    button.setAttribute('aria-expanded', 'true');
+    const tooltip = panelElement.querySelector?.('[data-companion-talent-tooltip]');
+    if (!tooltip) return;
+    tooltip.innerHTML = renderTalentTooltipContent(data, escapeHtml);
+    tooltip.hidden = false;
+    if (!outsideClickListener && companion.ownerDocument?.addEventListener) {
+      outsideClickListener = outsideEvent => {
+        if (!companion.contains(outsideEvent.target)) closeTalentTooltip();
+      };
+      companion.ownerDocument.addEventListener('click', outsideClickListener, true);
+    }
+    if (!escapeKeyListener && companion.ownerDocument?.addEventListener) {
+      escapeKeyListener = keyEvent => {
+        if (keyEvent.key !== 'Escape') return;
+        keyEvent.preventDefault();
+        closeTalentTooltip(true);
+      };
+      companion.ownerDocument.addEventListener('keydown', escapeKeyListener, true);
+    }
+    const layout = tooltip.closest?.('[data-companion-tree-layout]');
+    const boundary = layout || panelElement;
+    const anchorRect = button.getBoundingClientRect?.();
+    const tooltipRect = tooltip.getBoundingClientRect?.();
+    const boundaryRect = boundary.getBoundingClientRect?.();
+    if (anchorRect && tooltipRect && boundaryRect && globalThis.innerWidth && globalThis.innerHeight) {
+      const position = calculateTalentTooltipPosition(anchorRect, tooltipRect, { width: globalThis.innerWidth, height: globalThis.innerHeight }, boundaryRect);
+      tooltip.style.left = `${position.left}px`;
+      tooltip.style.top = `${position.top}px`;
+    }
+  };
 
   const update = change => {
     state = classId === 'shaman' && change.specializationId && change.specializationId !== state.specializationId
@@ -1649,6 +1768,11 @@ export function initializeLevelingCompanion(root, { classId, currentLevel = 1, s
     panelElement.innerHTML = renderPanel(state, guideData, escapeHtml, progressionEngine, storage, gearFilter, professionChoice, checklistProgress, checklistFilter, dungeonProgress);
     if (!saveCompanionState(state, storage) && status) status.textContent = 'This browser could not save companion preferences.';
     else if (status) status.textContent = '';
+    if (activeTalentId) {
+      const activeTalent = findTalentButton(activeTalentId);
+      if (activeTalent) showTalentTooltip(activeTalent, talentTooltipPinned);
+      else closeTalentTooltip();
+    }
   };
 
   companion.addEventListener('input', event => {
@@ -1697,7 +1821,51 @@ export function initializeLevelingCompanion(root, { classId, currentLevel = 1, s
       if (!saved && status) status.textContent = 'This browser could not save checklist progress.';
     }
   });
+  companion.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    const talentButton = event.target.closest?.('[data-companion-talent]');
+    if (talentButton && companion.contains(talentButton)) showTalentTooltip(talentButton);
+  });
+  companion.addEventListener('pointerout', event => {
+    if (talentTooltipPinned || !activeTalentId) return;
+    const tooltip = panelElement.querySelector?.('[data-companion-talent-tooltip]');
+    if (tooltip?.contains?.(event.relatedTarget)) return;
+    const activeButton = findTalentButton(activeTalentId);
+    if (activeButton?.contains?.(event.relatedTarget)) return;
+    if (event.target.closest?.('[data-companion-talent]') || event.target.closest?.('[data-companion-talent-tooltip]')) closeTalentTooltip();
+  });
+  companion.addEventListener('focusin', event => {
+    const talentButton = event.target.closest?.('[data-companion-talent]');
+    if (talentButton && companion.contains(talentButton)) showTalentTooltip(talentButton);
+  });
+  companion.addEventListener('focusout', event => {
+    if (talentTooltipPinned || !activeTalentId) return;
+    const tooltip = panelElement.querySelector?.('[data-companion-talent-tooltip]');
+    if (tooltip?.contains?.(event.relatedTarget)) return;
+    if (!event.relatedTarget?.closest?.('[data-companion-talent]')) closeTalentTooltip();
+  });
   companion.addEventListener('click', event => {
+    const closeButton = event.target.closest?.('[data-talent-tooltip-close]');
+    if (closeButton) {
+      event.preventDefault?.();
+      closeTalentTooltip(true);
+      return;
+    }
+    const talentButton = event.target.closest?.('[data-companion-talent]');
+    if (talentButton && (!companion.contains || companion.contains(talentButton))) {
+      if (activeTalentId === talentButton.dataset.companionTalent && talentTooltipPinned) {
+        closeTalentTooltip();
+        return;
+      }
+      activeTalentId = talentButton.dataset.companionTalent;
+      update({ selectedTalentId: activeTalentId });
+      const currentButton = findTalentButton(activeTalentId);
+      currentButton?.focus?.({ preventScroll: true });
+      if (currentButton) showTalentTooltip(currentButton, true);
+      return;
+    }
+    const activeTooltip = panelElement.querySelector?.('[data-companion-talent-tooltip]');
+    if (activeTalentId && !activeTooltip?.contains?.(event.target)) closeTalentTooltip();
     const gearFilterButton = event.target.closest?.('[data-companion-gear-filter]');
     if (gearFilterButton) {
       gearFilter = gearFilterButton.dataset.companionGearFilter;
@@ -1717,13 +1885,13 @@ export function initializeLevelingCompanion(root, { classId, currentLevel = 1, s
     }
     const tab = event.target.closest?.('[data-companion-tab]');
     if (tab) update({ tab: tab.dataset.companionTab });
-    const talentButton = event.target.closest?.('[data-companion-talent]');
-    if (talentButton) {
-      const talentId = talentButton.dataset.companionTalent;
-      update({ selectedTalentId: talentId });
-    }
   });
   companion.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && activeTalentId) {
+      event.preventDefault();
+      closeTalentTooltip(true);
+      return;
+    }
     const currentIndex = tabs.indexOf(event.target.closest?.('[data-companion-tab]'));
     if (currentIndex < 0) return;
     let nextIndex = currentIndex;

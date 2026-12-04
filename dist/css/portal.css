@@ -1468,6 +1468,20 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-leveling-companion .wow-companion-talent-detail li[aria-current="true"] { color:#f0d7ad; }
 .wow-leveling-companion .wow-companion-tree-lock-note { color:#9fb3c5; font-size:.63rem; line-height:1.45; }
 .wow-leveling-companion .wow-companion-tree-layout > .wow-companion-talent-detail { grid-column:1/-1; }
+.wow-leveling-companion .wow-companion-tree-layout { position:relative; }
+.wow-leveling-companion .wow-companion-talent-tooltip[hidden] { display:none; }
+.wow-leveling-companion .wow-companion-talent-tooltip { position:absolute; z-index:20; width:min(360px,calc(100vw - 24px)); max-height:min(70vh,520px); overflow:auto; padding:.9rem 1rem; border:1px solid #806747; border-left:3px solid #c39a62; border-radius:7px; color:#d5dfe8; background:linear-gradient(145deg,#17283a,#0b1521 82%); box-shadow:0 12px 32px #000b,inset 0 1px #ffffff12; font-size:.95rem; line-height:1.55; pointer-events:none; }
+.wow-leveling-companion .wow-companion-talent-tooltip-heading { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:.65rem; margin-bottom:.55rem; }
+.wow-leveling-companion .wow-companion-talent-tooltip-heading > strong { color:#f0d7ad; font-size:1.1rem; line-height:1.3; }
+.wow-leveling-companion .wow-companion-talent-tooltip-heading > span { padding:.18rem .48rem; border:1px solid #705b3d; border-radius:999px; color:#f3dfbb; background:#28251e; font-size:.85rem; font-weight:750; white-space:nowrap; }
+.wow-leveling-companion .wow-companion-talent-tooltip-heading button { display:grid; place-items:center; width:32px; height:32px; border:1px solid #5b6b7c; border-radius:4px; color:#e4cfaa; background:#142231; font:600 1.25rem/1 system-ui,sans-serif; cursor:pointer; pointer-events:auto; }
+.wow-leveling-companion .wow-companion-talent-tooltip-heading button:hover { border-color:#c39a62; color:#fff1d2; }
+.wow-leveling-companion .wow-companion-talent-tooltip-heading button:focus-visible { outline:2px solid #a8d5fa; outline-offset:2px; }
+.wow-leveling-companion .wow-companion-talent-tooltip > p { margin:.45rem 0 0; color:#d5dfe8; font-size:.95rem; line-height:1.55; overflow-wrap:anywhere; }
+.wow-leveling-companion .wow-companion-talent-tooltip > p strong { color:#d9bd8f; }
+.wow-leveling-companion .wow-companion-talent-tooltip .wow-companion-talent-availability { padding-top:.45rem; border-top:1px solid #35495b; color:#c1d0dd; }
+.wow-leveling-companion .wow-companion-talent-tooltip ul { display:grid; gap:.35rem; margin:.55rem 0 0; padding-left:1.15rem; color:#c2ced9; font-size:.9rem; line-height:1.5; }
+.wow-leveling-companion .wow-companion-tree-icon:focus-visible { z-index:2; outline:2px solid #a8d5fa; outline-offset:3px; }
 .wow-warrior-guide .wow-warrior-quick-start { margin-top:1.5rem; padding:clamp(1rem,2.6vw,1.4rem); border:1px solid #394354; border-top:2px solid #a78c65; border-radius:6px; background:radial-gradient(ellipse at 100% 0,#b3926b0d,transparent 42%),linear-gradient(145deg,#111d2b,#0b1522); box-shadow:inset 0 1px #ffffff08,0 10px 24px #0002; }
 :is(.wow-warrior-guide,.wow-shaman-guide) .wow-warrior-section-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.3rem 1rem; margin-bottom:1rem; padding-bottom:.7rem; border-bottom:1px solid #2a4b66; }
 :is(.wow-warrior-guide,.wow-shaman-guide) .wow-warrior-section-heading h2 { font-size:clamp(1.25rem,2.8vw,1.55rem); font-weight:700; letter-spacing:-.02em; }
@@ -1644,6 +1658,7 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 @media(prefers-reduced-motion:reduce) { .wow-warrior-guide .wow-warrior-spec-panels section[role="tabpanel"] { animation:none; } }
 @media(max-width:900px) {
   .wow-leveling-companion .wow-companion-tree-stack { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wow-leveling-companion .wow-companion-talent-tooltip { max-height:60vh; padding:.8rem; }
   .wow-stat-rows { grid-template-columns:1fr; }
   .wow-warrior-guide .wow-warrior-nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .wow-warrior-guide .wow-warrior-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
