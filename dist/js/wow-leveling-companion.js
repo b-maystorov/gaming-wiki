@@ -1597,7 +1597,7 @@ export function renderLevelingCompanion({ classId, currentLevel = 1, selectedSpe
     ? `<select id="${prefix}-companion-spec" data-companion-spec hidden aria-hidden="true" tabindex="-1">${options}</select>`
     : `<label for="${prefix}-companion-spec">Specialization</label><select id="${prefix}-companion-spec" data-companion-spec>${options}</select>`;
   const levelSlider = `<input id="${prefix}-companion-level" type="range" min="1" max="60" step="1" value="${state.level}" aria-label="Current level" aria-valuetext="Level ${state.level}" data-companion-level-input>`;
-  const levelControl = classId === 'warrior'
+  const levelControl = ['warrior', 'shaman'].includes(classId)
     ? `<div class="wow-companion-level-stepper"><button type="button" data-companion-level-step="-1"${state.level <= 1 ? ' disabled' : ''}>← Previous</button>${levelSlider}<button type="button" data-companion-level-step="1"${state.level >= 60 ? ' disabled' : ''}>Next →</button></div>`
     : levelSlider;
   const checklistProgress = ['warrior', 'shaman'].includes(classId) ? loadWarriorChecklistProgress(storage, classId) : [];

@@ -1774,6 +1774,55 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
     assert.equal(gold.goldFarming.classId, 'shaman');
   }
 
+  {
+  const storedState = new Map();
+  const stepperStorage = { getItem: key => storedState.get(key) || null, setItem: (key, value) => storedState.set(key, value) };
+  module.saveCompanionState({ classId: 'shaman', level: 38, specializationId: 'enhancement', tab: 'talents', faction: 'Alliance' }, stepperStorage);
+  const handlers = {};
+  const attributes = new Map();
+  const levelInput = { value: '38', matches: selector => selector === '[data-companion-level-input]', setAttribute: (name, value) => attributes.set(name, value) };
+  const levelOutput = { value: '38', textContent: '38' };
+  const levelBadge = { textContent: 'Level 38' };
+  const previousButton = { disabled: false, dataset: { companionLevelStep: '-1' } };
+  const nextButton = { disabled: false, dataset: { companionLevelStep: '1' } };
+  const specializationSelect = { value: 'enhancement', matches: selector => selector === '[data-companion-spec]' };
+  const panel = { innerHTML: '', setAttribute: (name, value) => attributes.set(name, value), querySelectorAll: () => [] };
+  const status = { textContent: '' };
+  const tabs = ['overview', 'stats', 'talents', 'gear', 'leveling', 'dungeons', 'professions', 'combat', 'gold-farming'].map(tab => ({ dataset: { companionTab: tab }, tabIndex: tab === 'talents' ? 0 : -1, attributes: new Map(), setAttribute(name, value) { this.attributes.set(name, value); } }));
+  const companion = {
+    dataset: {},
+    querySelector(selector) { return ({ '[data-companion-level-input]': levelInput, '[data-companion-level]': levelOutput, '[data-companion-level-badge]': levelBadge, '[data-companion-level-step="-1"]': previousButton, '[data-companion-level-step="1"]': nextButton, '[data-companion-spec]': specializationSelect, '[data-companion-panel]': panel, '[data-companion-status]': status })[selector]; },
+    querySelectorAll: () => tabs,
+    addEventListener: (type, handler) => { handlers[type] = handler; }
+  };
+  module.initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'shaman', currentLevel: 38, selectedSpecialization: 'enhancement', guideData, progressionEngine: shamanEngine, storage: stepperStorage });
+  handlers.click({ target: { closest: selector => selector === '[data-companion-level-step]' ? nextButton : null } });
+  assert.equal(levelInput.value, '39');
+  assert.equal(levelOutput.textContent, '39');
+  assert.equal(levelBadge.textContent, 'Level 39');
+  assert.equal(attributes.get('aria-valuetext'), 'Level 39');
+  assert.ok(panel.innerHTML.includes('Enhancement talent tree · Level 39'));
+  assert.equal(module.getCompanionPanel({ classId: 'shaman', level: 39, specializationId: 'enhancement', tab: 'talents' }, guideData, shamanEngine).treeData.recommended.total, 30);
+  assert.equal(tabs.find(tab => tab.dataset.companionTab === 'talents').attributes.get('aria-selected'), 'true');
+  assert.equal(module.loadCompanionState('shaman', {}, shaman.specializations, stepperStorage).tab, 'talents');
+  handlers.click({ target: { closest: selector => selector === '[data-companion-level-step]' ? previousButton : null } });
+  assert.equal(levelInput.value, '38');
+  assert.ok(panel.innerHTML.includes('Enhancement talent tree · Level 38'));
+  assert.equal(module.getCompanionPanel({ classId: 'shaman', level: 38, specializationId: 'enhancement', tab: 'talents' }, guideData, shamanEngine).treeData.recommended.total, 29);
+  const combatTab = tabs.find(tab => tab.dataset.companionTab === 'combat');
+  handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? combatTab : null } });
+  assert.ok(panel.innerHTML.includes('data-combat-level="38"'));
+  handlers.click({ target: { closest: selector => selector === '[data-companion-level-step]' ? nextButton : null } });
+  assert.ok(panel.innerHTML.includes('data-combat-level="39"'));
+  assert.equal(module.loadCompanionState('shaman', {}, shaman.specializations, stepperStorage).tab, 'combat');
+  const gearTab = tabs.find(tab => tab.dataset.companionTab === 'gear');
+  handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? gearTab : null } });
+  assert.ok(panel.innerHTML.includes('Enhancement · Weapons &amp; Gear · Level 39'));
+  const levelingTab = tabs.find(tab => tab.dataset.companionTab === 'leveling');
+  handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? levelingTab : null } });
+  assert.ok(panel.innerHTML.includes('Enhancement leveling · Level 39'));
+  }
+
   const shamanHero = page.match(/<header class="wow-warrior-header">[\s\S]*?<\/header>/)?.[0] || '';
   assert.ok(shamanHero);
   assert.match(shamanHero, /class="wow-warrior-brand-art" src="assets\/images\/wow-forever\/wow-forever-banner\.png"/);
@@ -1982,7 +2031,7 @@ test('Shaman guide UI renders every tab for all specializations and requested le
     combat: 'wow-shaman-combat', gear: 'wow-shaman-gear-guide', leveling: 'data-warrior-leveling-guide',
     dungeons: 'wow-shaman-dungeons', professions: 'data-warrior-professions', 'gold-farming': 'wow-gold-farming'
   };
-  for (const level of [15, 35, 60]) for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const tab of tabs) {
+  for (const level of [1, 10, 15, 17, 35, 38, 39, 59, 60]) for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const tab of tabs) {
     const storage = { getItem(key) {
       return key.endsWith(`:shaman:${specializationId}`)
         ? JSON.stringify({ level, faction: 'Alliance', specializationId, tab }) : null;
@@ -1991,7 +2040,10 @@ test('Shaman guide UI renders every tab for all specializations and requested le
     assert.ok(html.includes('wow-shaman-companion'), 'Shaman receives its presentation scope');
     assert.ok(html.includes(`data-companion-tab="${tab}"`), `${tab} remains in the tab navigation`);
     assert.ok(html.includes(expectedContent[tab]), `${specializationId} renders ${tab} at level ${level}`);
-    assert.ok(html.includes(`${level}`));
+    assert.match(html, new RegExp(`<input[^>]*value="${level}"[^>]*data-companion-level-input`), `${specializationId} slider displays level ${level}`);
+    assert.ok(html.includes(`<output data-companion-level>${level}</output>`), `${specializationId} level output displays ${level}`);
+    assert.ok(html.includes(`data-companion-level-step="-1"${level === 1 ? ' disabled' : ''}`), `${specializationId} Previous boundary is correct at ${level}`);
+    assert.ok(html.includes(`data-companion-level-step="1"${level === 60 ? ' disabled' : ''}`), `${specializationId} Next boundary is correct at ${level}`);
   }
   const warrior = module.renderLevelingCompanion({ classId: 'warrior', guideData: { classRecord: wowPack.classes.find(record => record.id === 'warrior') } });
   assert.doesNotMatch(warrior, /wow-shaman-companion/, 'Shaman presentation overrides do not affect Warrior markup');
@@ -2001,6 +2053,7 @@ test('Shaman guide UI renders every tab for all specializations and requested le
   assert.match(portalStyles, /\.wow-shaman-companion :is\([\s\S]*?\.wow-warrior-leveling-details > summary\):focus-visible/, 'Shaman expandable sections have visible keyboard focus');
   assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-shaman-companion \.wow-stat-row \{ grid-template-columns:2rem minmax\(0,1fr\);/);
   assert.match(portalStyles, /\.wow-shaman-guide \.wow-companion-tabs \[role="tab"\]\[aria-selected="true"\]/, 'active tabs are visible');
+  assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-companion-level-stepper button \{ min-height:40px; padding:\.4rem \.75rem; border:1px solid #68563d; border-radius:4px; color:#e7d3ad; background:linear-gradient\(180deg,#1c2b39,#142231\);/, 'Shaman and Warrior use the same level button styling');
 });
 
 test('Shaman combat and totem guidance filters abilities, quest gates and ranks by specialization and level', async () => {
