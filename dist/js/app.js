@@ -9,7 +9,7 @@ import { renderHeroGallery, initializeHeroGallery } from './hero-gallery.js';
 import { heroAbilities, abilityReference } from './hero-abilities.js';
 import { loadStructuredGameContent } from './content-adapter.js';
 import { renderWowPage, initializeWarriorGuide, initializeShamanGuide, renderWowBuildResults, loadWowProfile, saveWowProfile, loadWowGuideProgress, saveWowGuideProgress, loadWowTalentDraft, saveWowTalentDraft, loadWowTalentBuilds, saveWowTalentBuild, deleteWowTalentBuild, availableWowTalentPoints, validateWowTalentAllocation, adjustWowTalentRank, resolveWowGuidedBuild, decodeWowTalentBuild, getWowRaceOptions } from './wow-forever.js';
-import { initializeLevelingCompanion } from './wow-leveling-companion.js';
+import { buildShamanGuideData, initializeLevelingCompanion } from './wow-leveling-companion.js';
 import { renderWowDungeonPrep, loadDungeonPrepProgress, saveDungeonPrepProgress, setDungeonPrepFaction, setDungeonPrepLevel } from './wow-dungeon-prep.js';
 import { initializeSiteNavigation } from './site-navigation.js';
 import { initializeUtilityBar } from './utility-bar.js';
@@ -1705,16 +1705,12 @@ function showRoute() {
             dungeonPreparation: wowDungeonPrep,
             specializationGuides: route.classRecord.specializationGuides,
             combatCatalog: wowClientData
-          } : {
-            shamanGuide: wowData.shamanGuide,
-            shamanLeveling: wowData.shamanLeveling,
-            shamanCombat: wowData.shamanCombat,
-            shamanEquipment: wowData.shamanEquipment,
-            dungeons: [...(wowData.dungeons || []), ...(wowDungeonPrep?.dungeons || [])],
-            dungeonIndex: wowData.warriorLeveling?.dungeons || [],
-            combatCatalog: wowClientData,
-            raceCombinations: wowData.raceCombinations
-          })
+          } : buildShamanGuideData({
+            classRecord: route.classRecord,
+            wowData,
+            clientData: wowClientData,
+            dungeonPreparation: wowDungeonPrep
+          }))
         },
         progressionEngine: {
           builds: wowGuidedData?.builds || [],

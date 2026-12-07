@@ -2010,23 +2010,27 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-leveling-focus > h5 { margin-top:.8rem; font-size:1.08rem; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist { gap:.75rem; padding:1rem 1.1rem; border-radius:7px; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading { align-items:flex-end; gap:1rem; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading h4 { color:#f0d8af; font-size:1.3rem; line-height:1.25; }
+.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading h4 { color:#f0d8af; font-size:1.35rem; line-height:1.3; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading p { color:#c8d4de; font-size:1rem; line-height:1.5; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading label,.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading select { font-size:.95rem; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading select { min-height:44px; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-progress { gap:.75rem; color:#d0dbe4; font-size:.95rem; }
+.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading label { display:grid; gap:.3rem; min-width:min(100%,13rem); color:#d9c399; font-size:.95rem; font-weight:650; }
+.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-heading select { min-height:44px; width:100%; font-size:1rem; }
+.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-progress { display:grid; grid-template-columns:minmax(0,1fr) minmax(9rem,.8fr); align-items:center; gap:.5rem 1rem; color:#d0dbe4; font-size:1rem; }
+.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-progress progress { width:100%; min-height:.8rem; accent-color:#b68d55; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-group { border-radius:6px; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-group summary { min-height:48px; padding:.5rem .75rem; font-size:1.05rem; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-group summary { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem 1rem; min-height:56px; padding:.65rem .85rem; }
+.wow-shaman-companion .wow-shaman-leveling .wow-checklist-group-title { color:#f0dfc1; font-size:1.1rem; line-height:1.4; }
+.wow-shaman-companion .wow-shaman-leveling .wow-checklist-group-count { flex:none; color:#d8bd8c; font-size:.9rem; font-weight:650; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-content { padding:0 .6rem .5rem; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-group ul { gap:.25rem; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-item label { grid-template-columns:1.25rem 1.1rem minmax(0,1fr); align-items:center; gap:.6rem; min-height:56px; padding:.5rem .2rem; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-item input { width:1.2rem; height:1.2rem; margin:0; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-item .wow-warrior-checklist-copy strong { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .55rem; color:#f0dfc1; font-size:1.15rem; line-height:1.4; }
+.wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-group ul { gap:.55rem; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-item label { grid-template-columns:1.35rem minmax(0,1fr); align-items:start; gap:.75rem; min-height:0; padding:.8rem; border:1px solid #2e4355; border-radius:5px; background:#101c28; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-item input { width:1.25rem; height:1.25rem; margin:.15rem 0 0; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-item .wow-warrior-checklist-copy { display:grid; gap:.18rem; min-width:0; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-item .wow-warrior-checklist-copy strong { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .55rem; color:#f0dfc1; font-size:1.1rem; line-height:1.4; }
 .wow-shaman-companion .wow-shaman-leveling .wow-shaman-quest-kind { display:inline-flex; align-items:center; min-height:24px; padding:.1rem .4rem; border:1px solid #43596a; border-radius:4px; color:#c7d7e4; background:#15212b; font-size:.9rem; font-weight:600; }
 .wow-shaman-companion .wow-shaman-leveling .wow-shaman-quest-kind.is-totem { border-color:#766044; color:#edd3a9; background:#29241c; }
 .wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-status { display:block; margin-top:.2rem; color:#d5bc8e; font-size:.92rem; line-height:1.4; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-item .wow-warrior-checklist-copy small { margin-top:.15rem; color:#d2dde5; font-size:.96rem; line-height:1.5; }
-.wow-shaman-companion .wow-shaman-leveling .wow-warrior-class-quest-details { margin:.2rem 0 .45rem 2.95rem; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-item .wow-warrior-class-quest-details { margin:.35rem 0 .2rem 2.1rem; }
 .wow-shaman-companion .wow-shaman-leveling :is(.wow-warrior-checklist-group summary,.wow-shaman-route-details summary,.wow-warrior-class-quest-details summary):focus-visible { outline:2px solid #a8d5fa; outline-offset:2px; border-radius:3px; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist :is(select,input):focus-visible { outline:2px solid #a8d5fa; outline-offset:3px; }
 .wow-shaman-companion .wow-shaman-leveling a { color:#e4c28f; text-underline-offset:3px; }
@@ -2229,7 +2233,15 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-warrior-guide .wow-shaman-dungeon-bosses h6 { margin:0 0 .25rem; color:#d9c399; font-size:18px; }
 .wow-warrior-guide .wow-shaman-dungeon-bosses p { margin:0; color:#dce4e9; font-size:16px; line-height:1.5; }
 .wow-warrior-guide .wow-shaman-dungeon-equipment-heading > strong a,.wow-warrior-guide .wow-shaman-dungeon-quest > strong a { color:#f0d8af; font-size:18px; line-height:1.35; }
-.wow-warrior-guide .wow-shaman-dungeon-equipment { border-left-color:#a17b4d; border-radius:5px; background:#101c28; }
+.wow-warrior-guide .wow-shaman-dungeon-equipment { display:grid; gap:.65rem; min-width:0; margin:.45rem 0; padding:.85rem; border:1px solid #35495b; border-left:3px solid #a17b4d; border-radius:5px; background:#101c28; }
+.wow-warrior-guide .wow-shaman-dungeon-equipment-heading { align-items:flex-start; }
+.wow-warrior-guide .wow-shaman-dungeon-equipment-heading > strong { min-width:0; font-size:19px; line-height:1.35; overflow-wrap:anywhere; }
+.wow-warrior-guide .wow-shaman-dungeon-equipment dl { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.55rem; margin:0; }
+.wow-warrior-guide .wow-shaman-dungeon-equipment dl > div { display:grid; align-content:start; gap:.15rem; min-width:0; padding:.55rem .65rem; border-left:2px solid #756044; background:#0b1722; }
+.wow-warrior-guide .wow-shaman-dungeon-equipment dt { font-size:14px; }
+.wow-warrior-guide .wow-shaman-dungeon-equipment dd { font-size:16px; line-height:1.5; }
+.wow-warrior-guide .wow-shaman-acquisition-paths .wow-warrior-dungeon-items { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:.75rem; margin:.65rem 0 0; padding:0; list-style:none; }
+.wow-warrior-guide .wow-shaman-acquisition-paths .wow-warrior-dungeon-items > li { margin:0; }
 .wow-warrior-guide .wow-shaman-dungeon-quest { border-left:2px solid #718da5; background:#101c28; }
 .wow-warrior-guide .wow-shaman-dungeon-equipment dd a { color:#f0d8af; text-underline-offset:2px; }
 .wow-warrior-guide .wow-shaman-dungeon-card :is(.wow-shaman-dungeon-equipment a,.wow-shaman-dungeon-quest a):focus-visible { outline:2px solid #a8d5fa; outline-offset:3px; border-radius:2px; }
@@ -2265,11 +2277,16 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-shaman-companion .wow-shaman-leveling .wow-shaman-route-links ul { display:grid; gap:.2rem; margin:.3rem 0 0; padding-left:1.1rem; }
 .wow-shaman-companion .wow-shaman-leveling .wow-shaman-route-links li { font-size:15px; line-height:1.45; }
 .wow-shaman-companion .wow-shaman-leveling .wow-shaman-route-links li span { display:block; color:#c8d4de; font-size:14px; }
+.wow-shaman-companion .wow-shaman-leveling :is(.wow-warrior-leveling-section,.wow-warrior-checklist,.wow-warrior-level-zone,.wow-shaman-route-card) { min-width:0; overflow-wrap:anywhere; }
+.wow-shaman-companion .wow-shaman-leveling :is(.wow-warrior-leveling-section,.wow-warrior-checklist,.wow-warrior-level-zone,.wow-shaman-route-card) > * { min-width:0; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-item { display:grid; gap:.2rem; min-width:0; }
+.wow-shaman-companion .wow-shaman-leveling .wow-shaman-checklist-item .wow-warrior-checklist-copy small { font-size:.96rem; line-height:1.55; }
 .wow-shaman-companion .wow-shaman-leveling .wow-warrior-leveling-preparation { border-left:3px solid #9a8058; }
 @media(max-width:760px) {
   .wow-warrior-guide .wow-shaman-gear-summary-grid,.wow-shaman-companion .wow-shaman-leveling .wow-shaman-guidance-grid,.wow-shaman-companion .wow-shaman-leveling .wow-shaman-leveling-linked-grid { grid-template-columns:1fr; }
   .wow-shaman-companion .wow-shaman-plan-summary { grid-template-columns:1fr; }
   .wow-shaman-companion .wow-shaman-plan-summary > label { grid-column:1; grid-row:auto; }
   .wow-shaman-companion .wow-shaman-plan-summary .wow-shaman-plan-facts { grid-template-columns:1fr; }
+  .wow-shaman-companion .wow-shaman-leveling .wow-warrior-checklist-progress { grid-template-columns:1fr; }
   .wow-warrior-guide .wow-shaman-dungeon-card-heading { flex-wrap:wrap; }
 }

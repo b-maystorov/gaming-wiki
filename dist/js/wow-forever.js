@@ -1,5 +1,5 @@
 
-import { renderLevelingCompanion } from './wow-leveling-companion.js';
+import { buildShamanGuideData, renderLevelingCompanion } from './wow-leveling-companion.js';
 
 export const WOW_PROFILE_STORAGE_KEY = 'bm-wow-forever-character-v1';
 export const WOW_PROGRESS_STORAGE_KEY = 'bm-wow-forever-guide-progress-v1';
@@ -885,7 +885,12 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
       selectedSpecialization: profile.classId === item.id && profile.specializationId
         ? profile.specializationId
         : (item.specializations.find(spec => spec.id === 'arms')?.id || item.specializations[0]?.id),
-      guideData: {
+      guideData: item.id === 'shaman' ? buildShamanGuideData({
+        classRecord: item,
+        wowData: data,
+        clientData: catalog,
+        dungeonPreparation
+      }) : {
         classRecord: item,
         guide,
         zones: data.zones,

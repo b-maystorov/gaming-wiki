@@ -2073,6 +2073,133 @@ test('Shaman guide UI renders every tab for all specializations and requested le
   assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-companion-level-stepper button \{ min-height:40px; padding:\.4rem \.75rem; border:1px solid #68563d; border-radius:4px; color:#e7d3ad; background:linear-gradient\(180deg,#1c2b39,#142231\);/, 'Shaman and Warrior use the same level button styling');
 });
 
+test('Shaman initial and interactive renders share ready data and preserve first-click tab content', () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const shaman = wowPack.classes.find(record => record.id === 'shaman');
+  const guideData = companion.buildShamanGuideData({
+    classRecord: shaman,
+    wowData: wowPack,
+    clientData: wowClientData,
+    dungeonPreparation: dungeonPrepData
+  });
+  assert.ok(guideData.shamanCombat && guideData.shamanProfessions, 'the shared guide projection includes both first-click data sources');
+  assert.equal(guideData.shamanCombatStatus, 'ready');
+  assert.equal(guideData.shamanProfessionsStatus, 'ready');
+  const wowPageModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const previousStorage = h.context.localStorage;
+  const renderInitialPage = tab => {
+    h.context.localStorage = { getItem: key => key === 'bm-wow-leveling-companion-v1:shaman:elemental'
+      ? JSON.stringify({ level: 35, faction: 'Alliance', tab, specializationId: 'elemental' }) : null };
+    return wowPageModule.renderWowPage(h.app.readRoute('#game/world-of-warcraft/classes/shaman'), wowPack, String, null,
+      { classId: 'shaman', currentLevel: 35, specializationId: 'elemental' }, {}, wowClientData, wowGuidedData, dungeonPrepData);
+  };
+  try {
+    assert.match(renderInitialPage('professions'), /data-warrior-professions data-specialization="elemental"/);
+    assert.match(renderInitialPage('combat'), /data-shaman-combat data-combat-level="35" data-combat-specialization="elemental"/);
+  } finally {
+    h.context.localStorage = previousStorage;
+  }
+
+  const storageValues = new Map();
+  const storage = { getItem: key => storageValues.get(key) || null, setItem: (key, value) => storageValues.set(key, value) };
+  const listeners = {};
+  const attributes = new Map();
+  const levelInput = { value: '35', matches: selector => selector === '[data-companion-level-input]', setAttribute: (key, value) => attributes.set(key, value) };
+  const levelOutput = { value: '35', textContent: '35' };
+  const levelBadge = { textContent: 'Level 35' };
+  const specialization = { value: 'elemental', matches: selector => selector === '[data-companion-spec]' };
+  const panel = { innerHTML: '', setAttribute: (key, value) => attributes.set(key, value), querySelectorAll: () => [] };
+  const status = { textContent: '' };
+  const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'].map(tab => ({
+    dataset: { companionTab: tab },
+    setAttribute(key, value) { this[key] = value; },
+    focus() { this.focused = true; }
+  }));
+  const step = direction => ({ dataset: { companionLevelStep: String(direction) }, disabled: false });
+  const previous = step(-1);
+  const next = step(1);
+  const companionRoot = {
+    dataset: {},
+    querySelector(selector) { return ({
+      '[data-companion-level-input]': levelInput,
+      '[data-companion-level]': levelOutput,
+      '[data-companion-level-badge]': levelBadge,
+      '[data-companion-level-step="-1"]': previous,
+      '[data-companion-level-step="1"]': next,
+      '[data-companion-spec]': specialization,
+      '[data-companion-panel]': panel,
+      '[data-companion-status]': status
+    })[selector]; },
+    querySelectorAll: () => tabs,
+    addEventListener(type, handler) { listeners[type] = handler; }
+  };
+  const engine = {
+    builds: wowGuidedData.builds, catalog: wowClientData,
+    resolve: h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace.resolveWowGuidedBuild,
+    availablePoints: h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace.availableWowTalentPoints
+  };
+  companion.initializeLevelingCompanion({ querySelector: () => companionRoot }, {
+    classId: 'shaman', currentLevel: 35, selectedSpecialization: 'elemental', guideData, progressionEngine: engine, storage
+  });
+  const click = tabName => listeners.click({ target: { closest: selector => selector === '[data-companion-tab]' ? tabs.find(tab => tab.dataset.companionTab === tabName) : null } });
+
+  click('professions');
+  assert.match(panel.innerHTML, /data-warrior-professions data-specialization="elemental"/);
+  assert.doesNotMatch(panel.innerHTML, /profession data (?:is )?not loaded/i);
+  click('combat');
+  assert.match(panel.innerHTML, /data-shaman-combat data-combat-level="35" data-combat-specialization="elemental"/);
+  click('talents');
+  assert.match(panel.innerHTML, /Elemental talent tree · Level 35/);
+  click('professions');
+  assert.match(panel.innerHTML, /data-warrior-professions data-specialization="elemental"/);
+
+  click('combat');
+  click('professions');
+  click('combat');
+  assert.match(panel.innerHTML, /data-shaman-combat data-combat-level="35"/);
+  listeners.keydown({ target: { closest: selector => selector === '[data-companion-tab]' ? tabs.find(tab => tab.dataset.companionTab === 'combat') : null }, key: 'ArrowRight', preventDefault() {} });
+  assert.ok(tabs.find(tab => tab.dataset.companionTab === 'gear').focused, 'arrow navigation moves focus to the adjacent tab');
+  assert.match(panel.innerHTML, /Enhancement · Weapons &amp; Gear|Elemental · Weapons &amp; Gear/);
+  click('professions');
+  specialization.value = 'enhancement';
+  listeners.change({ target: specialization });
+  click('combat');
+  assert.match(panel.innerHTML, /data-shaman-combat data-combat-level="35" data-combat-specialization="enhancement"/);
+  levelInput.value = '60';
+  listeners.input({ target: levelInput });
+  assert.match(panel.innerHTML, /data-shaman-combat data-combat-level="60" data-combat-specialization="enhancement"/);
+  click('professions');
+  assert.match(companion.renderLevelingCompanion({
+    classId: 'shaman', currentLevel: 1, selectedSpecialization: 'elemental', guideData,
+    storage, progressionEngine: engine
+  }), /data-warrior-professions data-specialization="enhancement"/);
+
+  for (const [statusName, expected] of [['loading', /Shaman profession data is loading/], ['error', /Shaman profession data could not be loaded/]]) {
+    const unavailableData = companion.buildShamanGuideData({ classRecord: shaman, wowData: {}, loadStatus: statusName });
+    assert.match(companion.renderLevelingCompanion({
+      classId: 'shaman', currentLevel: 35, selectedSpecialization: 'elemental', guideData: unavailableData,
+      storage: { getItem: () => JSON.stringify({ level: 35, specializationId: 'elemental', tab: 'professions' }) }
+    }), expected);
+    assert.match(companion.renderLevelingCompanion({
+      classId: 'shaman', currentLevel: 35, selectedSpecialization: 'elemental', guideData: unavailableData,
+      storage: { getItem: () => JSON.stringify({ level: 35, specializationId: 'elemental', tab: 'combat' }) }
+    }), statusName === 'loading' ? /Combat and totem data is loading/ : /Combat and totem data could not be loaded/);
+    if (statusName === 'loading') {
+      Object.assign(unavailableData, guideData, { shamanCombatStatus: 'ready', shamanProfessionsStatus: 'ready' });
+      const arrived = companion.renderLevelingCompanion({
+        classId: 'shaman', currentLevel: 35, selectedSpecialization: 'elemental', guideData: unavailableData,
+        storage: { getItem: () => JSON.stringify({ level: 35, specializationId: 'elemental', tab: 'professions' }) }
+      });
+      assert.match(arrived, /data-warrior-professions data-specialization="elemental"/, 'the panel renders its records after loaded data is supplied and the UI rerenders');
+    }
+  }
+  const emptyProfessions = { ...guideData, shamanProfessions: { combinations: [] }, shamanProfessionsStatus: 'ready' };
+  assert.match(companion.renderLevelingCompanion({
+    classId: 'shaman', currentLevel: 35, selectedSpecialization: 'elemental', guideData: emptyProfessions,
+    storage: { getItem: () => JSON.stringify({ level: 35, specializationId: 'elemental', tab: 'professions' }) }
+  }), /No verified Shaman profession pairings are recorded/);
+});
+
 test('Shaman combat and totem guidance filters abilities, quest gates and ranks by specialization and level', async () => {
   const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(record => record.id === 'shaman');
@@ -3474,6 +3601,11 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.match(html, new RegExp(`data-leveling-class="shaman"`));
     assert.match(html, /Mana pacing|two-handed melee progression|group healing and slower solo play/);
     assert.match(html, /Track milestones manually; level eligibility does not mean a quest is complete/);
+    assert.match(html, /class="wow-warrior-checklist wow-shaman-checklist"/);
+    assert.match(html, /class="wow-checklist-group-title">Available now<\/span><span class="wow-checklist-group-count">\d+ tasks?<\/span>/);
+    assert.match(html, /Show tasks<select/);
+    assert.match(html, /tasks complete · \d+%<\/span><progress/);
+    assert.match(html, /class="[^"]*wow-shaman-checklist-item[^"]*"[^>]*><label><input type="checkbox"/);
     assert.ok(html.indexOf('Shaman leveling planner') < html.indexOf('Recommended now'), 'the current level plan and faction appear before zone cards');
     assert.match(html, /Current zone band/);
     assert.match(html, /Travel note/);
@@ -3507,7 +3639,7 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
   assert.match(portalStyles, /\.wow-shaman-plan-facts span \{ color:#d5dfe6; font-size:16px;/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-shaman-leveling-linked-details > summary \{ display:flex; align-items:center; min-height:44px;/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-level-zone h5 \{[^}]*font-size:1\.2rem/);
-  assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-checklist-item label \{[^}]*min-height:56px/);
+  assert.match(portalStyles, /\.wow-shaman-leveling \.wow-shaman-checklist-item label \{[^}]*align-items:start[^}]*min-height:0/);
   assert.match(portalStyles, /@media\(max-width:760px\) \{\s*\.wow-shaman-companion \.wow-shaman-leveling \.wow-warrior-level-zones \{ grid-template-columns:1fr; \}/);
   assert.match(portalStyles, /\.wow-shaman-leveling :is\([^}]+summary\):focus-visible \{ outline:2px solid #a8d5fa/);
   for (const band of wowPack.shamanLeveling.levelBands) for (const [spec, rec] of Object.entries(band.specializations)) {
@@ -3583,7 +3715,7 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     for (const questId of dungeon.questIds) assert.ok(linkedQuests.has(questId) || wowPack.shamanEquipment.questReferences.some(quest => quest.id === questId), `${dungeon.id} quest ${questId} resolves to Shaman quest or equipment data`);
   }
   assert.deepEqual(wowPack.shamanLeveling.classQuests.find(quest => quest.id === 'the-tempests-weapons').dungeonNames, ['Razorfen Kraul'], 'do not create a dungeon link when this wiki has no matching preparation record');
-  assert.match(appSource, /shamanLeveling:\s*wowData\.shamanLeveling/);
+  assert.match(appSource, /buildShamanGuideData\(\{/);
 });
 
 test('Shaman checklist progress persists under its own class key and remains manual across levels', () => {
@@ -3607,6 +3739,7 @@ test('Shaman checklist progress persists under its own class key and remains man
   const rendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 20, selectedSpecialization: 'elemental', guideData: { classRecord: shaman, shamanLeveling: wowPack.shamanLeveling }, storage });
   assert.match(rendered, new RegExp(`data-warrior-checklist-task="${taskId}"[^>]* checked`), 'quest completion is restored after a refresh');
   assert.match(rendered, new RegExp(`data-warrior-checklist-task="${stepId}"[^>]* checked`), 'individual step progress is restored after a refresh');
+  assert.match(rendered, /class="wow-checklist-group-count">\d+ tasks?<\/span>/, 'checklist group counts use readable task labels');
 });
 
 test('Warrior dungeon preparation filters by level, changes with specialization, and saves checklist independently', () => {
@@ -3823,12 +3956,15 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.match(rendered, /<h4>Why run dungeons now\?<\/h4>/);
   assert.match(rendered, /recorded elemental gear to compare/);
   assert.match(rendered, /wow-shaman-dungeon-preparation-list/);
+  assert.match(rendered, /wow-shaman-acquisition-paths/);
+  assert.match(rendered, /class="wow-shaman-dungeon-equipment" data-equipment-id="shaman-royal-seal-eldrethalas"[\s\S]*?<dt>Slot<\/dt><dd>Trinket<\/dd>[\s\S]*?<dt>Stats<\/dt><dd>[^<]+<\/dd>[\s\S]*?<dt>Acquisition<\/dt><dd>[^<]+/);
+  assert.match(rendered, /wow-shaman-acquisition-paths[\s\S]*?class="wow-shaman-dungeon-equipment"/);
   assert.match(rendered, /<h6>Relevant Shaman equipment<\/h6>/);
   assert.match(rendered, /<article class="wow-warrior-dungeon-card wow-shaman-dungeon-card[^"]*">[\s\S]*?<details class="wow-warrior-dungeon-details wow-shaman-dungeon-details">/, 'each Shaman dungeon is a real card with expandable detail');
   assert.match(rendered, /class="wow-warrior-dungeon-why"[\s\S]*?class="wow-shaman-dungeon-bosses"[\s\S]*?class="wow-shaman-dungeon-drops"[\s\S]*?class="wow-warrior-dungeon-quests"/, 'bosses, drops and quests have distinct detail groups');
   assert.match(rendered, /<dt>Slot<\/dt><dd>Chest<\/dd>/);
   assert.match(rendered, /<dt>Stats<\/dt><dd>Cloth · 84 Armor/);
-  assert.match(rendered, /<dt>Source<\/dt><dd>Boss: Impaan the Imprisoner<\/dd>/);
+  assert.match(rendered, /<dt>Acquisition<\/dt><dd>Boss drop: Impaan the Imprisoner/);
   assert.match(rendered, /<span>Boss drop<\/span>/);
   assert.match(rendered, /Group preparation checklist/);
   assert.match(rendered, /Targets recorded elemental Shaman gear/);
