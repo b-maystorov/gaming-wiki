@@ -1702,6 +1702,9 @@ for (const classRecord of wowPack.classes) {
     if (classRecord.id === 'shaman') {
       assert.ok(guide.includes('class="wow-class-guide wow-shaman-guide"'));
       assert.equal((guide.match(/data-shaman-spec-tab=/g) || []).length, 3);
+    } else if (classRecord.id === 'mage') {
+      assert.ok(guide.includes('class="wow-class-guide wow-mage-guide"'));
+      assert.equal((guide.match(/data-mage-spec-tab=/g) || []).length, 3);
     } else {
       assert.ok(guide.includes(`Starting your journey as ${classRecord.name}`));
       assert.ok(guide.includes(classRecord.starterGuide.reason), 'the destination renders the implemented class guide');
@@ -2465,30 +2468,36 @@ test('WoW: Forever landing, categories, nine classes, zones, and tier lists have
     const classRoute = route(`#game/world-of-warcraft/classes/${item.id}`);
     assert.equal(classRoute.view, 'wow-class', item.id);
     const classHtml = render(classRoute);
-    assert.ok(classHtml.includes(item.id === 'warrior' ? '<h1 id="page-title" tabindex="-1">Warrior</h1>' : item.id === 'shaman' ? '<h1 id="page-title" tabindex="-1">Shaman</h1>' : `<h2>${item.name}</h2>`));
+    assert.ok(classHtml.includes(['warrior', 'shaman', 'mage'].includes(item.id) ? `<h1 id="page-title" tabindex="-1">${item.name}</h1>` : `<h2>${item.name}</h2>`));
     if (item.id === 'shaman') {
       assert.ok(classHtml.includes('data-shaman-guide'));
       assert.ok(classHtml.includes('Totems, Mana and group play'));
       assert.doesNotMatch(classHtml, /Beginner traps|Where to quest/);
+    } else if (item.id === 'mage') {
+      assert.ok(classHtml.includes('data-mage-guide'));
+      assert.ok(classHtml.includes(item.starterGuide.specialization));
+      assert.ok(classHtml.includes(item.starterGuide.reason));
+      assert.doesNotMatch(classHtml, /Starting your journey|Where to quest/);
     } else {
       assert.ok(classHtml.includes('Starting your journey'));
       assert.ok(classHtml.includes(item.starterGuide.specialization));
       assert.ok(classHtml.includes(item.starterGuide.reason));
       assert.ok(classHtml.includes('Quick combat reference'));
     }
-    if (item.id !== 'shaman') {
+    if (!['shaman', 'mage'].includes(item.id)) {
       assert.ok(classHtml.includes('Beginner traps'));
       assert.ok(classHtml.includes('Where to quest'));
     }
     assert.ok(wowPack.sources.some(source => source.id === item.starterGuide.sourceId), 'starter guide retains its source record');
     assert.ok(!classHtml.includes(wowPack.sources.find(source => source.id === item.starterGuide.sourceId).url), 'class card does not repeat its source URL');
-    if (item.id !== 'warrior' && item.id !== 'shaman') assert.ok(classHtml.includes('Original BM Gaming Wiki illustration'));
+    if (!['warrior', 'shaman', 'mage'].includes(item.id)) assert.ok(classHtml.includes('Original BM Gaming Wiki illustration'));
     const art = wowArtwork.records.find(record => record.classId === item.id);
     assert.ok(art, `missing local class illustration for ${item.id}`);
     const svg = await readFile(resolve(root, 'dist', art.src), 'utf8');
     assert.ok(svg.includes('<svg') && svg.includes('BM Gaming Wiki'));
     assert.ok(art.alt.includes('not official') && art.usage.includes('no Blizzard assets'));
     if (item.id === 'shaman') assert.ok(classHtml.includes('Playable races by faction'));
+    else if (item.id === 'mage') assert.ok(classHtml.includes('Mage guide foundation'));
     else {
       assert.ok(item.starterGuide.talentPriorities.every(name => classHtml.includes(name)));
       assert.equal(item.starterGuide.levelingBands.length, 3, `${item.id} has three early leveling bands`);
@@ -2500,6 +2509,7 @@ test('WoW: Forever landing, categories, nine classes, zones, and tier lists have
       const href = `#game/world-of-warcraft/builds/${item.id}/${specialization.id}`;
       if (item.id === 'warrior') assert.ok(classHtml.includes(`data-warrior-spec-tab="${specialization.id}"`));
       else if (item.id === 'shaman') assert.ok(classHtml.includes(`data-shaman-spec-tab="${specialization.id}"`));
+      else if (item.id === 'mage') assert.ok(classHtml.includes(`data-mage-spec-tab="${specialization.id}"`));
       else {
         assert.ok(classHtml.includes(href));
         assert.equal(route(href).view, 'wow-build-detail');
@@ -2798,6 +2808,7 @@ test('WoW class and specialization pages link related guide cards only to implem
   for (const classRecord of wowPack.classes) {
     const classHtml = h.app.renderPage(h.app.readRoute(`#game/world-of-warcraft/classes/${classRecord.id}`));
     if (classRecord.id === 'warrior') assert.doesNotMatch(classHtml, /class="wow-related-guides"/);
+    else if (classRecord.id === 'mage') assert.doesNotMatch(classHtml, /class="wow-related-guides"/);
     else {
       const classSection = sectionLinks(classHtml);
       assert.ok(classSection.links.includes('#game/world-of-warcraft/talent-planner'));
@@ -5027,8 +5038,8 @@ test('Warrior handbook preserves existing guide content and integrations', async
   for (const item of wowPack.classes.filter(item => item.id !== 'warrior')) {
     const other = h.app.renderPage(h.app.readRoute(`#game/world-of-warcraft/classes/${item.id}`));
     assert.doesNotMatch(other, /data-warrior-guide|warrior-overview/);
-    if (item.id !== 'shaman') assert.doesNotMatch(other, /wow-warrior-header/);
-    assert.ok(other.includes(item.id === 'shaman' ? 'wow-shaman-page' : 'class="wow-banner"'));
+    if (!['shaman', 'mage'].includes(item.id)) assert.doesNotMatch(other, /wow-warrior-header/);
+    assert.ok(other.includes(item.id === 'shaman' ? 'wow-shaman-page' : item.id === 'mage' ? 'wow-mage-page' : 'class="wow-banner"'));
   }
 });
 
@@ -5070,4 +5081,68 @@ test('Warrior class icon remains local when optional artwork metadata is unavail
   const html = module.renderWowPage(route, wowPack, String, null, {}, {}, null);
   assert.match(html, /wow-warrior-icon" aria-hidden="true"><img src="assets\/images\/wow-forever\/icons\/class_warrior\.jpg"/);
   assert.doesNotMatch(html, /wow-class-art-fallback/);
+});
+
+test('Mage class route uses the shared guide shell, authentic icons, and all nine tabs', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const companionModule = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const mage = wowPack.classes.find(item => item.id === 'mage');
+  const route = h.app.readRoute('#game/world-of-warcraft/classes/mage');
+  assert.equal(route.view, 'wow-class');
+  assert.equal(route.classRecord.id, 'mage');
+  for (const [level, specializationId] of [[1, 'arcane'], [10, 'fire'], [35, 'frost'], [59, 'arcane'], [60, 'fire']]) {
+    const html = module.renderWowPage(route, wowPack, String, wowArtwork, { currentLevel: level, classId: 'mage', specializationId }, {}, wowClientData, wowGuidedData);
+    assert.match(html, /class="wow-class-guide wow-mage-guide" data-mage-guide/);
+    assert.match(html, /src="assets\/images\/wow-forever\/icons\/class_mage\.jpg"/);
+    assert.match(html, new RegExp(`value="${level}"[^>]*data-companion-level-input`));
+    assert.match(html, new RegExp(`data-mage-spec-tab="${specializationId}"`));
+    assert.equal((html.match(/data-mage-spec-tab=/g) || []).length, 3);
+    assert.equal((html.match(/data-companion-tab=/g) || []).length, 9);
+    assert.match(html, /class="wow-warrior-spec-grid"/);
+    assert.match(html, /class="wow-warrior-spec-card"/);
+    assert.match(html, /Arcane spell damage/);
+    assert.match(html, /Fire-based damage/);
+    assert.match(html, /Frost damage and control/);
+    assert.doesNotMatch(html, /Totem|Rage|Warrior Quick Start|Shaman Guide/);
+    const persisted = new Map();
+    const state = { classId: 'mage', level, specializationId, tab: 'professions' };
+    assert.equal(companionModule.saveCompanionState(state, { setItem: (key, value) => persisted.set(key, value) }), true);
+    const restored = companionModule.loadCompanionState('mage', {}, mage.specializations, { getItem: key => persisted.get(key) || null });
+    for (const [key, value] of Object.entries({ ...state, faction: 'Alliance', selectedTalentId: '' })) assert.equal(restored[key], value);
+  }
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-spec-grid \{ grid-template-columns:1fr;/);
+  assert.match(portalStyles, /\.wow-companion-tabs/);
+});
+
+test('Mage specialization cards keep the selected level and support accessible keyboard selection', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const mage = wowPack.classes.find(item => item.id === 'mage');
+  const html = module.renderWowPage(h.app.readRoute('#game/world-of-warcraft/classes/mage'), wowPack, String, wowArtwork, { currentLevel: 35, classId: 'mage', specializationId: 'arcane' }, {}, wowClientData, wowGuidedData);
+  assert.match(html, /value="35"[^>]*data-companion-level-input/);
+  assert.match(html, /id="mage-spec-tab-arcane"[^>]+aria-selected="true"[^>]+data-mage-spec-tab="arcane"/);
+  assert.match(html, /data-companion-level-step="-1"/);
+  assert.match(html, /data-companion-level-step="1"/);
+  assert.match(html, /aria-label="Mage companion guide"/);
+  const records = mage.specializations.map(spec => ({ dataset: { mageSpecTab: spec.id }, attributes: new Map(), setAttribute(name, value) { this.attributes.set(name, value); }, tabIndex: -1, focus() { this.focused = true; } }));
+  const specSelect = { value: 'arcane', dispatchEvent() {}, ownerDocument: { defaultView: { Event: class { constructor(type) { this.type = type; } } } } };
+  const hub = { setAttribute(name, value) { this[name] = value; } };
+  const listeners = {};
+  const guide = {
+    dataset: {},
+    querySelector: selector => selector === '[data-companion-spec]' ? specSelect : selector === '#mage-specialization-guide' ? hub : null,
+    querySelectorAll: selector => selector === '[data-mage-spec-tab]' ? records : [],
+    addEventListener: (type, handler) => { listeners[type] = handler; },
+    contains: () => true
+  };
+  module.initializeMageGuide({ querySelector: selector => selector === '[data-mage-guide]' ? guide : null });
+  listeners.click({ target: { closest: selector => selector === '[data-mage-spec-tab]' ? records[2] : null } });
+  assert.equal(specSelect.value, 'frost');
+  assert.equal(hub['aria-labelledby'], 'mage-spec-tab-frost');
+  assert.equal(records[2].attributes.get('aria-selected'), 'true');
+  assert.equal(records[0].attributes.get('aria-selected'), 'false');
+  let prevented = false;
+  listeners.keydown({ target: { closest: selector => selector === '[data-mage-spec-tab]' ? records[2] : null }, key: 'Home', preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(specSelect.value, 'arcane');
+  assert.equal(records[0].focused, true);
 });

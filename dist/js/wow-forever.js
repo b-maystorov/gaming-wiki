@@ -681,6 +681,52 @@ export function initializeShamanGuide(root) {
   });
 }
 
+export function initializeMageGuide(root) {
+  const guide = root.querySelector('[data-mage-guide]');
+  if (!guide || guide.dataset.mageInitialized) return;
+  guide.dataset.mageInitialized = 'true';
+  const tabs = [...guide.querySelectorAll('[data-mage-spec-tab]')];
+  const companionSpec = guide.querySelector('[data-companion-spec]');
+  const hub = guide.querySelector('#mage-specialization-guide');
+  const select = specializationId => {
+    for (const tab of tabs) {
+      const selected = tab.dataset.mageSpecTab === specializationId;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+    hub?.setAttribute('aria-labelledby', `mage-spec-tab-${specializationId}`);
+    if (companionSpec && companionSpec.value !== specializationId) {
+      companionSpec.value = specializationId;
+      const EventConstructor = companionSpec.ownerDocument?.defaultView?.Event || globalThis.Event;
+      if (EventConstructor && companionSpec.dispatchEvent) companionSpec.dispatchEvent(new EventConstructor('change', { bubbles: true }));
+    }
+  };
+  select(companionSpec?.value || tabs.find(tab => tab.getAttribute('aria-selected') === 'true')?.dataset.mageSpecTab);
+  guide.addEventListener('click', event => {
+    const jump = event.target.closest?.('[data-mage-jump]');
+    if (jump && guide.contains(jump)) {
+      const target = guide.querySelector(`#${jump.dataset.mageJump}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      return;
+    }
+    const tab = event.target.closest?.('[data-mage-spec-tab]');
+    if (tab && guide.contains(tab)) select(tab.dataset.mageSpecTab);
+  });
+  guide.addEventListener('keydown', event => {
+    const current = event.target.closest?.('[data-mage-spec-tab]');
+    const index = tabs.indexOf(current);
+    if (index < 0) return;
+    const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
+      : event.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length
+        : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    tabs[next].focus();
+    select(tabs[next].dataset.mageSpecTab);
+  });
+}
+
 function selectWarriorSpecialization(guide, specializationId, updateCompanion = true) {
   const tabs = guide.querySelectorAll('[data-warrior-spec-tab]');
   const panels = guide.querySelectorAll('[data-warrior-spec-panel]');
@@ -712,16 +758,27 @@ function renderClassGuideHeader(item, catalog, artworkManifest, escapeHtml) {
   const breadcrumb = `<nav class="wow-warrior-breadcrumb" aria-label="Breadcrumb"><a href="#game/world-of-warcraft">WoW: Forever</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(item.name)}</span></nav>`;
   const phase = warrior
     ? 'Phase 1 · Handbook in progress. The local roadmap covers levels 1–30; detailed levels 31–60 and level-60 coverage are coming later.'
-    : 'Three paths · Elemental damage, Enhancement melee, and Restoration healing.';
+    : item.id === 'shaman'
+      ? 'Three paths · Elemental damage, Enhancement melee, and Restoration healing.'
+      : 'Mage guide foundation · class details are shown only where verified local records are available.';
   const actions = warrior
     ? `${renderWarriorSectionButton('warrior-leveling', 'Start Leveling', 'wow-warrior-primary')}${renderWarriorSectionButton('warrior-talents', 'Talent Builds', 'wow-warrior-secondary')}`
-    : '<a class="wow-warrior-primary" href="#shaman-specializations">Choose a Specialization</a><a class="wow-warrior-secondary" href="#shaman-specialization-guide">Open Shaman Guide</a>';
+    : item.id === 'mage'
+      ? `<button type="button" class="wow-warrior-primary" data-mage-jump="mage-specializations">Choose a Specialization</button><button type="button" class="wow-warrior-secondary" data-mage-jump="mage-specialization-guide">Open Mage Guide</button>`
+      : '<a class="wow-warrior-primary" href="#shaman-specializations">Choose a Specialization</a><a class="wow-warrior-secondary" href="#shaman-specialization-guide">Open Shaman Guide</a>';
   return `${breadcrumb}<header class="wow-warrior-header"><img class="wow-warrior-brand-art" src="assets/images/wow-forever/wow-forever-banner.png" alt="" width="860" height="484"><div class="wow-warrior-heading"><div class="wow-warrior-identity"><span class="wow-warrior-icon" aria-hidden="true"><img src="${escapeHtml(icon)}" alt="" width="56" height="56"></span><div><p class="wow-warrior-subtitle">Class Guide · Level 1–60</p><h1 id="page-title" tabindex="-1">${escapeHtml(item.name)}</h1></div></div></div>
     <div class="wow-warrior-divider" aria-hidden="true"></div>
     <dl class="wow-warrior-facts"><div><dt>Roles</dt><dd>${roleChips}</dd></div><div><dt>Specializations</dt><dd>${specializationChips}</dd></div></dl>
     <p class="wow-warrior-phase">${escapeHtml(phase)}</p>
     <div class="wow-warrior-actions">${actions}</div>
   </header>`;
+}
+
+function renderClassSpecializationTab({ classId, spec, icon, selected, description, escapeHtml }) {
+  const iconMarkup = icon
+    ? `<img src="${escapeHtml(icon)}" alt="" width="64" height="64" loading="lazy">`
+    : '<span class="wow-icon-fallback" aria-hidden="true">✦</span>';
+  return `<button type="button" class="wow-warrior-spec-card" role="tab" id="${classId}-spec-tab-${escapeHtml(spec.id)}" aria-controls="${classId}-specialization-guide" aria-selected="${selected}" tabindex="${selected ? '0' : '-1'}" data-${classId}-spec-tab="${escapeHtml(spec.id)}"><span class="wow-warrior-spec-icon">${iconMarkup}</span><span class="wow-warrior-spec-role">${escapeHtml(spec.role)}</span><span class="wow-warrior-spec-name">${escapeHtml(spec.name)}</span><span class="wow-warrior-spec-description">${escapeHtml(description || spec.focus)}</span><small>${selected ? 'Guide selected' : 'Open guide'} <span aria-hidden="true">→</span></small></button>`;
 }
 
 function renderWarriorHeader(item, catalog, artworkManifest, escapeHtml) {
@@ -841,8 +898,8 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
     const sectionAttributes = section => item.id === 'warrior' && section !== 'leveling' ? ` id="warrior-${section}" tabindex="-1"` : '';
     const source = data.sources.find(entry => entry.id === item.sourceId);
     const guide = item.starterGuide;
-    const selectedSpecializationId = ['warrior', 'shaman'].includes(item.id)
-      ? (profile.classId === item.id && item.specializations.some(spec => spec.id === profile.specializationId) ? profile.specializationId : item.id === 'warrior' ? 'arms' : 'enhancement')
+    const selectedSpecializationId = ['warrior', 'shaman', 'mage'].includes(item.id)
+      ? (profile.classId === item.id && item.specializations.some(spec => spec.id === profile.specializationId) ? profile.specializationId : item.id === 'warrior' ? 'arms' : item.id === 'shaman' ? 'enhancement' : 'arcane')
       : '';
     const art = item.id === 'shaman' ? null : classArt(item);
     const heroVisual = art
@@ -864,11 +921,18 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         const shamanClass = catalog?.classes?.find(record => record.id === 'shaman');
         const shamanTreeIcon = shamanClass?.trees?.find(tree => tree.id === spec.id)?.icon || shamanClass?.icon || '';
         const isSelected = spec.id === selectedSpecializationId;
-        return `<button type="button" class="wow-warrior-spec-card" role="tab" id="shaman-spec-tab-${escapeHtml(spec.id)}" aria-controls="shaman-specialization-guide" aria-selected="${isSelected}" tabindex="${isSelected ? '0' : '-1'}" data-shaman-spec-tab="${escapeHtml(spec.id)}"><span class="wow-warrior-spec-icon">${shamanTreeIcon ? `<img src="${escapeHtml(shamanTreeIcon)}" alt="" width="64" height="64" loading="lazy">` : '<span class="wow-icon-fallback" aria-hidden="true">✦</span>'}</span><span class="wow-warrior-spec-role">${escapeHtml(spec.role)}</span><span class="wow-warrior-spec-name">${escapeHtml(spec.name)}</span><span class="wow-warrior-spec-description">${escapeHtml(spec.focus)}</span><small>${isSelected ? 'Guide selected' : 'Open guide'} <span aria-hidden="true">→</span></small></button>`;
+        return renderClassSpecializationTab({ classId: 'shaman', spec, icon: shamanTreeIcon, selected: isSelected, escapeHtml });
+      }
+      if (item.id === 'mage') {
+        const mageClass = catalog?.classes?.find(record => record.id === 'mage');
+        const mageTreeIcon = mageClass?.trees?.find(tree => tree.id === spec.id)?.icon || mageClass?.icon || '';
+        const isSelected = spec.id === selectedSpecializationId;
+        const descriptions = { arcane: 'Arcane spell damage', fire: 'Fire-based damage', frost: 'Frost damage and control' };
+        return renderClassSpecializationTab({ classId: 'mage', spec, icon: mageTreeIcon, selected: isSelected, description: descriptions[spec.id], escapeHtml });
       }
       return `<a class="wow-spec-card" href="${href(`builds/${item.id}/${spec.id}`)}">${art ? `<img src="${escapeHtml(art.src)}" alt="" width="480" height="220" loading="lazy">` : ''}<span>${escapeHtml(spec.role)}</span><h3>${escapeHtml(spec.name)}</h3><p>${escapeHtml(spec.focus)}</p><small>${escapeHtml(spec.name === guide?.specialization ? 'Leveling guide available' : 'Read path overview')} →</small></a>`;
     }).join('');
-    const legacySpecializations = ['warrior', 'shaman'].includes(item.id) ? '' : `<section class="wow-subsection"${sectionAttributes('talents')}><div class="wow-subsection-heading"><p class="wow-eyebrow">Forever talent paths</p><h3>Specializations</h3></div><div class="wow-spec-grid">${specializations}</div></section>`;
+    const legacySpecializations = ['warrior', 'shaman', 'mage'].includes(item.id) ? '' : `<section class="wow-subsection"${sectionAttributes('talents')}><div class="wow-subsection-heading"><p class="wow-eyebrow">Forever talent paths</p><h3>Specializations</h3></div><div class="wow-spec-grid">${specializations}</div></section>`;
     const relatedGuides = item.id === 'warrior' ? '' : renderRelatedGuides(item,null,artworkManifest,catalog,escapeHtml);
     const bullets = values => `<ul>${values.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul>`;
     const abilityChips = guide?.quickAbilities?.map(name => { const icon = catalog?.classAbilities?.[item.id]?.find(record => record.name === name)?.icon || catalog?.classes?.find(record => record.id === item.id)?.trees.flatMap(tree => tree.talents).find(talent => talent.name === name)?.icon; return `<span class="wow-ability-chip">${icon ? renderWowIcon(icon, `${name} game icon`, escapeHtml, 'wow-chip-icon') : ''}${escapeHtml(name)}</span>`; }).join('') || '';
@@ -879,25 +943,30 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
       `;
     body = `<section class="wow-starter-guide" aria-labelledby="starter-guide-title"><div class="wow-subsection-heading"><div><p class="wow-eyebrow">First levels · Forever-specific guide</p><h3 id="starter-guide-title">Starting your journey as ${escapeHtml(item.name)}</h3></div></div><div class="wow-starter-summary"><article><span>Suggested path</span><h4>${escapeHtml(guide?.specialization || 'Class path')}</h4><p>${escapeHtml(guide?.reason || item.description)}</p></article><article${sectionAttributes('combat')}><span>Quick combat reference</span><div class="wow-ability-row">${abilityChips}</div><ol>${bullets(guide?.combat || item.soloTips || [])}</ol></article></div><section class="wow-level-roadmap"${sectionAttributes('leveling')} aria-label="${escapeHtml(item.name)} leveling roadmap"><div class="wow-subsection-heading"><div><p class="wow-eyebrow">Early journey · levels 1–30</p><h3>Leveling roadmap</h3></div></div><div class="wow-level-roadmap-grid">${(guide?.levelingBands || []).map(band => `<article><span>${escapeHtml(band.range)}</span><p>${escapeHtml(band.combat)}</p><p><strong>Stay safe:</strong> ${escapeHtml(band.survival)}</p><small>${escapeHtml(band.milestones)}</small></article>`).join('')}</div></section><div class="wow-starter-grid"><article><h4>Resource and pacing</h4><p>${escapeHtml(guide?.resource || 'No class-specific resource advice is recorded in this guide.')}</p></article><article><h4>Class quests and unlocks</h4><p>${escapeHtml(guide?.classMilestones || 'Check the class quest guide for your race and level.')}</p></article><article${sectionAttributes('gear')}><h4>Weapons and gear</h4><p>${escapeHtml(guide?.gear || 'Use current, level-appropriate gear; detailed priorities are not recorded in this guide.')}</p></article><article><h4>Beginner traps</h4>${bullets(guide?.beginnerMistakes || [])}</article></div>${guide?.talentPriorities?.length ? `<details class="wow-talent-tips"><summary>Early talent priorities from the guide</summary>${bullets(guide.talentPriorities)}<small>Recommendations are copied as names and milestones only; this page does not claim a full talent allocation.</small></details>` : ''}<div class="wow-start-zones"><strong>Where to quest</strong><p>${escapeHtml(guide?.zoneAdvice || 'Use the leveling directory and choose a faction/level-matched zone.')}</p><a href="${href('leveling')}">Open leveling helper →</a></div></section>
       <section class="${item.id === 'warrior' ? 'wow-warrior-glance' : 'wow-detail-grid'}"${item.id === 'warrior' ? ' aria-labelledby="warrior-glance-title"' : ''}>${item.id === 'warrior' ? `<h3 id="warrior-glance-title">Warrior at a Glance</h3><div class="wow-warrior-glance-grid"><article class="wow-warrior-glance-roles"><h4>Roles</h4><p>${item.roles.map(role => `<span>${escapeHtml(role)}</span>`).join('')}</p></article><article><h4>Strengths</h4>${renderBullets(item.strengths, escapeHtml)}</article><article><h4>Limitations</h4>${renderBullets(item.limitations, escapeHtml)}</article><article><h4>Group utility</h4>${renderBullets(item.groupUtility, escapeHtml)}</article><article><h4>Available tools</h4>${renderBullets(item.abilities, escapeHtml)}</article></div>` : `<article><h3>Roles</h3><p>${escapeHtml(item.roles.join(' · '))}</p></article><article><h3>Strengths</h3>${renderBullets(item.strengths, escapeHtml)}</article><article><h3>Limitations</h3>${renderBullets(item.limitations, escapeHtml)}</article><article><h3>Group utility</h3>${renderBullets(item.groupUtility, escapeHtml)}</article><article><h3>Available tools</h3>${renderBullets(item.abilities, escapeHtml)}</article>`}</section>${legacySpecializations}<section class="wow-subsection"><h3>Race and faction options</h3><div class="wow-race-list">${raceGroups}</div><p class="wow-note">Skyborne access and starting experience require the Heroic Pack or higher.</p><a href="#game/world-of-warcraft/races">Open race details and compatibility →</a></section>${renderWowSpellbook(item,catalog,escapeHtml)}${relatedGuides}`;
-    const companion = ['warrior', 'shaman'].includes(item.id) ? renderLevelingCompanion({
+    const companion = ['warrior', 'shaman', 'mage'].includes(item.id) ? renderLevelingCompanion({
       classId: item.id,
       currentLevel: profile.currentLevel || 1,
       selectedSpecialization: profile.classId === item.id && profile.specializationId
         ? profile.specializationId
-        : (item.specializations.find(spec => spec.id === 'arms')?.id || item.specializations[0]?.id),
+        : (item.specializations.find(spec => spec.id === (item.id === 'mage' ? 'arcane' : 'arms'))?.id || item.specializations[0]?.id),
       guideData: item.id === 'shaman' ? buildShamanGuideData({
         classRecord: item,
         wowData: data,
         clientData: catalog,
         dungeonPreparation
-      }) : {
+      }) : item.id === 'mage' ? {
+        classRecord: item,
+        guide,
+        sources: data.sources,
+        talentClass: catalog?.classes?.find(record => record.id === 'mage')
+      } : {
         classRecord: item,
         guide,
         zones: data.zones,
         dungeons: item.id === 'shaman'
           ? [...new Map([...(data.dungeons || []), ...(dungeonPreparation?.dungeons || [])].map(dungeon => [dungeon.id, dungeon])).values()]
           : data.dungeons,
-        warriorLeveling: data.warriorLeveling,
+        ...(item.id === 'mage' ? {} : { warriorLeveling: data.warriorLeveling }),
         dungeonIndex: data.warriorLeveling?.dungeons || [],
         warriorProfessions: data.warriorProfessions,
         shamanProfessions: data.shamanProfessions,
@@ -919,7 +988,9 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
       },
       escapeHtml
     }) : '';
-    body = item.id === 'warrior'
+    body = item.id === 'mage'
+      ? `${renderClassGuideHeader(item,catalog,artworkManifest,escapeHtml)}<p class="wow-warrior-intro" id="mage-overview" tabindex="-1">${escapeHtml(item.description)}</p><section class="wow-warrior-specializations" id="mage-specializations" tabindex="-1" aria-labelledby="mage-specializations-title"><div class="wow-warrior-section-heading"><p class="wow-eyebrow">Choose your path</p><h2 id="mage-specializations-title">Specializations</h2></div><div class="wow-warrior-spec-grid" role="tablist" aria-label="Mage specializations">${specializations}</div></section><section class="wow-warrior-guide-hub" id="mage-specialization-guide" role="tabpanel" tabindex="-1" aria-labelledby="mage-spec-tab-${escapeHtml(selectedSpecializationId)}">${companion}</section>`
+      : item.id === 'warrior'
       ? `${renderWarriorHeader(item,catalog,artworkManifest,escapeHtml)}<p class="wow-warrior-intro" id="warrior-overview" tabindex="-1">${escapeHtml(item.description)}</p><section class="wow-warrior-specializations" id="warrior-talents" tabindex="-1" aria-labelledby="warrior-specializations-title"><div class="wow-warrior-section-heading"><p class="wow-eyebrow">Choose your path</p><h2 id="warrior-specializations-title">Specializations</h2></div><div class="wow-warrior-spec-grid" role="tablist" aria-label="Warrior specializations">${specializations}</div></section><section class="wow-warrior-guide-hub" id="warrior-specialization-guide" role="tabpanel" aria-labelledby="warrior-spec-tab-${escapeHtml(selectedSpecializationId)}">${companion}</section><details class="wow-warrior-leveling-details" id="warrior-leveling" tabindex="-1"><summary><span><strong>General Warrior Handbook</strong><small>Open shared class notes and combat basics</small></span><span aria-hidden="true">＋</span></summary><div class="wow-warrior-leveling-content"><div class="wow-warrior-quick-start-wrap">${renderWarriorQuickStart(item,data,escapeHtml)}</div><div class="wow-warrior-existing-guide">${body}</div></div></details>`
       : item.id === 'shaman'
         ? `${renderClassGuideHeader(item,catalog,artworkManifest,escapeHtml)}<section class="wow-shaman-overview" id="shaman-overview" aria-labelledby="shaman-overview-title"><div class="wow-shaman-overview-intro"><p class="wow-eyebrow">Class overview · Levels 1–60</p><h2 id="shaman-overview-title">A flexible caster, fighter and healer</h2><p>Shamans adapt to the needs of a fight with elemental spells, weapon combat, healing and totems. Totems provide useful buffs and utility, while Mana management shapes how freely you can use spells between pulls.</p><div class="wow-shaman-overview-links" aria-label="Shaman guide shortcuts"><a href="#game/world-of-warcraft/talent-planner">Talents <span aria-hidden="true">→</span></a><a href="#shaman-specialization-guide" data-shaman-overview-tab="combat">Combat &amp; totems <span aria-hidden="true">→</span></a><a href="#shaman-specialization-guide" data-shaman-overview-tab="leveling">Leveling guide <span aria-hidden="true">→</span></a></div></div><div class="wow-shaman-overview-milestones"><h3>Important milestones</h3><ol><li><strong>Level 10</strong><span>Begin the Call of Fire quest for your Fire Totem.</span></li><li><strong>Level 20</strong><span>Call of Water opens; Shamanistic Focus is a recommended talent milestone.</span></li><li><strong>Level 25</strong><span>Stormstrike becomes a key Enhancement milestone.</span></li><li><strong>Level 30</strong><span>Windfury Weapon becomes available for the melee leveling route.</span></li><li><strong>Level 60</strong><span>Use the specialization guide and talent planner to review your endgame setup.</span></li></ol></div></section><section class="wow-shaman-spec-snapshot" aria-label="Specialization strengths and weaknesses"><article><h3>Elemental</h3><p><strong>Strength:</strong> Ranged elemental spell damage with totem support.</p><p><strong>Weakness:</strong> Spellcasting draws on Mana, so pacing matters during long stretches.</p></article><article><h3>Enhancement</h3><p><strong>Strength:</strong> Weapon-focused melee combat with Shocks and totem utility.</p><p><strong>Weakness:</strong> You need to stay in melee range and manage Mana for abilities.</p></article><article><h3>Restoration</h3><p><strong>Strength:</strong> Dedicated healing with totems that support a group.</p><p><strong>Weakness:</strong> Its focus is group recovery rather than direct damage.</p></article></section><section class="wow-warrior-specializations" id="shaman-specializations" tabindex="-1" aria-labelledby="shaman-specializations-title"><div class="wow-warrior-section-heading"><p class="wow-eyebrow">Choose your path</p><h2 id="shaman-specializations-title">Specializations</h2></div><div class="wow-warrior-spec-grid" role="tablist" aria-label="Shaman specializations">${specializations}</div></section><section class="wow-shaman-guide-hub" id="shaman-specialization-guide" role="tabpanel" tabindex="-1" aria-labelledby="shaman-spec-tab-${escapeHtml(selectedSpecializationId)}">${companion}</section>${relatedGuides}`
@@ -940,6 +1011,7 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
   const wowNav = `<nav class="wow-nav" aria-label="World of Warcraft: Forever"><a href="#game/world-of-warcraft">Azeroth</a><a href="${href('my-journey')}">My Journey</a><a href="${href('classes')}">Classes</a><a href="${href('races')}">Races</a><a href="${href('build-finder')}">Find My Build</a><a href="${href('talent-planner')}">Talents</a><a href="${href('leveling')}">Leveling</a><a href="${href('dungeons-raids')}">Dungeons</a><a href="${href('tier-lists')}">Tier Lists</a></nav>`;
   if (route.view === 'wow-class' && route.classRecord.id === 'warrior') return `<div class="wow-page wow-warrior-page"><article class="wow-class-guide wow-warrior-guide" data-warrior-guide style="--class-accent:${escapeHtml(route.classRecord.color)};--warrior-accent:#c79c6e">${body}</article></div>`;
   if (route.view === 'wow-class' && route.classRecord.id === 'shaman') return `<div class="wow-page wow-shaman-page"><article class="wow-class-guide wow-shaman-guide" data-shaman-guide style="--class-accent:${escapeHtml(route.classRecord.color)}">${body}</article></div>`;
+  if (route.view === 'wow-class' && route.classRecord.id === 'mage') return `<div class="wow-page wow-mage-page"><article class="wow-class-guide wow-mage-guide" data-mage-guide style="--class-accent:${escapeHtml(route.classRecord.color)}">${body}</article></div>`;
   return `<div class="wow-page">${route.view === 'wow-home' ? '' : scene}${route.view === 'wow-home' ? body : `<section class="wow-banner"><p class="wow-eyebrow">BM Gaming Wiki <span>✦</span> World of Warcraft: Forever</p><h1 id="page-title" tabindex="-1">${escapeHtml(title)}</h1><p>Explore a reimagined original Azeroth, one well-prepared adventure at a time.</p>${wowNav}</section><section class="wow-content"><a class="wow-back" href="#game/world-of-warcraft">← WoW: Forever</a><h2>${escapeHtml(title)}</h2>${body}</section>`}</div>`;
 }
 
