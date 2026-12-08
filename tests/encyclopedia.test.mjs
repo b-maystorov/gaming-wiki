@@ -2061,7 +2061,7 @@ test('Shaman guide UI renders every tab for all specializations and requested le
   const expectedContent = {
     overview: 'wow-shaman-overview', stats: 'wow-stats-guide', talents: 'wow-companion-tree',
     combat: 'wow-shaman-combat', gear: 'wow-shaman-gear-guide', leveling: 'data-warrior-leveling-guide',
-    dungeons: 'wow-shaman-dungeons', professions: 'data-warrior-professions', 'gold-farming': 'wow-gold-farming'
+    dungeons: 'wow-warrior-dungeons', professions: 'data-warrior-professions', 'gold-farming': 'wow-gold-farming'
   };
   for (const level of [1, 10, 15, 17, 35, 38, 39, 59, 60]) for (const specializationId of ['elemental', 'enhancement', 'restoration']) for (const tab of tabs) {
     const storage = { getItem(key) {
@@ -3225,16 +3225,16 @@ test('leveling companion updates its level, specialization, and tab and persists
   handlers.change({ target: specializationSelect });
   const dungeonsTab = tabs.find(tab => tab.dataset.companionTab === 'dungeons');
   handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? dungeonsTab : null } });
-  const completedRun = { checked: true, dataset: { warriorDungeonTask: 'deadmines:run' }, matches: selector => selector === '[data-warrior-dungeon-task]' };
+  const completedRun = { checked: true, dataset: { dungeonTask: 'deadmines:run' }, matches: selector => selector === '[data-dungeon-task]' };
   handlers.change({ target: completedRun });
-  assert.match(panel.innerHTML, /data-warrior-dungeon-task="deadmines:run" checked/);
+  assert.match(panel.innerHTML, /data-dungeon-task="deadmines:run" checked/);
   assert.deepEqual(JSON.parse(stored.get(companionModule.WARRIOR_DUNGEON_PROGRESS_STORAGE_KEY)), { 'deadmines:run': true });
   levelInput.value = '25';
   handlers.input({ target: levelInput });
-  assert.match(panel.innerHTML, /data-warrior-dungeon-task="deadmines:run" checked/, 'level changes preserve checked dungeon tasks');
+  assert.match(panel.innerHTML, /data-dungeon-task="deadmines:run" checked/, 'level changes preserve checked dungeon tasks');
   specializationSelect.value = 'protection';
   handlers.change({ target: specializationSelect });
-  assert.match(panel.innerHTML, /data-warrior-dungeon-task="deadmines:run" checked/, 'specialization changes preserve checked dungeon tasks');
+  assert.match(panel.innerHTML, /data-dungeon-task="deadmines:run" checked/, 'specialization changes preserve checked dungeon tasks');
 });
 
 test('Shaman profession recommendations follow specialization and levels 15, 30, 45 and 60', () => {
@@ -3804,9 +3804,15 @@ test('Warrior dungeon preparation filters by level, changes with specialization,
   for (const drop of dungeonPrepData.warriorPreparation.equipmentDrops) {
     assert.ok(wowPack.warriorEquipment.items.some(item => item.id === drop.id), `${drop.name} reuses a canonical Warrior equipment ID`);
   }
-  for (const level of [20, 35, 45, 60]) for (const specializationId of ['arms', 'fury', 'protection']) {
+  for (const level of [15, 20, 35, 45, 60]) for (const specializationId of ['arms', 'fury', 'protection']) {
     const view = module.buildWarriorDungeonPreparation({ level, specializationId, faction: 'Alliance' }, guideData);
     assert.ok(view.level === level && view.specializationId === specializationId);
+    if ([15, 35, 60].includes(level)) {
+      const stateStorage = { getItem: () => JSON.stringify({ level, faction: 'Alliance', tab: 'dungeons', specializationId }) };
+      const html = module.renderLevelingCompanion({ classId: 'warrior', currentLevel: level, selectedSpecialization: specializationId, guideData, storage: stateStorage });
+      assert.match(html, /<article class="wow-warrior-dungeon-card[^\"]*"><details class="wow-warrior-dungeon-details"><summary>/, `${specializationId} Warrior dungeon cards render at level ${level}`);
+      assert.match(html, /<section class="wow-warrior-dungeon-checklist" aria-label="[^"]+ preparation checklist">/, 'Warrior checklist stays alongside the expandable dungeon details');
+    }
     for (const dungeon of [...view.available, ...view.comingUp]) {
       const linkedIds = dungeon.equipment.map(item => item.equipmentId);
       assert.equal(linkedIds.length, new Set(linkedIds).size, `${dungeon.name} avoids duplicate loot records`);
@@ -3849,7 +3855,7 @@ test('Warrior dungeon preparation filters by level, changes with specialization,
   storage.setItem('bm-wow-leveling-companion-v1:warrior', JSON.stringify({ level: 18, faction: 'Alliance', tab: 'dungeons', specializationId: 'arms' }));
   const rendered = module.renderLevelingCompanion({ classId: 'warrior', currentLevel: 18, selectedSpecialization: 'arms', guideData, storage });
   assert.match(rendered, /data-companion-tab="dungeons"/);
-  assert.match(rendered, /data-warrior-dungeon-task="deadmines:run" checked/);
+  assert.match(rendered, /data-dungeon-task="deadmines:run" checked/);
   assert.match(rendered, /Before You Enter · Arms · DPS preparation/);
   assert.match(rendered, /Recommended at your level/);
   assert.match(rendered, /Faction quest records/);
@@ -3898,7 +3904,9 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
     if ([15, 35, 60].includes(level)) {
       const stateStorage = { getItem: () => JSON.stringify({ level, faction: 'Alliance', tab: 'dungeons', specializationId }) };
       const html = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: level, selectedSpecialization: specializationId, guideData, storage: stateStorage });
-      assert.match(html, /wow-shaman-dungeons/);
+      assert.match(html, /class="wow-warrior-dungeons" data-warrior-dungeons/);
+      assert.match(html, /<article class="wow-warrior-dungeon-card[^\"]*"><details class="wow-warrior-dungeon-details"><summary>/, `${specializationId} Shaman dungeon cards render at level ${level}`);
+      assert.match(html, /<section class="wow-warrior-dungeon-checklist" aria-label="[^"]+ preparation checklist">/, 'Shaman uses the same checklist shell as Warrior');
       assert.match(html, new RegExp(`Recommended now <span>Level ${level}<\\/span>`));
       assert.match(html, new RegExp(`${specializationId[0].toUpperCase()}${specializationId.slice(1)} preparation`));
     }
@@ -3961,51 +3969,52 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.equal(storage.values.has(module.WARRIOR_DUNGEON_PROGRESS_STORAGE_KEY), false, 'Shaman dungeon progress uses a separate key');
   storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 55, faction: 'Alliance', tab: 'dungeons', specializationId: 'elemental' }));
   const rendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 55, selectedSpecialization: 'elemental', guideData, storage });
-  assert.match(rendered, /data-shaman-dungeon-task="blackmaw-hold:run" checked/);
-  assert.match(rendered, /Suggested 50–60/);
+  assert.match(rendered, /data-dungeon-task="blackmaw-hold:run" checked/);
+  assert.match(rendered, /Levels 50–60/);
   assert.match(rendered, /Suggested range is not an instance entry requirement/);
-  assert.match(rendered, /<details class="wow-warrior-dungeon-details wow-shaman-dungeon-details"><summary>Preparation, quests and drops<\/summary>/);
-  assert.match(rendered, /In suggested range/);
+  assert.match(rendered, /<article class="wow-warrior-dungeon-card[^\"]*"><details class="wow-warrior-dungeon-details"><summary><span><small>Recommended at your level<\/small><strong>Blackmaw Hold<\/strong>/);
   assert.match(rendered, /Lightning Bolt as your main cast/);
-  assert.match(rendered, /<h6>Important bosses<\/h6>/);
+  assert.match(rendered, /<strong>Important bosses:<\/strong>/);
   assert.match(rendered, /<h4>Why run dungeons now\?<\/h4>/);
   assert.match(rendered, /recorded elemental gear to compare/);
-  assert.match(rendered, /wow-shaman-dungeon-preparation-list/);
+  assert.match(rendered, /<section class="wow-warrior-dungeon-preparation"><h4>Before You Enter · Elemental<\/h4><p>/);
   assert.match(rendered, /wow-shaman-acquisition-paths/);
-  assert.match(rendered, /class="wow-shaman-dungeon-equipment" data-equipment-id="shaman-royal-seal-eldrethalas"[\s\S]*?<dt>Slot<\/dt><dd>Trinket<\/dd>[\s\S]*?<dt>Stats<\/dt><dd>[^<]+<\/dd>[\s\S]*?<dt>Acquisition<\/dt><dd>[^<]+/);
-  assert.match(rendered, /wow-shaman-acquisition-paths[\s\S]*?class="wow-shaman-dungeon-equipment"/);
+  assert.match(rendered, /data-equipment-id="shaman-royal-seal-eldrethalas"><strong>[\s\S]*?<small><b>Slot:<\/b> Trinket · <b>Stats:<\/b>[^<]+ · <b>Acquisition:<\/b>/);
+  assert.match(rendered, /wow-shaman-acquisition-paths[\s\S]*?data-equipment-id="shaman-royal-seal-eldrethalas"/);
   assert.match(rendered, /<h6>Relevant Shaman equipment<\/h6>/);
-  assert.match(rendered, /<article class="wow-warrior-dungeon-card wow-shaman-dungeon-card[^"]*">[\s\S]*?<details class="wow-warrior-dungeon-details wow-shaman-dungeon-details">/, 'each Shaman dungeon is a real card with expandable detail');
-  assert.match(rendered, /class="wow-warrior-dungeon-why"[\s\S]*?class="wow-shaman-dungeon-bosses"[\s\S]*?class="wow-shaman-dungeon-drops"[\s\S]*?class="wow-warrior-dungeon-quests"/, 'bosses, drops and quests have distinct detail groups');
-  assert.match(rendered, /<dt>Slot<\/dt><dd>Chest<\/dd>/);
-  assert.match(rendered, /<dt>Stats<\/dt><dd>Cloth · 84 Armor/);
-  assert.match(rendered, /<dt>Acquisition<\/dt><dd>Boss drop: Impaan the Imprisoner/);
-  assert.match(rendered, /<span>Boss drop<\/span>/);
-  assert.match(rendered, /Group preparation checklist/);
-  assert.match(rendered, /Targets recorded elemental Shaman gear/);
+  assert.match(rendered, /<article class="wow-warrior-dungeon-card[^\"]*"><details class="wow-warrior-dungeon-details">[\s\S]*?<\/details><section class="wow-warrior-dungeon-checklist" aria-label="Blackmaw Hold preparation checklist">/, 'Shaman uses the shared Warrior card shell and keeps the checklist outside expandable details');
+  assert.doesNotMatch(rendered, /wow-shaman-dungeon-card|wow-shaman-dungeon-details/, 'Shaman cards use the Warrior card and disclosure classes directly');
+  assert.match(rendered, /<input type="checkbox" data-dungeon-task="blackmaw-hold:run" checked>/, 'both classes use the shared checklist control markup');
+  assert.match(rendered, /class="wow-warrior-dungeon-why"[\s\S]*?<strong>Important bosses:<\/strong>[\s\S]*?<h6>Relevant Shaman equipment<\/h6>[\s\S]*?No verified quest records/, 'bosses, drops and quest availability remain distinct detail content');
+  assert.match(rendered, /<b>Slot:<\/b> Chest/);
+  assert.match(rendered, /<b>Stats:<\/b> Cloth · 84 Armor/);
+  assert.match(rendered, /<b>Acquisition:<\/b> Boss drop: Impaan the Imprisoner/);
+  assert.match(rendered, /<b>Acquisition type:<\/b> Boss drop/);
+  assert.match(rendered, /Preparation checklist/);
+  assert.match(rendered, /Target Shaman equipment obtained/);
   assert.doesNotMatch(rendered, /<details[^>]* open/, 'dungeon details are collapsed initially');
-  assert.match(portalStyles, /\.wow-shaman-dungeons \{ gap:1rem; font-size:16px; line-height:1\.58; \}/, 'Shaman dungeon copy has readable body size and line spacing');
+  assert.match(portalStyles, /\.wow-warrior-guide \.wow-warrior-dungeon-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'both classes use the shared two-column dungeon grid');
   assert.match(portalStyles, /\.wow-shaman-dungeon-plan h4 \{ margin:0; color:#f0d8af; font-size:21px;/);
-  assert.match(portalStyles, /\.wow-shaman-dungeon-preparation-list li \{ padding-left:\.12rem; color:#d5dfe6; font-size:16px;/);
-  assert.match(portalStyles, /\.wow-shaman-dungeon-details > summary:focus-visible/, 'native expandable details retain a visible keyboard focus indicator');
-  assert.match(portalStyles, /@media\(max-width:580px\) \{\s*\.wow-warrior-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/, 'Shaman cards reuse the single-column mobile dungeon layout');
-  assert.match(rendered, /Robes of Dark Summons[\s\S]*?<dt>Equip requirement<\/dt><dd>Level 54 · eligible now/);
+  assert.doesNotMatch(portalStyles, /\.wow-shaman-dungeon-card|\.wow-shaman-dungeon-equipment/, 'Shaman cards and their reward rows do not have a separate layout system');
+  assert.match(portalStyles, /\.wow-warrior-dungeon-details > summary:focus-visible/, 'shared expandable details retain a visible keyboard focus indicator');
+  assert.match(portalStyles, /@media\(max-width:580px\) \{\s*\.wow-warrior-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/, 'both classes use the shared single-column mobile dungeon layout');
+  assert.match(rendered, /Robes of Dark Summons[\s\S]*?<b>Equip requirement:<\/b> Level 54 · eligible now/);
   assert.match(rendered, /Therazane(?:&#39;|')s Touch[\s\S]*?Alterac Valley reputation vendor/);
-  assert.match(rendered, /<dt>Faction<\/dt><dd>Alliance only<\/dd>/);
+  assert.match(rendered, /<b>Faction:<\/b> Alliance only/);
   assert.doesNotMatch(rendered, /Important bosses:<\/strong>[^<]*Jekyll Flandring/);
   storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 25, faction: 'Alliance', tab: 'dungeons', specializationId: 'elemental' }));
   const earlyRendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 25, selectedSpecialization: 'elemental', guideData, storage });
-  assert.match(earlyRendered, /<h6>Alliance dungeon quests and rewards<\/h6>/);
+  assert.match(earlyRendered, /<summary>Alliance quest records \(\d+\)<\/summary>/);
   assert.match(earlyRendered, /Royal Seal of Eldre(?:&#39;|')Thalas[\s\S]*?Quest unlock requirement: Level 54 · not available yet/);
   assert.match(earlyRendered, /Frost Shock and You/);
   assert.doesNotMatch(rendered, /Sources:/, 'linked data retains URLs without repetitive visible source labels');
   storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 55, faction: 'Alliance', tab: 'dungeons', specializationId: 'restoration' }));
   const switchedRendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 55, selectedSpecialization: 'restoration', guideData, storage });
-  assert.match(switchedRendered, /data-shaman-dungeon-task="blackmaw-hold:run" checked/, 'saved preparation remains after specialization changes');
+  assert.match(switchedRendered, /data-dungeon-task="blackmaw-hold:run" checked/, 'saved preparation remains after specialization changes');
   assert.match(switchedRendered, /Healing Wave for a single target/);
   storage.setItem('bm-wow-leveling-companion-v1:shaman', JSON.stringify({ level: 40, faction: 'Alliance', tab: 'dungeons', specializationId: 'restoration' }));
   const questRendered = module.renderLevelingCompanion({ classId: 'shaman', currentLevel: 40, selectedSpecialization: 'restoration', guideData, storage });
-  assert.match(questRendered, /Tome of Twilight[\s\S]*?<dt>Minimum level<\/dt><dd>39<\/dd>[\s\S]*?Kill Nar&#39;gurk/);
+  assert.match(questRendered, /Tome of Twilight[\s\S]*?<small>Alliance · minimum level 39[\s\S]*?Kill Nar&#39;gurk/);
 });
 
 test('gold farming responds to level, specialization and faction and preserves source metadata', () => {
