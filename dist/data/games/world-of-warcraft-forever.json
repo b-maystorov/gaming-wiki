@@ -512,8 +512,59 @@
       "confidence": "medium",
       "status": "Level-60 PvE offensive and defensive tank stat starting orders; not numerical stat weights."
     },
-    {"id": "forever-atlas-warrior-gear", "title": "Warrior equipment by level · Forever Atlas", "url": "https://wowforevercompass.com/bis-list/warrior/", "publisher": "Forever Atlas", "gameVersion": "World of Warcraft: Forever", "accessed": "2026-11-24", "confidence": "medium", "status": "Warrior level-by-level gear index checked 2026-11-24. Item names, slots, requirements and stats are reported from the live client where available. The index says loot and quest acquisition for five later dungeons comes from the WOWF.IO community database compiled from beta data (checked 2026-11-13); those acquisition claims are community-reported, not independently confirmed. The index is not a best-in-slot ranking."}
-  ],
+    {"id": "forever-atlas-warrior-gear", "title": "Warrior equipment by level · Forever Atlas", "url": "https://wowforevercompass.com/bis-list/warrior/", "publisher": "Forever Atlas", "gameVersion": "World of Warcraft: Forever", "accessed": "2026-11-24", "confidence": "medium", "status": "Warrior level-by-level gear index checked 2026-11-24. Item names, slots, requirements and stats are reported from the live client where available. The index says loot and quest acquisition for five later dungeons comes from the WOWF.IO community database compiled from beta data (checked 2026-11-13); those acquisition claims are community-reported, not independently confirmed. The index is not a best-in-slot ranking."},
+    {
+      "id": "timesaver-mage-arcane-rotation-2026-12",
+      "title": "WoW Forever Arcane Mage Rotation",
+      "url": "https://timesaver.gg/guides/wow-forever/mage/arcane/rotation",
+      "publisher": "Timesaver",
+      "updatedDate": "2026-12-05",
+      "gameVersion": "World of Warcraft: Forever · patch 1.60.1",
+      "confidence": "medium",
+      "status": "Patch 1.60.1 Arcane priorities, opener, AoE and Mana advice; the article notes its level-60 route is a practical adaptation, not a tested optimum."
+    },
+    {
+      "id": "timesaver-mage-fire-rotation-2026-12",
+      "title": "WoW Forever Fire Mage Rotation",
+      "url": "https://timesaver.gg/guides/wow-forever/mage/fire/rotation",
+      "publisher": "Timesaver",
+      "updatedDate": "2026-12-05",
+      "gameVersion": "World of Warcraft: Forever · patch 1.60.1",
+      "confidence": "medium",
+      "status": "Patch 1.60.1 Fire priorities, opener, AoE and Mana advice for a documented level-60 build; listed interactions remain conditional on talents and procs."
+    },
+    {
+      "id": "timesaver-mage-frost-rotation-2026-12",
+      "title": "WoW Forever Frost Mage Rotation",
+      "url": "https://timesaver.gg/guides/wow-forever/mage/frost/rotation",
+      "publisher": "Timesaver",
+      "updatedDate": "2026-12-05",
+      "gameVersion": "World of Warcraft: Forever · patch 1.60.1",
+      "confidence": "medium",
+      "status": "Patch 1.60.1 Frost priorities, opener, AoE and Mana advice; listed interactions remain conditional on talents, procs and target control."
+    },
+    {
+      "id": "wowforever-client-mage-spells",
+      "title": "Talents Forever client spellbook and spell descriptions",
+      "url": "https://talentsforever.com/data.json",
+      "publisher": "Talents Forever",
+      "gameVersion": "World of Warcraft: Forever · client build 1.60.1.70755",
+      "accessed": "2026-12-08",
+      "confidence": "high",
+      "license": "CC BY 4.0",
+      "status": "Local client-data snapshot records Mage spell names, ranks, learned levels, effects and Mana details. Icons are mapped only to local game icon assets listed in the project artwork catalog."
+    },
+    {
+      "id": "wowforever-client-icons",
+      "title": "World of Warcraft: Forever local game icon catalog",
+      "url": "https://talentsforever.com/data.json",
+      "publisher": "Talents Forever",
+      "gameVersion": "World of Warcraft: Forever · client build 1.60.1.70755",
+      "accessed": "2026-12-08",
+      "confidence": "high",
+      "license": "CC BY 4.0",
+      "status": "The project artwork catalog maps verified client icon tokens to local game-icon files. Mage combat cards use mapped assets from this catalog."
+    }],
   "classes": [
     {
       "id": "warrior",
@@ -4391,4 +4442,400 @@
       "sourceId": "forever-new-dungeons"
     }
   ]
+,
+  "mageCombat": {
+    "iconSourceId": "wowforever-client-icons",
+    "abilityIcons": {
+      "Arcane Blast": {
+        "token": "spell_arcane_blast",
+        "url": "assets/images/wow-forever/icons/spell_arcane_blast.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Arcane Missiles": {
+        "token": "spell_nature_starfall",
+        "url": "assets/images/wow-forever/icons/spell_nature_starfall.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Arcane Wrath": {
+        "token": "ability_mage_netherwindpresence",
+        "url": "assets/images/wow-forever/icons/ability_mage_netherwindpresence.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Arcane Power": {
+        "token": "spell_nature_lightning",
+        "url": "assets/images/wow-forever/icons/spell_nature_lightning.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Fireball": {
+        "token": "spell_fire_flamebolt",
+        "url": "assets/images/wow-forever/icons/spell_fire_flamebolt.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Fire Blast": {
+        "token": "spell_fire_fireball",
+        "url": "assets/images/wow-forever/icons/spell_fire_fireball.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Scorch": {
+        "token": "spell_fire_soulburn",
+        "url": "assets/images/wow-forever/icons/spell_fire_soulburn.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Pyroblast": {
+        "token": "spell_fire_fireball02",
+        "url": "assets/images/wow-forever/icons/spell_fire_fireball02.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Flamestrike": {
+        "token": "spell_fire_selfdestruct",
+        "url": "assets/images/wow-forever/icons/spell_fire_selfdestruct.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Arcane Explosion": {
+        "token": "spell_nature_wispsplode",
+        "url": "assets/images/wow-forever/icons/spell_nature_wispsplode.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Frostbolt": {
+        "token": "spell_frost_frostbolt02",
+        "url": "assets/images/wow-forever/icons/spell_frost_frostbolt02.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Frost Nova": {
+        "token": "spell_frost_stun",
+        "url": "assets/images/wow-forever/icons/spell_frost_stun.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Ice Lance": {
+        "token": "spell_frost_frostblast",
+        "url": "assets/images/wow-forever/icons/spell_frost_frostblast.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Blizzard": {
+        "token": "spell_frost_icestorm",
+        "url": "assets/images/wow-forever/icons/spell_frost_icestorm.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Cone of Cold": {
+        "token": "spell_frost_glacier",
+        "url": "assets/images/wow-forever/icons/spell_frost_glacier.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Ice Barrier": {
+        "token": "spell_ice_lament",
+        "url": "assets/images/wow-forever/icons/spell_ice_lament.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Frost Armor": {
+        "token": "spell_frost_frostarmor",
+        "url": "assets/images/wow-forever/icons/spell_frost_frostarmor.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Mage Armor": {
+        "token": "spell_magic_magearmor",
+        "url": "assets/images/wow-forever/icons/spell_magic_magearmor.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Blink": {
+        "token": "spell_arcane_blink",
+        "url": "assets/images/wow-forever/icons/spell_arcane_blink.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Mana Shield": {
+        "token": "spell_shadow_detectlesserinvisibility",
+        "url": "assets/images/wow-forever/icons/spell_shadow_detectlesserinvisibility.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Counterspell": {
+        "token": "spell_frost_iceshock",
+        "url": "assets/images/wow-forever/icons/spell_frost_iceshock.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Arcane Intellect": {
+        "token": "spell_holy_magicalsentry",
+        "url": "assets/images/wow-forever/icons/spell_holy_magicalsentry.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Evocation": {
+        "token": "spell_nature_purge",
+        "url": "assets/images/wow-forever/icons/spell_nature_purge.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Missile Barrage": {
+        "token": "ability_mage_missilebarrage",
+        "url": "assets/images/wow-forever/icons/ability_mage_missilebarrage.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Combustion": {
+        "token": "spell_fire_sealoffire",
+        "url": "assets/images/wow-forever/icons/spell_fire_sealoffire.jpg",
+        "sourceId": "wowforever-client-icons"
+      }
+    },
+    "specializations": {
+      "arcane": {
+        "sourceIds": [
+          "timesaver-mage-arcane-rotation-2026-12",
+          "wowforever-client-mage-spells",
+          "wowforever-client-icons"
+        ],
+        "note": "The cited endgame priority uses a 35/5/11 build; talent-dependent abilities appear only when that recommended route has allocated them.",
+        "manaAdvice": "Arcane Blast stacks increase its Mana cost. Use Clearcasting and Missile Barrage when available, and Evocation during safe downtime.",
+        "sections": {
+          "singleTarget": [
+            {
+              "ability": "Arcane Missiles",
+              "when": "Spend a Missile Barrage proc; without the proc, use it when the four Arcane Blast stacks are falling and Mana is tight."
+            },
+            {
+              "ability": "Arcane Wrath",
+              "when": "Cast when ready; for an opener, time it to land as the fight begins. It can also trigger Missile Barrage."
+            },
+            {
+              "ability": "Arcane Blast",
+              "when": "Build up to four stacks; each extra cast raises its Mana cost, so spend beyond four only when the fight and Mana allow."
+            },
+            {
+              "ability": "Arcane Power",
+              "when": "Use at four Arcane Blast stacks for burst damage, while accounting for its increased Mana cost."
+            },
+            {
+              "ability": "Fire Blast",
+              "when": "Use while moving when the target is in range."
+            }
+          ],
+          "multipleTargets": [
+            {
+              "ability": "Flamestrike",
+              "when": "Pre-cast where a gathered pack will stand when threat allows."
+            },
+            {
+              "ability": "Arcane Explosion",
+              "when": "Use on grouped enemies after the tank gathers them."
+            },
+            {
+              "ability": "Cone of Cold",
+              "when": "Use when the pack needs slowing."
+            },
+            {
+              "ability": "Frost Nova",
+              "when": "Root nearby melee enemies to create space; do not immediately break the root with area damage."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Blink",
+              "when": "Use to create distance or escape a movement-impairing situation."
+            },
+            {
+              "ability": "Mana Shield",
+              "when": "Use when incoming damage threatens survival and the Mana cost is acceptable."
+            },
+            {
+              "ability": "Counterspell",
+              "when": "Interrupt a dangerous enemy cast."
+            }
+          ],
+          "beforeFight": [
+            {
+              "ability": "Arcane Intellect",
+              "when": "Refresh the group buff before combat."
+            }
+          ],
+          "manaManagement": [
+            {
+              "ability": "Evocation",
+              "when": "Channel during downtime or when low on Mana; stop once enough Mana is restored."
+            },
+            {
+              "ability": "Mage Armor",
+              "when": "Use when its recorded Mana regeneration benefit is preferable to an armor spell."
+            }
+          ]
+        }
+      },
+      "fire": {
+        "sourceIds": [
+          "timesaver-mage-fire-rotation-2026-12",
+          "wowforever-client-mage-spells",
+          "wowforever-client-icons"
+        ],
+        "note": "Fire’s Pyroblast priority depends on Heating Up; Improved Scorch debuff maintenance is only recommended when the selected route invests in that talent.",
+        "manaAdvice": "Use free Clearcasting and Missile Barrage casts when available. Evocation and Mage Armor support longer fights; leveling Mana is tighter than in the cited level-60 build.",
+        "sections": {
+          "singleTarget": [
+            {
+              "ability": "Combustion",
+              "when": "Activate when ready with three Heating Up stacks, then spend them on Pyroblast."
+            },
+            {
+              "ability": "Pyroblast",
+              "when": "Spend three Heating Up stacks for a faster cast; this requires the relevant Fire talents."
+            },
+            {
+              "ability": "Fire Blast",
+              "when": "Use on cooldown to build Heating Up stacks."
+            },
+            {
+              "ability": "Arcane Missiles",
+              "when": "Spend a Missile Barrage proc when the selected route grants it."
+            },
+            {
+              "ability": "Fireball",
+              "when": "Use as the primary filler while Fire Blast is not about to return."
+            },
+            {
+              "ability": "Scorch",
+              "when": "Use as filler when Fire Blast is within a few seconds of becoming ready."
+            },
+            {
+              "ability": "Arcane Blast",
+              "when": "Maintain one stack only when following the cited build and Mana permits."
+            }
+          ],
+          "multipleTargets": [
+            {
+              "ability": "Flamestrike",
+              "when": "Pre-cast on a gathered pack if threat allows."
+            },
+            {
+              "ability": "Arcane Explosion",
+              "when": "Use after enemies are grouped."
+            },
+            {
+              "ability": "Cone of Cold",
+              "when": "Slow a pack that is closing in."
+            },
+            {
+              "ability": "Frost Nova",
+              "when": "Root melee enemies reaching you; avoid breaking the root without need."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Blink",
+              "when": "Use to create distance or escape a movement-impairing situation."
+            },
+            {
+              "ability": "Mana Shield",
+              "when": "Use when incoming damage threatens survival and the Mana cost is acceptable."
+            },
+            {
+              "ability": "Counterspell",
+              "when": "Interrupt a dangerous enemy cast."
+            }
+          ],
+          "beforeFight": [
+            {
+              "ability": "Arcane Intellect",
+              "when": "Refresh the group buff before combat."
+            }
+          ],
+          "manaManagement": [
+            {
+              "ability": "Evocation",
+              "when": "Channel during downtime or when low on Mana; stop once enough Mana is restored."
+            },
+            {
+              "ability": "Mage Armor",
+              "when": "Use when its recorded Mana regeneration benefit is preferable to an armor spell."
+            }
+          ]
+        }
+      },
+      "frost": {
+        "sourceIds": [
+          "timesaver-mage-frost-rotation-2026-12",
+          "wowforever-client-mage-spells",
+          "wowforever-client-icons"
+        ],
+        "note": "Frost’s proc and freeze interactions depend on the selected talents and target state. Blizzard damage breaks Frost Nova roots in the cited Forever guide.",
+        "manaAdvice": "Use Evocation between pulls when possible, and drink between encounters. Mage Armor supports Mana regeneration while Frost Channeling and Clearcasting effects depend on talent selection.",
+        "sections": {
+          "singleTarget": [
+            {
+              "ability": "Ice Lance",
+              "when": "Use on a Frozen target, including when Fingers of Frost makes the target count as Frozen."
+            },
+            {
+              "ability": "Frostbolt",
+              "when": "Cast as filler and use on Fingers of Frost charges; with one charge left, Frostbolt then Ice Lance immediately."
+            },
+            {
+              "ability": "Arcane Missiles",
+              "when": "Use on a Missile Barrage proc when no Fingers of Frost charge is waiting."
+            }
+          ],
+          "multipleTargets": [
+            {
+              "ability": "Cold Snap",
+              "when": "Reset Cone of Cold for another pack cast when it will hit several enemies and the reset is not needed for survival."
+            },
+            {
+              "ability": "Cone of Cold",
+              "when": "Use at close range on a pack, especially with relevant proc or talent effects."
+            },
+            {
+              "ability": "Blizzard",
+              "when": "Use on grouped enemies when its damage and Chill effects fit the pull; it breaks Frost Nova roots."
+            },
+            {
+              "ability": "Arcane Explosion",
+              "when": "Use against nearby or moving enemies instead of a stationary Blizzard cast."
+            },
+            {
+              "ability": "Flamestrike",
+              "when": "Pre-cast on a gathered pack if threat allows."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Ice Block",
+              "when": "Use to survive dangerous incoming damage; you cannot attack, move, or cast while protected."
+            },
+            {
+              "ability": "Frost Nova",
+              "when": "Root nearby enemies to escape or create casting space; Blizzard damage breaks the root."
+            },
+            {
+              "ability": "Blink",
+              "when": "Use to create distance or escape a movement-impairing situation."
+            },
+            {
+              "ability": "Mana Shield",
+              "when": "Use when incoming damage threatens survival and the Mana cost is acceptable."
+            },
+            {
+              "ability": "Counterspell",
+              "when": "Interrupt a dangerous enemy cast."
+            }
+          ],
+          "beforeFight": [
+            {
+              "ability": "Ice Barrier",
+              "when": "Apply shortly before combat and refresh if the shield breaks or its recorded buff is about to expire."
+            },
+            {
+              "ability": "Frost Armor",
+              "when": "Use an armor spell before pulling; choose Mage Armor instead when Mana regeneration is the priority."
+            },
+            {
+              "ability": "Arcane Intellect",
+              "when": "Refresh the group buff before combat."
+            }
+          ],
+          "manaManagement": [
+            {
+              "ability": "Evocation",
+              "when": "Prefer safe downtime for channeling; the cited guide advises against losing damage to channel it mid-fight."
+            },
+            {
+              "ability": "Mage Armor",
+              "when": "Choose this when Mana regeneration is more useful than Frost Armor’s protection."
+            }
+          ]
+        }
+      }
+    }
+  }
 }

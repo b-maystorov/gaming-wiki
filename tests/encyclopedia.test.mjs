@@ -1713,6 +1713,102 @@ for (const classRecord of wowPack.classes) {
   });
 }
 
+test('Mage Combat renders verified, level-filtered shared priority cards for every specialization', async () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const wowModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const classRecord = wowPack.classes.find(record => record.id === 'mage');
+  const talentClass = wowClientData.classes.find(record => record.id === 'mage');
+  const guideData = { classRecord, mageCombat: wowPack.mageCombat, talentClass, combatCatalog: wowClientData };
+  const engine = { builds: wowGuidedData.builds, catalog: wowClientData, resolve: wowModule.resolveWowGuidedBuild };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const expectedSections = ['Single Target', 'Multiple Targets', 'Defensive & Utility', 'Before a Fight', 'Mana Management'];
+  assert.ok(wowPack.mageCombat.specializations);
+  for (const sourceId of [...new Set(Object.values(wowPack.mageCombat.specializations).flatMap(spec => spec.sourceIds))]) {
+    assert.ok(wowPack.sources.some(source => source.id === sourceId), `${sourceId} has project source metadata`);
+  }
+  for (const specialization of classRecord.specializations) for (const level of [10, 25, 40, 60]) {
+    const state = { classId: 'mage', specializationId: specialization.id, level, faction: 'Alliance', tab: 'combat' };
+    const panel = companion.getCompanionPanel(state, guideData, engine);
+    assert.ok(panel.mageCombatGuide, `${specialization.id} level ${level} selects Mage combat renderer`);
+    assert.equal(panel.mageCombatGuide.level, level);
+    assert.deepEqual([...panel.mageCombatGuide.sections.map(section => section.title)], expectedSections);
+    const names = panel.mageCombatGuide.sections.flatMap(section => section.steps.map(step => step.ability));
+    assert.equal(new Set(names).size, names.length, `${specialization.id} has no duplicate spell cards`);
+    const storage = { getItem: key => key === 'bm-wow-leveling-companion-v1:mage'
+      ? JSON.stringify({ level, specializationId: specialization.id, tab: 'combat' }) : null };
+    const html = companion.renderLevelingCompanion({ classId: 'mage', currentLevel: level, selectedSpecialization: specialization.id, guideData, progressionEngine: engine, escapeHtml: escape, storage });
+    assert.match(html, /data-mage-combat/);
+    assert.match(html, /data-combat-level="\d+"/);
+    for (const title of expectedSections) assert.ok(html.includes(`<h4>${escape(title)}</h4>`), `${specialization.id} renders ${title}`);
+    assert.match(html, /<details><summary>Spell details<\/summary>/, 'details use native keyboard and touch accessible disclosure controls');
+    for (const [, tokenized] of [...html.matchAll(/<img data-mage-combat-icon src="([^"]+)"/g)].map(match => [match[0], match[1]])) {
+      assert.ok(tokenized.startsWith('assets/images/wow-forever/icons/'), 'combat spell icons use local project files');
+      assert.ok((await readFile(resolve(root, 'dist', tokenized))).length > 0, `local icon ${tokenized} exists`);
+    }
+    for (const section of panel.mageCombatGuide.sections) {
+      for (const step of section.steps) {
+        assert.equal(step.abilityData.availability, 'available');
+        assert.ok(step.abilityData.spellRank > 0 || step.abilityData.talentRank > 0 || !step.abilityData.spellRankVerified, `${step.ability} exposes a recorded rank or correctly omits rank for unranked spells`);
+        assert.ok(step.abilityData.icon, `${step.ability} has a verified game icon`);
+        assert.equal(wowArtwork.gameIconCatalog[step.abilityData.iconToken], step.abilityData.icon, `${step.ability} icon matches the local client icon catalog`);
+      }
+    }
+  }
+  const level10Fireball = companion.getCompanionPanel({ classId: 'mage', specializationId: 'fire', level: 10, tab: 'combat' }, guideData, engine).mageCombatGuide.sections.flatMap(section => section.steps).find(step => step.ability === 'Fireball');
+  const level25Fireball = companion.getCompanionPanel({ classId: 'mage', specializationId: 'fire', level: 25, tab: 'combat' }, guideData, engine).mageCombatGuide.sections.flatMap(section => section.steps).find(step => step.ability === 'Fireball');
+  assert.equal(level10Fireball.abilityData.spellRank, 2);
+  assert.equal(level25Fireball.abilityData.spellRank, 5);
+  const route = h.app.readRoute('#game/world-of-warcraft/classes/mage');
+  const companionStateKey = 'bm-wow-leveling-companion-v1:mage';
+  const previousCompanionState = h.storedValues.get(companionStateKey);
+  h.storedValues.set(companionStateKey, JSON.stringify({ level: 25, specializationId: 'fire', tab: 'combat' }));
+  const page = h.app.renderPage(route);
+  if (previousCompanionState === undefined) h.storedValues.delete(companionStateKey);
+  else h.storedValues.set(companionStateKey, previousCompanionState);
+  assert.match(page, /data-companion-tab="combat"/);
+  assert.match(page, /data-mage-combat/, 'the real Mage page includes Combat markup on its first active-tab render');
+  assert.match(appSource, /mageCombat: wowData\.mageCombat/);
+  const unavailable = companion.getCompanionPanel({ classId: 'mage', specializationId: 'frost', level: 25, tab: 'combat' }, { classRecord, talentClass, combatCatalog: wowClientData });
+  assert.equal(unavailable.mageCombatGuide.availabilityMessage, 'Mage combat data could not be loaded.');
+  const empty = companion.getCompanionPanel({ classId: 'mage', specializationId: 'frost', level: 25, tab: 'combat' }, { classRecord, talentClass, combatCatalog: wowClientData, mageCombat: {} });
+  assert.match(empty.mageCombatGuide.availabilityMessage, /No verified combat priorities/);
+  assert.match(portalStyles, /\.wow-leveling-companion \.wow-shaman-combat-grid[^]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(portalStyles, /@media\(max-width:760px\)[^]*?\.wow-leveling-companion \.wow-shaman-combat-grid[^]*?grid-template-columns:1fr/);
+  const listeners = new Map();
+  const tabs = ['overview', 'combat'].map(tab => ({ dataset: { companionTab: tab }, setAttribute() {}, focus() {} }));
+  const levelInput = { value: '25', setAttribute() {}, matches: selector => selector === '[data-companion-level-input]' };
+  const levelOutput = { value: '25', textContent: '25' };
+  const levelBadge = { textContent: '' };
+  const previous = { disabled: false };
+  const next = { disabled: false, dataset: { companionLevelStep: '1' } };
+  const specialization = { value: 'arcane' };
+  const panelElement = { innerHTML: '', setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
+  const status = { textContent: '' };
+  const nodes = new Map([
+    ['[data-companion-level-input]', levelInput], ['[data-companion-level]', levelOutput],
+    ['[data-companion-level-badge]', levelBadge], ['[data-companion-level-step="-1"]', previous],
+    ['[data-companion-level-step="1"]', next], ['[data-companion-spec]', specialization],
+    ['[data-companion-panel]', panelElement], ['[data-companion-status]', status]
+  ]);
+  const companionNode = {
+    dataset: {}, ownerDocument: {}, contains: () => true,
+    querySelector: selector => nodes.get(selector) || null,
+    querySelectorAll: selector => selector === '[data-companion-tab]' ? tabs : [],
+    addEventListener: (type, listener) => listeners.set(type, listener)
+  };
+  const rootNode = { querySelector: selector => selector === '[data-leveling-companion]' ? companionNode : null };
+  const stateValues = new Map();
+  const stateStorage = { getItem: key => stateValues.get(key) || null, setItem: (key, value) => stateValues.set(key, String(value)) };
+  companion.initializeLevelingCompanion(rootNode, { classId: 'mage', currentLevel: 25, selectedSpecialization: 'arcane', guideData, progressionEngine: engine, storage: stateStorage });
+  const fire = (type, target, extra = {}) => listeners.get(type)({ target, preventDefault() {}, ...extra });
+  fire('click', { closest: selector => selector === '[data-companion-tab]' ? tabs[1] : null });
+  assert.match(panelElement.innerHTML, /data-mage-combat[^]*data-combat-level="25"[^]*data-combat-specialization="arcane"/, 'the first Combat-tab click renders immediately');
+  fire('change', { value: 'frost', matches: selector => selector === '[data-companion-spec]' });
+  assert.match(panelElement.innerHTML, /data-combat-specialization="frost"/, 'specialization changes re-render combat without losing the level');
+  fire('click', { closest: selector => selector === '[data-companion-level-step]' ? next : null });
+  assert.match(panelElement.innerHTML, /data-combat-level="26"[^]*data-combat-specialization="frost"/, 'Previous/Next level buttons re-render current specialization combat');
+});
+
 test('Shaman guide has isolated specialization state, a level-aware overview, and honest missing-data tabs', async () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shamanGuideModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
@@ -2341,13 +2437,13 @@ test('Shaman combat and totem guidance filters abilities, quest gates and ranks 
   assert.ok(restoAt30.totems.some(totem => totem.id === 'mana-tide-totem' && totem.ability.talentId), 'Mana Tide appears only through the selected Restoration talent route');
   assert.match(portalStyles, /\.wow-shaman-totem-grid\s*\{\s*display:grid;\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(portalStyles, /@media\(max-width:760px\)[\s\S]*?\.wow-shaman-totem-grid\s*\{\s*grid-template-columns:1fr/);
-  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'desktop combat priorities use both columns');
-  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \{ display:grid; width:100%; min-width:0;/, 'the combat guide uses its available width without a forced minimum');
-  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \.wow-warrior-combat-step \{[^}]*min-width:0;/);
-  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \.wow-warrior-combat-ability-line > strong \{[^}]*overflow-wrap:anywhere;/);
-  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat \.wow-warrior-combat-icon \{ width:3\.1rem; height:3\.1rem;/, 'spell icons render at 50px on wide screens');
-  assert.match(portalStyles, /@media\(max-width:760px\) \{\s*\.wow-shaman-companion \.wow-shaman-combat-grid,.wow-shaman-companion \.wow-shaman-totem-grid \{ grid-template-columns:1fr; \}/, 'combat and totem cards collapse to one column on mobile');
-  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-combat-when \{[^}]*font-size:1rem; line-height:1\.55;/, 'combat explanation text meets the body size target');
+  assert.match(portalStyles, /\.wow-leveling-companion \.wow-shaman-combat-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'desktop combat priorities use both columns');
+  assert.match(portalStyles, /\.wow-leveling-companion \.wow-shaman-combat \{ display:grid; width:100%; min-width:0;/, 'the combat guide uses its available width without a forced minimum');
+  assert.match(portalStyles, /\.wow-leveling-companion \.wow-shaman-combat \.wow-warrior-combat-step \{[^}]*min-width:0;/);
+  assert.match(portalStyles, /\.wow-leveling-companion \.wow-shaman-combat \.wow-warrior-combat-ability-line > strong \{[^}]*overflow-wrap:anywhere;/);
+  assert.match(portalStyles, /\.wow-leveling-companion \.wow-shaman-combat \.wow-warrior-combat-icon \{ width:3\.1rem; height:3\.1rem;/, 'spell icons render at 50px on wide screens');
+  assert.match(portalStyles, /@media\(max-width:760px\) \{\s*\.wow-leveling-companion \.wow-shaman-combat-grid,.wow-shaman-companion \.wow-shaman-totem-grid \{ grid-template-columns:1fr; \}/, 'combat and totem cards collapse to one column on mobile');
+  assert.match(portalStyles, /\.wow-leveling-companion \.wow-shaman-combat-when \{[^}]*font-size:1rem; line-height:1\.55;/, 'combat explanation text meets the body size target');
 });
 
 test('Shaman automatic builds render 10, 17, 38 and 60 point snapshots, then refund ranks at level 15', () => {
