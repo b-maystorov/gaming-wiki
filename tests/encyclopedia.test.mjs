@@ -1700,7 +1700,7 @@ for (const classRecord of wowPack.classes) {
     assert.equal(route.classRecord.id, classRecord.id);
     const guide = h.app.renderPage(route);
     if (classRecord.id === 'shaman') {
-      assert.ok(guide.includes('class="wow-shaman-guide"'));
+      assert.ok(guide.includes('class="wow-class-guide wow-shaman-guide"'));
       assert.equal((guide.match(/data-shaman-spec-tab=/g) || []).length, 3);
     } else {
       assert.ok(guide.includes(`Starting your journey as ${classRecord.name}`));
@@ -1847,9 +1847,9 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   assert.equal((warriorSpecializations.match(/wow-warrior-spec-card/g) || []).length, 3);
   assert.match(shamanSpecializations, /Elemental[\s\S]*Enhancement[\s\S]*Restoration/);
   assert.ok((await readFile(resolve(root, 'dist/assets/images/wow-forever/icons/class_shaman.jpg'))).length > 0);
-  assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-warrior-header/);
-  assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-warrior-spec-card/);
-  assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-warrior-icon img/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-header/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-spec-card/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-icon img/);
   const shamanArtwork = wowArtwork.records.find(record => record.id === 'class-card-shaman-original');
   assert.match(shamanArtwork.provenance, /Original vector artwork/);
   assert.match(shamanArtwork.alt, /character-free Shaman banner/);
@@ -1935,20 +1935,20 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     const html = companion.renderWarriorGearGuide(panel.gearGuide, level, 'all', escape);
     assert.match(html, /wow-shaman-gear-guide/);
     assert.match(html, /data-gear-group="(?:available|upcoming|suggested|unknown)"/);
-    assert.match(html, /<details class="wow-shaman-gear-details"><summary>Advanced details<\/summary>/, 'advanced item details remain collapsed by default');
+    assert.match(html, /<details class="wow-guide-details wow-warrior-gear-details wow-shaman-gear-details"><summary>Advanced details<\/summary>/, 'advanced item details remain collapsed by default');
     assert.match(html, /Important attributes/);
-    assert.match(html, /<dl class="wow-shaman-gear-facts">[\s\S]*?<dt>Slot<\/dt><dd>[^<]+<\/dd>/, 'item slot and value are separate semantic fields');
+    assert.match(html, /<dl class="wow-shaman-gear-facts wow-guide-metadata">[\s\S]*?<dt>Slot<\/dt><dd>[^<]+<\/dd>/, 'item slot and value are separate semantic fields');
     assert.match(html, /<dt>Required level<\/dt><dd>[^<]+<\/dd>/, 'required level is rendered as a distinct value');
     assert.match(html, /<dt>Suitable for<\/dt><dd>[^<]+<\/dd>/, 'specialization suitability has a separate value');
-    assert.match(html, /<section class="wow-shaman-gear-attributes"><h6>Important attributes<\/h6><ul><li>/, 'attributes render as structured list entries');
-    assert.match(html, /<section class="wow-shaman-gear-acquisition"><h6>Acquisition<\/h6><p>/, 'acquisition has a distinct section');
+    assert.match(html, /<section class="wow-warrior-gear-attributes wow-shaman-gear-attributes"><h6>Important attributes<\/h6><ul><li>/, 'attributes render as structured list entries');
+    assert.match(html, /<section class="wow-warrior-gear-acquisition wow-shaman-gear-acquisition"><h6>Acquisition<\/h6><p>/, 'acquisition has a distinct section');
     const equipmentCards = [...html.matchAll(/<article class="wow-warrior-gear-item wow-shaman-gear-item"[\s\S]*?<\/article>/g)].map(([card]) => card);
     assert.equal(equipmentCards.length, panel.gearGuide.items.length, 'every recommendation has its own equipment card');
     for (const card of equipmentCards) {
       assert.match(card, /<header>[\s\S]*?wow-shaman-gear-slot-label[\s\S]*?<\/header>/, 'item name and slot are grouped in the card header');
-      assert.match(card, /<dl class="wow-shaman-gear-facts">(?:<div><dt>[^<]+<\/dt><dd>[^<]+<\/dd><\/div>)+<\/dl>/, 'metadata label/value pairs are compact grid cells');
-      assert.match(card, /<section class="wow-shaman-gear-attributes">[\s\S]*?<ul>[\s\S]*?<\/ul><\/section>/, 'stats stay grouped in their own section');
-      assert.match(card, /<section class="wow-shaman-gear-acquisition">[\s\S]*?<\/section>/, 'acquisition stays within its card boundary');
+      assert.match(card, /<dl class="wow-shaman-gear-facts wow-guide-metadata">(?:<div><dt>[^<]+<\/dt><dd>[^<]+<\/dd><\/div>)+<\/dl>/, 'metadata label/value pairs are compact grid cells');
+      assert.match(card, /<section class="wow-warrior-gear-attributes wow-shaman-gear-attributes">[\s\S]*?<ul>[\s\S]*?<\/ul><\/section>/, 'stats stay grouped in their own section');
+      assert.match(card, /<section class="wow-warrior-gear-acquisition wow-shaman-gear-acquisition">[\s\S]*?<\/section>/, 'acquisition stays within its card boundary');
     }
     assert.doesNotMatch(html, /<strong>Slot<\/strong>(?:Head|Chest|Wrists|Two-Hand|One-Hand)/, 'the previous concatenated label/value pattern is absent');
     assert.match(html, /Acquisition/);
@@ -1959,7 +1959,7 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     assert.match(html, /What matters now/);
     assert.match(html, /Primary attributes/);
     assert.match(html, /Required level/);
-    assert.match(html, /class="wow-shaman-gear-slot" aria-label="[^"]+ equipment"/, 'Shaman recommendations are grouped by equipment slot');
+    assert.doesNotMatch(html, /class="wow-shaman-gear-slot" aria-label=/, 'equipment cards use the shared group grid rather than a Shaman-only slot wrapper');
     assert.match(html, /Slots without verified recommendations/, 'unrecorded slots have an explicit expandable empty state');
     assert.match(html, /data-companion-gear-filter="all" aria-pressed="true"/);
     assert.match(html, /Suggested from level|Upcoming · suggested guide timing/, 'suggested guide timing remains distinct from verified requirements');
@@ -2085,7 +2085,7 @@ test('Shaman guide UI renders every tab for all specializations and requested le
   assert.match(portalStyles, /\.wow-shaman-companion :is\([\s\S]*?\.wow-warrior-leveling-details > summary\):focus-visible/, 'Shaman expandable sections have visible keyboard focus');
   assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-shaman-companion \.wow-stat-row \{ grid-template-columns:2rem minmax\(0,1fr\);/);
   assert.match(portalStyles, /\.wow-shaman-guide \.wow-companion-tabs \[role="tab"\]\[aria-selected="true"\]/, 'active tabs are visible');
-  assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-companion-level-stepper button \{ min-height:40px; padding:\.4rem \.75rem; border:1px solid #68563d; border-radius:4px; color:#e7d3ad; background:linear-gradient\(180deg,#1c2b39,#142231\);/, 'Shaman and Warrior use the same level button styling');
+  assert.match(portalStyles, /\.wow-class-guide \.wow-companion-level-stepper button \{ min-height:40px; padding:\.4rem \.75rem; border:1px solid #68563d; border-radius:4px; color:#e7d3ad; background:linear-gradient\(180deg,#1c2b39,#142231\);/, 'Shaman and Warrior use the same level button styling');
 });
 
 test('Shaman initial and interactive renders share ready data and preserve first-click tab content', () => {
@@ -3265,7 +3265,7 @@ test('Shaman profession recommendations follow specialization and levels 15, 30,
       guideData, storage: { getItem: () => JSON.stringify({ level, specializationId, tab: 'professions' }) }
     });
     assert.ok(html.includes(`data-specialization="${specializationId}"`), `${specializationId} profession view at ${level}`);
-    assert.match(html, /wow-shaman-profession-details"><summary>Leveling, dungeon and trade-off details/);
+    assert.match(html, /wow-guide-details wow-warrior-profession-details wow-shaman-profession-details"><summary>Leveling, dungeon and trade-off details/);
     assert.match(html, /<dt>Gathering and gold<\/dt>/);
     assert.match(html, /wow-shaman-profession-rank/);
     assert.ok(html.includes('Recommended now'), 'the selected pairing is visibly identified');
@@ -3398,6 +3398,49 @@ test('Warrior profession guidance uses loaded Forever records and explains when 
   assert.match(appSource, /warriorProfessions:\s*wowData\.warriorProfessions/, 'interactive app setup passes the structured profession records');
   assert.ok(wowPack.warriorProfessions.sourceIds.every(id => wowPack.sources.some(source => source.id === id)), 'underlying profession attributions resolve');
   assert.ok(wowPack.warriorProfessions.combinations.some(pair => pair.id === 'mining-engineering'));
+});
+
+test('Warrior and Shaman use the same class-guide renderers at levels 15, 35 and 60', async () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const rendererSource = await readFile(resolve(root, 'dist/js/wow-leveling-companion.js'), 'utf8');
+  const warrior = wowPack.classes.find(record => record.id === 'warrior');
+  const shaman = wowPack.classes.find(record => record.id === 'shaman');
+  const shamanData = companion.buildShamanGuideData({
+    classRecord: shaman, wowData: wowPack, clientData: wowClientData, dungeonPreparation: dungeonPrepData
+  });
+  const warriorData = {
+    classRecord: warrior, specializationGuides: warrior.specializationGuides,
+    warriorEquipment: wowPack.warriorEquipment, warriorLeveling: wowPack.warriorLeveling,
+    warriorProfessions: wowPack.warriorProfessions, dungeons: wowPack.dungeons,
+    dungeonIndex: wowPack.warriorLeveling.dungeons, dungeonPreparation: dungeonPrepData,
+    sources: wowPack.sources
+  };
+  for (const [rendererName, call] of [
+    ['renderEquipmentRecommendationCard', 'renderEquipmentRecommendationCard(item'],
+    ['renderLevelingZoneCard', 'renderLevelingZoneCard(zone'],
+    ['renderDungeonRecommendationCard', 'renderDungeonRecommendationCard(dungeon'],
+    ['renderProfessionComparisonCard', 'renderProfessionComparisonCard(pair']
+  ]) assert.ok(rendererSource.includes(call), `${rendererName} is a shared renderer used by class guides`);
+
+  const tabMarkers = {
+    gear: /class="wow-warrior-gear-item/,
+    leveling: /class="wow-warrior-level-zone/,
+    dungeons: /class="wow-warrior-dungeon-card/,
+    professions: /class="wow-warrior-profession-card/
+  };
+  for (const level of [15, 35, 60]) for (const [classId, specs, guideData] of [
+    ['warrior', ['arms', 'fury', 'protection'], warriorData],
+    ['shaman', ['elemental', 'enhancement', 'restoration'], shamanData]
+  ]) for (const specializationId of specs) for (const [tab, marker] of Object.entries(tabMarkers)) {
+    const storage = { getItem: key => key.endsWith(classId === 'warrior' ? ':warrior' : `:shaman:${specializationId}`)
+      ? JSON.stringify({ level, faction: 'Alliance', tab, specializationId }) : null };
+    const html = companion.renderLevelingCompanion({ classId, currentLevel: level, selectedSpecialization: specializationId, guideData, storage });
+    assert.match(html, marker, `${classId} ${specializationId} ${tab} has a shared card at level ${level}`);
+    assert.match(html, /data-class-id="(?:warrior|shaman)"/);
+  }
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-gear-group \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'the shared gear cards use the desktop grid');
+  assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-class-guide \.wow-warrior-gear-group \{ grid-template-columns:minmax\(0,1fr\); \}/, 'shared gear cards collapse to one column on mobile');
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-dungeon-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
 test('Warrior leveling guide filters faction zones, updates by level, shows upcoming ranges, and handles missing data', () => {
@@ -3633,7 +3676,7 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.match(html, /data-quest-kind="totem"/, 'totem quest tasks are identified separately in the checklist');
     assert.match(html, /wow-shaman-quest-kind is-totem">Totem quest/);
     assert.match(html, /<summary>Travel and progression details<\/summary>/, 'zone travel and progression details are expandable');
-    assert.match(html, /class="wow-shaman-zone-options" aria-label="Zone options in this level band"><li>[^<]+<\/li>/, 'source zone options render as individual list items');
+    assert.match(html, /class="wow-warrior-level-zone-options wow-shaman-zone-options" aria-label="Zone options in this level band"><li>[^<]+<\/li>/, 'source zone options render as individual list items');
     assert.doesNotMatch(html, /Feralas · Tanaris · The Hinterlands/, 'multiple zone names are not concatenated into a route heading');
     assert.doesNotMatch(html, /data-warrior-checklist-task="shaman-quest-[^"]+" checked/, 'eligible Shaman quests are never auto-completed');
     assert.match(html, new RegExp(`${spec === 'restoration' ? 'Restoration' : spec === 'elemental' ? 'Elemental' : 'Enhancement'} · Levels ${level <= 20 ? '1–20' : level <= 40 ? '21–40' : level < 60 ? '41–59' : '60–60'}`));
@@ -3993,11 +4036,11 @@ test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, fa
   assert.match(rendered, /Preparation checklist/);
   assert.match(rendered, /Target Shaman equipment obtained/);
   assert.doesNotMatch(rendered, /<details[^>]* open/, 'dungeon details are collapsed initially');
-  assert.match(portalStyles, /\.wow-warrior-guide \.wow-warrior-dungeon-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'both classes use the shared two-column dungeon grid');
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-dungeon-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'both classes use the shared two-column dungeon grid');
   assert.match(portalStyles, /\.wow-shaman-dungeon-plan h4 \{ margin:0; color:#f0d8af; font-size:21px;/);
   assert.doesNotMatch(portalStyles, /\.wow-shaman-dungeon-card|\.wow-shaman-dungeon-equipment/, 'Shaman cards and their reward rows do not have a separate layout system');
   assert.match(portalStyles, /\.wow-warrior-dungeon-details > summary:focus-visible/, 'shared expandable details retain a visible keyboard focus indicator');
-  assert.match(portalStyles, /@media\(max-width:580px\) \{\s*\.wow-warrior-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/, 'both classes use the shared single-column mobile dungeon layout');
+  assert.match(portalStyles, /@media\(max-width:580px\) \{\s*\.wow-class-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/, 'both classes use the shared single-column mobile dungeon layout');
   assert.match(rendered, /Robes of Dark Summons[\s\S]*?<b>Equip requirement:<\/b> Level 54 · eligible now/);
   assert.match(rendered, /Therazane(?:&#39;|')s Touch[\s\S]*?Alterac Valley reputation vendor/);
   assert.match(rendered, /<b>Faction:<\/b> Alliance only/);
@@ -4386,7 +4429,7 @@ test('Warrior Overview presents sourced Strengths and Weaknesses in distinct res
     assert.match(portalStyles, /\.wow-warrior-overview-context \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
     assert.match(portalStyles, /\.wow-companion-tabs \[role="tab"\].*font:650 \.82rem/);
     assert.match(portalStyles, /\.wow-companion-level-stepper \{ display:grid; grid-column:1\/-1;/);
-    assert.match(portalStyles, /@media\(max-width:580px\) \{[\s\S]*?\.wow-warrior-guide \.wow-warrior-overview-context,\.wow-warrior-guide \.wow-warrior-overview-panels \{ grid-template-columns:1fr; \}/);
+    assert.match(portalStyles, /@media\(max-width:580px\) \{[\s\S]*?\.wow-class-guide \.wow-warrior-overview-context,\.wow-class-guide \.wow-warrior-overview-panels \{ grid-template-columns:1fr; \}/);
   } finally {
     if (saved === undefined) h.storedValues.delete(key);
     else h.storedValues.set(key, saved);
@@ -4438,7 +4481,7 @@ test('Warrior equipment recommendations filter by level, faction, specialization
   assert.ok(level50Arms.includes('Fury Visor'));
   assert.ok(level50Arms.includes('Razorsteel Shoulders'));
   assert.ok(level50Arms.includes('Diamond Flask'));
-  assert.ok(level50Arms.includes('Required level</strong>Not listed in item record'));
+  assert.ok(level50Arms.includes('<dt>Required level</dt><dd>Not listed in item record</dd>'));
   const royalSeal = wowPack.warriorEquipment.items.find(item => item.id === 'royal-seal-of-eldrethalas');
   assert.equal(royalSeal.availabilityLevel, 54);
   assert.deepEqual(royalSeal.specializations, ['protection']);
@@ -4570,7 +4613,7 @@ test('Warrior Combat filters ability availability by level and renders specializ
 });
 
 test('Warrior talent layout uses full-width equal trees without desktop overflow and stacks responsively', () => {
-  assert.match(portalStyles, /\.wow-warrior-guide \.wow-companion-panel:has\(\.wow-companion-tree\) \{ grid-template-columns:minmax\(0,1fr\); \}/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-companion-panel:has\(\.wow-companion-tree\) \{ grid-template-columns:minmax\(0,1fr\); \}/);
   assert.match(portalStyles, /\.wow-leveling-companion \.wow-companion-tree-stack \{ display:grid; grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(portalStyles, /\.wow-leveling-companion \.wow-companion-tree-scroll \{ overflow:visible;/);
   assert.match(portalStyles, /\.wow-leveling-companion \.wow-companion-tree-grid \{[^}]*grid-template-columns:repeat\(var\(--talent-columns\),minmax\(0,1fr\)\)[^}]*width:100%;/);
@@ -4900,9 +4943,9 @@ test('Warrior guide keeps its header and opens the in-page specialization tabs d
   assert.doesNotMatch(html, /class="wow-banner"|class="wow-nav"|class="wow-scene"|wow-class-hero-illustrated/);
   assert.doesNotMatch(header, /src="assets\/images\/wow-forever\/warrior\.svg"/);
   assert.match(header, /src="assets\/images\/wow-forever\/wow-forever-banner\.png"/);
-  assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-warrior-header::after \{ z-index:2; background:linear-gradient\(90deg,#071320f7/);
-  assert.match(portalStyles, /:is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-warrior-header::before \{ z-index:1; background:radial-gradient/);
-  assert.match(portalStyles, /prefers-reduced-motion:reduce\) \{ :is\(\.wow-warrior-guide,\.wow-shaman-guide\) \.wow-warrior-header \.wow-warrior-actions :is\(button,a\) \{ transition:none; \}/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-header::after \{ z-index:2; background:linear-gradient\(90deg,#071320f7/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-header::before \{ z-index:1; background:radial-gradient/);
+  assert.match(portalStyles, /prefers-reduced-motion:reduce\) \{ \.wow-class-guide \.wow-warrior-header \.wow-warrior-actions :is\(button,a\) \{ transition:none; \}/);
   assert.doesNotMatch(html, /class="wow-warrior-nav"/);
   assert.equal((html.match(/<button[^>]+data-warrior-spec-tab=/g) || []).length, 3);
   assert.match(html, /<button[^>]+role="tab"[^>]+aria-selected="true"[^>]+data-warrior-spec-tab="arms"/);
