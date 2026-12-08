@@ -4357,6 +4357,205 @@ test('Warrior route loads the guided-build JSON and renders automatic Arms alloc
   }
 });
 
+test('Mage source-backed talent routes allocate only verified points and use shared rank tooltips', () => {
+  const wowModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const classRecord = wowPack.classes.find(item => item.id === 'mage');
+  const talentClass = wowClientData.classes.find(item => item.id === 'mage');
+  const engine = { builds: wowGuidedData.builds, catalog: wowClientData, resolve: wowModule.resolveWowGuidedBuild,
+    availablePoints: wowModule.availableWowTalentPoints, validate: wowModule.validateWowTalentAllocation };
+  const milestones = [1, 10, 15, 25, 39, 40, 50, 57, 60];
+
+  for (const specializationId of ['arcane', 'fire', 'frost']) {
+    const build = engine.builds.find(item => item.classId === 'mage' && item.specializationId === specializationId);
+    assert.ok(build, `${specializationId} source-backed route exists`);
+    assert.equal(build.verificationStatus, 'source-supported');
+    assert.deepEqual(JSON.parse(JSON.stringify(wowModule.validateWowGuidedBuild(build, wowClientData))), { valid: true, issues: [] });
+    if (specializationId === 'frost') {
+      assert.deepEqual(build.allocations.map(change => change.level), Array.from({ length: 51 }, (_, index) => index + 10),
+        'the published Frost route records one point at every level from 10 through 60');
+      assert.equal(build.respecEvents.length, 1);
+      assert.equal(build.respecEvents[0].level, 40);
+    }
+    for (const level of milestones) {
+      const snapshot = wowModule.resolveWowGuidedBuild(build, wowClientData, level);
+      const expected = Math.max(0, level - 9);
+      assert.equal(snapshot.valid, true, `${specializationId} level ${level}: ${snapshot.issues.join('; ')}`);
+      assert.equal(snapshot.total, expected, `${specializationId} point count at ${level}`);
+      const budget = wowModule.availableWowTalentPoints(level, 0);
+      assert.equal(wowModule.validateWowTalentAllocation(talentClass, snapshot.allocation, budget).valid, true);
+      for (const tree of talentClass.trees) {
+        assert.deepEqual(companion.validateCompanionTalentTiers(tree, snapshot.allocation), [], `${specializationId} level ${level} ${tree.name} tiers`);
+      }
+      const state = { classId: 'mage', specializationId, level, tab: 'talents' };
+      const panel = companion.getCompanionPanel(state, { classRecord, talentClass }, engine);
+      assert.equal(panel.treeData.recommended.valid, true, `${specializationId} level ${level} is used by the shared renderer`);
+      assert.equal(panel.treeData.validation.total, expected);
+      if (specializationId === 'frost' && level === 39) {
+        assert.deepEqual(talentClass.trees.map(tree => Object.entries(snapshot.allocation)
+          .filter(([id]) => tree.talents.some(talent => talent.id === id)).reduce((sum, [, rank]) => sum + rank, 0)), [28, 0, 2]);
+      }
+      if (specializationId === 'frost' && level === 40) {
+        assert.ok(snapshot.respecAtRequestedLevel, 'published route respecs at 40');
+        assert.equal(Object.values(snapshot.respecAtRequestedLevel.newAllocation).reduce((sum, rank) => sum + rank, 0), 30);
+        assert.deepEqual(companion.validateCompanionTalentTiers(talentClass.trees[2], snapshot.respecAtRequestedLevel.newAllocation), []);
+        assert.equal(snapshot.allocation['mage-frost-ice-barrier'], 1);
+      }
+      if (specializationId === 'frost' && level === 60) {
+        const treePoints = talentClass.trees.map(tree => Object.entries(snapshot.allocation)
+          .filter(([id]) => tree.talents.some(talent => talent.id === id)).reduce((sum, [, rank]) => sum + rank, 0));
+        assert.deepEqual(treePoints, [18, 0, 33]);
+        assert.deepEqual(JSON.parse(JSON.stringify(snapshot.allocation)), {
+          'mage-frost-improved-frostbolt': 5,
+          'mage-frost-precision': 2,
+          'mage-frost-ice-shards': 5,
+          'mage-frost-frost-channeling': 3,
+          'mage-frost-ice-lance': 1,
+          'mage-frost-ice-block': 1,
+          'mage-frost-shatter': 3,
+          'mage-frost-improved-cone-of-cold': 3,
+          'mage-frost-cold-snap': 1,
+          'mage-frost-fingers-of-frost': 2,
+          'mage-frost-winter-s-chill': 5,
+          'mage-frost-ice-barrier': 1,
+          'mage-frost-improved-blizzard': 1,
+          'mage-arcane-improved-channeling': 5,
+          'mage-arcane-missile-barrage': 2,
+          'mage-arcane-arcane-subtlety': 2,
+          'mage-arcane-arcane-concentration': 5,
+          'mage-arcane-arcane-blast': 1,
+          'mage-arcane-arcane-meditation': 3
+        });
+      }
+    }
+  }
+
+  const fire = engine.builds.find(item => item.classId === 'mage' && item.specializationId === 'fire');
+  const fireState = wowModule.resolveWowGuidedBuild(fire, wowClientData, 15);
+  const fireTalent = talentClass.trees.flatMap(tree => tree.talents)
+    .find(talent => fireState.allocation[talent.id] > 0 && talent.rankEffects?.[fireState.allocation[talent.id] - 1]);
+  assert.ok(fireTalent, 'Fire route has an allocated rank-specific talent effect to show');
+  const persisted = new Map([['bm-wow-leveling-companion-v1:mage', JSON.stringify({ level: 15, specializationId: 'fire', tab: 'talents' })]]);
+  const html = companion.renderLevelingCompanion({ classId: 'mage', currentLevel: 1, selectedSpecialization: 'arcane',
+    guideData: { classRecord, talentClass }, progressionEngine: engine, storage: { getItem: key => persisted.get(key) || null } });
+  assert.match(html, /value="fire" selected>Fire · Damage/);
+  assert.match(html, new RegExp(`${fireTalent.maxRank}`));
+  assert.ok(html.includes(fireTalent.rankEffects[fireState.allocation[fireTalent.id] - 1]));
+  assert.match(html, /data-talent-tooltip/);
+
+  const frost = engine.builds.find(item => item.classId === 'mage' && item.specializationId === 'frost');
+  const frostSnapshot = wowModule.resolveWowGuidedBuild(frost, wowClientData, 60);
+  const frostClassState = { classId: 'mage', specializationId: 'frost', level: 60, tab: 'talents' };
+  const frostHtml = companion.renderLevelingCompanion({ classId: 'mage', currentLevel: 60, selectedSpecialization: 'frost',
+    guideData: { classRecord, talentClass }, progressionEngine: engine,
+    storage: { getItem: () => JSON.stringify(frostClassState) } });
+  const winterTooltipMarkup = frostHtml.match(/data-companion-talent="mage-frost-winter-s-chill" data-talent-tooltip="([^"]+)"/);
+  assert.ok(winterTooltipMarkup, 'the Frost build renders the Winter\'s Chill tooltip payload');
+  const winterTooltip = JSON.parse(winterTooltipMarkup[1].replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&'));
+  const winterTalent = talentClass.trees.find(tree => tree.id === 'frost').talents.find(talent => talent.id === 'mage-frost-winter-s-chill');
+  assert.equal(winterTooltip.rank, frostSnapshot.allocation[winterTalent.id]);
+  assert.equal(winterTooltip.rank, 5);
+  assert.equal(winterTooltip.currentEffect, winterTalent.rankEffects[4]);
+});
+
+test('Mage Frost route reports its published respec and allocates every supported point through 60', () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const wowModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const classRecord = wowPack.classes.find(item => item.id === 'mage');
+  const talentClass = wowClientData.classes.find(item => item.id === 'mage');
+  const storage = { getItem: () => JSON.stringify({ level: 40, specializationId: 'frost', tab: 'talents' }) };
+  const html = companion.renderLevelingCompanion({ classId: 'mage', currentLevel: 1, selectedSpecialization: 'frost',
+    guideData: { classRecord, talentClass }, progressionEngine: { builds: wowGuidedData.builds, catalog: wowClientData,
+      resolve: wowModule.resolveWowGuidedBuild, availablePoints: wowModule.availableWowTalentPoints,
+      validate: wowModule.validateWowTalentAllocation }, storage });
+  assert.match(html, /31 \/ 31/);
+  assert.match(html, /Level 40 respec: this route resets earlier talent ranks/);
+});
+
+test('Mage page data-loading and render path opens its first Talents view with all three allocated trees', () => {
+  const companionKey = 'bm-wow-leveling-companion-v1:mage';
+  const route = h.app.readRoute('#game/world-of-warcraft/classes/mage');
+  const previousState = h.storedValues.get(companionKey);
+  assert.equal(route.view, 'wow-class');
+  for (const specializationId of ['arcane', 'fire', 'frost']) {
+    for (const level of [1, 10, 25, 39, 40, 50, 57, 60]) {
+      h.storedValues.set(companionKey, JSON.stringify({ classId: 'mage', specializationId, level, tab: 'talents' }));
+      const html = h.app.renderPage(route);
+      const allocated = Math.max(0, level - 9);
+      assert.match(html, new RegExp(`${specializationId === 'arcane' ? 'Arcane' : specializationId === 'fire' ? 'Fire' : 'Frost'} talent tree · Level ${level}`));
+      assert.equal((html.match(/class="wow-companion-tree(?: is-primary| is-secondary)/g) || []).length, 3,
+        `${specializationId} at ${level}: Mage catalog resolves all three trees from the loaded app data`);
+      assert.ok(html.includes(`${allocated} / ${wowModulePoints(level)}`), `${specializationId} at ${level}: renders the expected shared talent budget`);
+      assert.ok(html.includes(`data-companion-tab="talents"`));
+      assert.match(html, /data-talent-tooltip=/, 'rendered talents expose the shared rank-aware tooltip payload');
+      if (specializationId === 'frost' && level === 57) assert.ok(html.includes('48 / 48'));
+      if (specializationId === 'frost' && level === 60) assert.ok(html.includes('51 / 51'));
+    }
+  }
+  if (previousState === undefined) h.storedValues.delete(companionKey);
+  else h.storedValues.set(companionKey, previousState);
+  function wowModulePoints(level) { return Math.max(0, level - 9); }
+});
+
+test('Mage companion first-click, specialization and level controls rerender the loaded talent tree', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const wowModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const classRecord = wowPack.classes.find(item => item.id === 'mage');
+  const talentClass = wowClientData.classes.find(item => item.id === 'mage');
+  const handlers = {};
+  const stored = new Map();
+  const level = { value: '25', matches: selector => selector === '[data-companion-level-input]', setAttribute() {} };
+  const output = { value: '25', textContent: '25' };
+  const badge = { textContent: 'Level 25' };
+  const specialization = { value: 'arcane', matches: selector => selector === '[data-companion-spec]' };
+  const previous = { disabled: false, dataset: { companionLevelStep: '-1' } };
+  const next = { disabled: false, dataset: { companionLevelStep: '1' } };
+  const panel = { innerHTML: '', setAttribute() {}, querySelectorAll: () => [] };
+  const status = { textContent: '' };
+  const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming']
+    .map(tab => ({ dataset: { companionTab: tab }, attributes: new Map(), setAttribute(name, value) { this.attributes.set(name, value); } }));
+  const companion = {
+    dataset: {},
+    querySelector(selector) {
+      return ({ '[data-companion-level-input]': level, '[data-companion-level]': output,
+        '[data-companion-level-badge]': badge, '[data-companion-level-step="-1"]': previous,
+        '[data-companion-level-step="1"]': next, '[data-companion-spec]': specialization,
+        '[data-companion-panel]': panel, '[data-companion-status]': status })[selector];
+    },
+    querySelectorAll: () => tabs,
+    addEventListener: (type, handler) => { handlers[type] = handler; }
+  };
+  module.initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'mage', currentLevel: 25,
+    selectedSpecialization: 'arcane', guideData: { classRecord, talentClass }, progressionEngine: {
+      builds: wowGuidedData.builds, catalog: wowClientData, resolve: wowModule.resolveWowGuidedBuild,
+      availablePoints: wowModule.availableWowTalentPoints, validate: wowModule.validateWowTalentAllocation
+    }, storage: { getItem: key => stored.get(key) || null, setItem: (key, value) => stored.set(key, value) } });
+
+  handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? tabs.find(tab => tab.dataset.companionTab === 'talents') : null } });
+  assert.ok(panel.innerHTML.includes('Arcane talent tree · Level 25'));
+  assert.ok(panel.innerHTML.includes('16 / 16'));
+  assert.equal((panel.innerHTML.match(/class="wow-companion-tree(?: is-primary| is-secondary)/g) || []).length, 3);
+
+  specialization.value = 'fire';
+  handlers.change({ target: specialization });
+  assert.ok(panel.innerHTML.includes('Fire talent tree · Level 25'));
+  assert.ok(panel.innerHTML.includes('16 / 16'));
+  handlers.click({ target: { closest: selector => selector === '[data-companion-level-step]' ? next : null } });
+  assert.equal(level.value, '26');
+  assert.ok(panel.innerHTML.includes('Fire talent tree · Level 26'));
+  assert.ok(panel.innerHTML.includes('17 / 17'));
+  specialization.value = 'frost';
+  handlers.change({ target: specialization });
+  assert.ok(panel.innerHTML.includes('Frost talent tree · Level 26'));
+  assert.ok(panel.innerHTML.includes('17 / 17'));
+  handlers.click({ target: { closest: selector => selector === '[data-companion-level-step]' ? previous : null } });
+  assert.equal(level.value, '25');
+  assert.ok(panel.innerHTML.includes('Frost talent tree · Level 25'));
+  assert.ok(panel.innerHTML.includes('16 / 16'));
+  assert.ok(panel.innerHTML.includes('data-talent-tooltip='));
+  assert.equal(status.textContent, '');
+});
+
 test('Warrior app data wiring loads level-34 Combat and shared Accessories for every specialization', () => {
   assert.match(appSource, /warriorCombat:\s*wowData\.warriorCombat/);
   assert.match(appSource, /warriorEquipment:\s*wowData\.warriorEquipment/);

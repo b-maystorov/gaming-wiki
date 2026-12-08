@@ -66,6 +66,27 @@
       "url": "https://wofwforever.com/en/guides/wow-forever-shaman-leveling-talents/",
       "updated": "2026-11-09",
       "use": "Point-by-point Elemental, Enhancement, and Restoration leveling routes checked by the author against Wowhead Forever client 1.60.1 data. The author says the builds are editorial recommendations and were not tested in game. Enhancement Stormstrike is placed conservatively after level 40 because the source says its level-25 point calculation conflicts with the level-40 tooltip."
+    },
+    {
+      "id": "talentsforever-mage-leveling-orders",
+      "title": "Talents Forever · Mage leveling orders",
+      "url": "https://talentsforever.com/mage/leveling",
+      "updated": "2026-11-04",
+      "use": "Aggregated player point-order data based on the WoW: Forever Mage client build 1.60.1.70755. Arcane order is recorded through 60; the leading Frost order stops at 39 because the source reports insufficient agreement after that point. These are community orders, not Blizzard recommendations."
+    },
+    {
+      "id": "timesaver-mage-leveling-2026-12",
+      "title": "Timesaver · WoW Forever Mage leveling guide",
+      "url": "https://timesaver.gg/guides/wow-forever/mage/leveling",
+      "updated": "2026-12-05",
+      "use": "Mage leveling point order and final distribution checked against patch 1.60.1 talent data on 4 December 2026, with the page reporting verification after 5 December hotfixes. The Fire order is documented through 60. Frost has a published 18/0/33 level-60 distribution, but no point-by-point order."
+    },
+    {
+      "id": "wowhandbook-mage-leveling-2026-12",
+      "title": "WoW Handbook · Mage leveling builds and point order",
+      "url": "https://wowhandbook.com/classes/mage/talents/",
+      "updated": "2026-12-08",
+      "use": "Publishes the Arcane-to-Frost leveling route point by point from levels 10–60, including a level-40 respec: 28/0/2 by level 39, 31 Frost points at level 40, 33 Frost at level 42, then 18 Arcane points by level 60. The page identifies WoW: Forever client 1.60.1.71309. The route is a source recommendation, not independently tested in game by this wiki."
     }
   ],
   "builds": [
@@ -1179,6 +1200,475 @@
       ],
       "respecEvents": [],
       "milestones": []
+    },
+    {
+      "id": "bm-mage-arcane-community-leveling-10-60",
+      "name": "Arcane leveling · community point-order consensus",
+      "classId": "mage",
+      "specializationId": "arcane",
+      "playstyle": "solo-leveling",
+      "role": "Ranged damage",
+      "levelRange": {
+        "from": 10,
+        "through": 60
+      },
+      "coverage": {
+        "status": "complete",
+        "label": "Source-backed point order through level 60",
+        "highestDocumentedLevel": 60
+      },
+      "sourceIds": [
+        "talentsforever-mage-leveling-orders"
+      ],
+      "gameClientVersion": "1.60.1.70755",
+      "confidence": "The source records ordered player builds using client 1.60.1.70755. Its level-60 point order was shared by 110 of 743 builds in the final bracket (14.8%); each talent ID, rank limit, prerequisite, tree tier and level budget is validated against the local client snapshot.",
+      "verificationStatus": "source-supported",
+      "summary": "A complete source-recorded Arcane community order through level 60. It reflects the largest matching order cohort in that dataset, not an official or in-game-tested Blizzard recommendation.",
+      "respecEvents": [],
+      "milestones": [],
+      "sourceTitle": "Talents Forever · Mage leveling orders",
+      "sourceUrl": "https://talentsforever.com/mage/leveling",
+      "talentOrder": [
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-missile-barrage",
+        "mage-arcane-missile-barrage",
+        "mage-arcane-arcane-blast",
+        "mage-arcane-arcane-impact",
+        "mage-arcane-arcane-impact",
+        "mage-arcane-arcane-impact",
+        "mage-arcane-arcane-meditation",
+        "mage-arcane-arcane-meditation",
+        "mage-arcane-arcane-meditation",
+        "mage-arcane-arcane-wrath",
+        "mage-arcane-arcane-mind",
+        "mage-arcane-arcane-mind",
+        "mage-arcane-arcane-mind",
+        "mage-arcane-arcane-mind",
+        "mage-arcane-arcane-mind",
+        "mage-arcane-presence-of-mind",
+        "mage-arcane-arcane-instability",
+        "mage-arcane-arcane-instability",
+        "mage-arcane-arcane-instability",
+        "mage-arcane-arcane-subtlety",
+        "mage-arcane-arcane-subtlety",
+        "mage-frost-precision",
+        "mage-frost-precision",
+        "mage-frost-precision",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-arcane-arcane-power",
+        "mage-arcane-arcane-geometry",
+        "mage-arcane-arcane-geometry",
+        "mage-arcane-magic-absorption",
+        "mage-arcane-magic-absorption",
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-arcane-arcane-shielding",
+        "mage-arcane-arcane-shielding"
+      ],
+      "companionOnly": true
+    },
+    {
+      "id": "bm-mage-fire-leveling-10-60",
+      "name": "Fire leveling · source-published point order",
+      "classId": "mage",
+      "specializationId": "fire",
+      "playstyle": "solo-leveling",
+      "role": "Ranged damage",
+      "levelRange": {
+        "from": 10,
+        "through": 60
+      },
+      "coverage": {
+        "status": "complete",
+        "label": "Source-backed point order through level 60",
+        "highestDocumentedLevel": 60
+      },
+      "sourceIds": [
+        "timesaver-mage-leveling-2026-12"
+      ],
+      "gameClientVersion": "1.60.1.70755",
+      "confidence": "The source publishes a point-by-point order through level 60 and reports checking it against 1.60.1 talent data on 4 December 2026. Each talent ID, rank limit, prerequisite, tree tier and level budget is validated against the local client snapshot.",
+      "verificationStatus": "source-supported",
+      "summary": "A complete Fire leveling order published for WoW: Forever patch 1.60.1. It is an editorial leveling route, not an official Blizzard recommendation.",
+      "respecEvents": [],
+      "milestones": [],
+      "sourceTitle": "Timesaver · WoW Forever Mage leveling guide",
+      "sourceUrl": "https://timesaver.gg/guides/wow-forever/mage/leveling",
+      "talentOrder": [
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-fire-accelerant",
+        "mage-frost-precision",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-fire-incineration",
+        "mage-fire-pyroblast",
+        "mage-fire-improved-fire-blast",
+        "mage-fire-improved-fire-blast",
+        "mage-fire-ignite",
+        "mage-fire-ignite",
+        "mage-fire-heating-up",
+        "mage-fire-ignite",
+        "mage-fire-ignite",
+        "mage-fire-ignite",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-improved-channeling",
+        "mage-arcane-missile-barrage",
+        "mage-arcane-missile-barrage",
+        "mage-arcane-arcane-subtlety",
+        "mage-arcane-arcane-subtlety",
+        "mage-fire-flame-throwing",
+        "mage-fire-flame-throwing",
+        "mage-fire-critical-mass",
+        "mage-fire-critical-mass",
+        "mage-fire-critical-mass",
+        "mage-fire-burning-soul",
+        "mage-fire-fire-power",
+        "mage-fire-fire-power",
+        "mage-fire-fire-power",
+        "mage-fire-burning-soul",
+        "mage-fire-burning-soul",
+        "mage-fire-combustion",
+        "mage-frost-precision",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-concentration",
+        "mage-arcane-arcane-blast",
+        "mage-arcane-arcane-meditation",
+        "mage-arcane-arcane-meditation",
+        "mage-arcane-arcane-meditation"
+      ],
+      "companionOnly": true
+    },
+    {
+      "id": "bm-mage-frost-community-leveling-10-39",
+      "name": "Arcane-to-Frost leveling · published order with level-40 respec",
+      "classId": "mage",
+      "specializationId": "frost",
+      "playstyle": "solo-leveling",
+      "role": "Ranged damage",
+      "levelRange": {
+        "from": 10,
+        "through": 60
+      },
+      "coverage": {
+        "status": "complete",
+        "label": "Published point order and level-40 respec through 60",
+        "highestDocumentedLevel": 60
+      },
+      "sourceIds": [
+        "wowhandbook-mage-leveling-2026-12"
+      ],
+      "gameClientVersion": "1.60.1.71309",
+      "confidence": "The cited guide publishes each point from 10 through 60 and a level-40 respec, ending at 18/0/33. Its client data is 1.60.1.71309; this route is mechanically validated against the repository Mage catalog 1.60.1.70755 for rank caps, prerequisites, point budgets, and talent row gates. This wiki has not independently tested it in game.",
+      "verificationStatus": "source-supported",
+      "summary": "Published Arcane-to-Frost leveling route: Arcane 28 / Frost 2 at level 39, respec into Frost at 40, finish 33 Frost at 42, then complete 18/0/33 by 60. This is a level-aware route with a real respec, not a pure-Frost allocation before level 40.",
+      "respecEvents": [
+        {
+          "level": 40,
+          "toAllocation": {
+            "mage-frost-improved-frostbolt": 5,
+            "mage-frost-precision": 2,
+            "mage-frost-ice-shards": 5,
+            "mage-frost-frost-channeling": 3,
+            "mage-frost-ice-lance": 1,
+            "mage-frost-ice-block": 1,
+            "mage-frost-shatter": 3,
+            "mage-frost-improved-cone-of-cold": 3,
+            "mage-frost-cold-snap": 1,
+            "mage-frost-fingers-of-frost": 2,
+            "mage-frost-winter-s-chill": 4
+          },
+          "reason": "The published leveling route resets at 40 and reallocates the accumulated build into its 31-point Frost setup; the level-40 Ice Barrier point is then applied in the recorded allocation sequence."
+        }
+      ],
+      "milestones": [],
+      "sourceTitle": "WoW Handbook · Mage leveling builds and point order",
+      "sourceUrl": "https://wowhandbook.com/classes/mage/talents/",
+      "companionOnly": true,
+      "validatedAgainstLocalClientBuild": "1.60.1.70755",
+      "allocations": [
+        {
+          "level": 10,
+          "talentId": "mage-arcane-wand-specialization",
+          "rankAdded": 1
+        },
+        {
+          "level": 11,
+          "talentId": "mage-arcane-wand-specialization",
+          "rankAdded": 1
+        },
+        {
+          "level": 12,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 13,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 14,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 15,
+          "talentId": "mage-arcane-missile-barrage",
+          "rankAdded": 1
+        },
+        {
+          "level": 16,
+          "talentId": "mage-arcane-missile-barrage",
+          "rankAdded": 1
+        },
+        {
+          "level": 17,
+          "talentId": "mage-arcane-arcane-subtlety",
+          "rankAdded": 1
+        },
+        {
+          "level": 18,
+          "talentId": "mage-arcane-arcane-subtlety",
+          "rankAdded": 1
+        },
+        {
+          "level": 19,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 20,
+          "talentId": "mage-arcane-arcane-blast",
+          "rankAdded": 1
+        },
+        {
+          "level": 21,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 22,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 23,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 24,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 25,
+          "talentId": "mage-arcane-arcane-wrath",
+          "rankAdded": 1
+        },
+        {
+          "level": 26,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 27,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 28,
+          "talentId": "mage-arcane-arcane-meditation",
+          "rankAdded": 1
+        },
+        {
+          "level": 29,
+          "talentId": "mage-arcane-arcane-meditation",
+          "rankAdded": 1
+        },
+        {
+          "level": 30,
+          "talentId": "mage-arcane-arcane-meditation",
+          "rankAdded": 1
+        },
+        {
+          "level": 31,
+          "talentId": "mage-frost-precision",
+          "rankAdded": 1
+        },
+        {
+          "level": 32,
+          "talentId": "mage-frost-precision",
+          "rankAdded": 1
+        },
+        {
+          "level": 33,
+          "talentId": "mage-arcane-presence-of-mind",
+          "rankAdded": 1
+        },
+        {
+          "level": 34,
+          "talentId": "mage-arcane-arcane-mind",
+          "rankAdded": 1
+        },
+        {
+          "level": 35,
+          "talentId": "mage-arcane-arcane-mind",
+          "rankAdded": 1
+        },
+        {
+          "level": 36,
+          "talentId": "mage-arcane-arcane-mind",
+          "rankAdded": 1
+        },
+        {
+          "level": 37,
+          "talentId": "mage-arcane-arcane-instability",
+          "rankAdded": 1
+        },
+        {
+          "level": 38,
+          "talentId": "mage-arcane-arcane-instability",
+          "rankAdded": 1
+        },
+        {
+          "level": 39,
+          "talentId": "mage-arcane-arcane-instability",
+          "rankAdded": 1
+        },
+        {
+          "level": 40,
+          "talentId": "mage-frost-ice-barrier",
+          "rankAdded": 1
+        },
+        {
+          "level": 41,
+          "talentId": "mage-frost-winter-s-chill",
+          "rankAdded": 1
+        },
+        {
+          "level": 42,
+          "talentId": "mage-frost-improved-blizzard",
+          "rankAdded": 1
+        },
+        {
+          "level": 43,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 44,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 45,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 46,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 47,
+          "talentId": "mage-arcane-improved-channeling",
+          "rankAdded": 1
+        },
+        {
+          "level": 48,
+          "talentId": "mage-arcane-missile-barrage",
+          "rankAdded": 1
+        },
+        {
+          "level": 49,
+          "talentId": "mage-arcane-missile-barrage",
+          "rankAdded": 1
+        },
+        {
+          "level": 50,
+          "talentId": "mage-arcane-arcane-subtlety",
+          "rankAdded": 1
+        },
+        {
+          "level": 51,
+          "talentId": "mage-arcane-arcane-subtlety",
+          "rankAdded": 1
+        },
+        {
+          "level": 52,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 53,
+          "talentId": "mage-arcane-arcane-blast",
+          "rankAdded": 1
+        },
+        {
+          "level": 54,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 55,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 56,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 57,
+          "talentId": "mage-arcane-arcane-concentration",
+          "rankAdded": 1
+        },
+        {
+          "level": 58,
+          "talentId": "mage-arcane-arcane-meditation",
+          "rankAdded": 1
+        },
+        {
+          "level": 59,
+          "talentId": "mage-arcane-arcane-meditation",
+          "rankAdded": 1
+        },
+        {
+          "level": 60,
+          "talentId": "mage-arcane-arcane-meditation",
+          "rankAdded": 1
+        }
+      ]
     }
   ]
 }

@@ -654,7 +654,7 @@ function sourceSupportedBuildFor(state, progressionEngine) {
   return progressionEngine?.builds?.find(build => build.classId === state.classId
     && build.specializationId === state.specializationId
     && ['verified', 'source-supported'].includes(build.verificationStatus)
-    && build.coverage?.status === 'complete') || null;
+    && ['complete', 'partial'].includes(build.coverage?.status)) || null;
 }
 
 export function findCompanionTalentTree(classRecord, specializationId, specializationName = '') {
@@ -688,9 +688,13 @@ function getAutomaticTalentData(state, guideData, progressionEngine) {
       : `The saved build does not have complete coverage (status: ${candidate.coverage?.status || 'not recorded'}).`;
   } else if (!progressionEngine?.resolve) availabilityReason = 'The guided-build resolver is unavailable.';
   else if (!recommended?.valid) availabilityReason = `The saved build failed validation: ${(recommended?.issues || ['the resolver returned no allocation']).join(' ')}`;
-  else if (state.level >= (build.levelRange?.from || 1) && recommended.total !== availablePoints) {
+  else if (state.level >= (build.levelRange?.from || 1)
+    && recommended.total !== (recommended.covered ? availablePoints
+      : progressionEngine.availablePoints?.(build.coverage.highestDocumentedLevel, 0) ?? Math.max(0, build.coverage.highestDocumentedLevel - 9))) {
     recommended = { ...recommended, valid: false };
-    availabilityReason = `The saved build allocates ${recommended.total} of ${availablePoints} available talent points at level ${state.level}.`;
+    const documentedPoints = recommended.covered ? availablePoints
+      : progressionEngine.availablePoints?.(build.coverage.highestDocumentedLevel, 0) ?? Math.max(0, build.coverage.highestDocumentedLevel - 9);
+    availabilityReason = `The saved build allocates ${recommended.total} of ${documentedPoints} documented talent points.`;
   }
   const allocation = recommended?.valid ? recommended.allocation : {};
   const allTrees = classRecord?.trees || [];
@@ -1496,7 +1500,18 @@ function renderPanel(state, guideData, escapeHtml, progressionEngine = {}, stora
   const nextRecommended = treeData?.recommended?.valid && treeData.recommended.nextChange
     ? `<p class="wow-companion-next-talent">Next recommended talent · Unlocks at level ${treeData.recommended.nextChange.level} · ${escapeHtml(treeData.tree.talents.find(talent => talent.id === treeData.recommended.nextChange.talentId)?.name || 'Talent')}</p>`
     : '';
-  const talentPanel = treeData ? `${treeData.tree ? renderTalentTree(state, treeData, escapeHtml) : ''}${treeData.recommended?.valid ? nextRecommended : ''}${treeData.validation.issues.length ? `<p class="wow-companion-missing" role="status">Progression data needs review: ${escapeHtml(treeData.validation.issues.join(' '))}</p>` : ''}` : '';
+  const partialBuild = treeData?.build?.coverage?.status === 'partial' ? treeData.build : null;
+  const partialTarget = partialBuild?.publishedLevel60Target;
+  const respecEvent = treeData?.recommended?.respecAtRequestedLevel;
+  const respecNotice = respecEvent
+    ? `<p class="wow-companion-note" role="status">Level ${escapeHtml(respecEvent.level)} respec: this route resets earlier talent ranks before applying its new allocation.</p>`
+    : '';
+  const partialCoverageNote = partialBuild
+    ? state.level > partialBuild.coverage.highestDocumentedLevel
+      ? `<p class="wow-companion-missing" role="status">The source-backed ${escapeHtml(partialBuild.specializationId)} order ends at level ${escapeHtml(partialBuild.coverage.highestDocumentedLevel)}. Showing its ${treeData.validation.total}-point allocation; later points are not auto-assigned.${partialTarget ? ` The source separately reports a level-60 ${escapeHtml(Object.entries(partialTarget.treePoints).map(([treeId, points]) => `${treeData.allTrees.find(tree => tree.id === treeId)?.name || treeId} ${points}`).join(' / '))} target, but does not publish an order for those points; it is not applied here.` : ''}</p>`
+      : `<p class="wow-companion-missing" role="status">The source-backed ${escapeHtml(partialBuild.specializationId)} point order is documented through level ${escapeHtml(partialBuild.coverage.highestDocumentedLevel)}. Later points are left unallocated unless a complete order is verified.</p>`
+    : '';
+  const talentPanel = treeData ? `${treeData.tree ? renderTalentTree(state, treeData, escapeHtml) : ''}${treeData.recommended?.valid ? nextRecommended : ''}${respecNotice}${partialCoverageNote}${treeData.validation.issues.length ? `<p class="wow-companion-missing" role="status">Progression data needs review: ${escapeHtml(treeData.validation.issues.join(' '))}</p>` : ''}` : '';
   return `<h3 data-companion-heading>${escapeHtml(panel.heading)}</h3>${overviewContent || ''}${shamanOverviewPanel}${statsPanel}${combatPanel}${shamanCombatPanel}${gearPanel}${levelingPanel}${dungeonsPanel}${professionsPanel}${goldFarmingPanel}${treeData ? talentPanel : ''}${panel.note ? `<p class="wow-companion-note">${escapeHtml(panel.note)}</p>` : ''}${notices}`;
 }
 
