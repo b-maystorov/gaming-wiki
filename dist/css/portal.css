@@ -1703,6 +1703,9 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 }
 @media(max-width:580px) {
   .wow-warrior-guide .wow-warrior-dungeon-grid { grid-template-columns:1fr; }
+  .wow-warrior-guide .wow-shaman-gear-slot { grid-template-columns:minmax(0,1fr); }
+  .wow-warrior-guide .wow-shaman-gear-slot > h6 { grid-column:1; }
+  .wow-warrior-guide .wow-shaman-gear-item > .wow-shaman-gear-facts { grid-template-columns:minmax(0,1fr); }
   .wow-warrior-guide .wow-shaman-dungeon-equipment dl,.wow-warrior-guide .wow-shaman-dungeon-quest dl { grid-template-columns:1fr; }
   .wow-warrior-guide .wow-shaman-dungeon-card-heading { flex-wrap:wrap; }
   .wow-warrior-guide .wow-warrior-dungeon-card { padding:.6rem; }
@@ -2219,6 +2222,22 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-warrior-guide .wow-shaman-gear-attributes ul { display:flex; flex-wrap:wrap; gap:.3rem; margin:0; padding:0; list-style:none; }
 .wow-warrior-guide .wow-shaman-gear-attributes li { padding:.22rem .45rem; border:1px solid #35495b; border-radius:4px; color:#d5dfe6; font-size:15px; line-height:1.4; background:#0d1925; }
 .wow-warrior-guide .wow-shaman-gear-acquisition p { margin:0; color:#d5dfe6; font-size:16px; line-height:1.5; overflow-wrap:anywhere; }
+.wow-warrior-guide .wow-shaman-gear-slot { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+.wow-warrior-guide .wow-shaman-gear-slot > h6 { grid-column:1/-1; }
+.wow-warrior-guide .wow-shaman-gear-item { box-sizing:border-box; width:100%; min-width:0; align-content:start; padding:.85rem; border:1px solid #554831; border-left:3px solid #b68d55; border-radius:7px; background:linear-gradient(145deg,#172535,#0c1925); }
+.wow-warrior-guide .wow-shaman-gear-item > header { align-items:flex-start; min-width:0; gap:.3rem .6rem; padding-bottom:.45rem; border-bottom:1px solid #354454; }
+.wow-warrior-guide .wow-shaman-gear-item-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .55rem; min-width:0; }
+.wow-warrior-guide .wow-shaman-gear-item-title h5 { min-width:0; overflow-wrap:anywhere; }
+.wow-warrior-guide .wow-shaman-gear-slot-label { color:#b9c5cf; font-size:14px; }
+.wow-warrior-guide .wow-shaman-gear-status { max-width:100%; overflow-wrap:anywhere; }
+.wow-warrior-guide .wow-shaman-gear-item > .wow-shaman-gear-facts { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:.35rem; min-width:0; padding:0; border:0; background:none; }
+.wow-warrior-guide .wow-shaman-gear-item > .wow-shaman-gear-facts > div { box-sizing:border-box; min-width:0; padding:.45rem .55rem; border:1px solid #293d50; border-left:2px solid #806944; border-radius:4px; background:#0c1925; }
+.wow-warrior-guide .wow-shaman-gear-item .wow-shaman-gear-facts dt,.wow-warrior-guide .wow-shaman-gear-item .wow-shaman-gear-facts dd { margin:0; padding:0; }
+.wow-warrior-guide .wow-shaman-gear-item .wow-shaman-gear-attributes ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.3rem; padding:0; margin:0; list-style:none; }
+.wow-warrior-guide .wow-shaman-gear-item .wow-shaman-gear-attributes li { min-width:0; padding:.35rem .5rem; border-color:#35495b; border-radius:4px; overflow-wrap:anywhere; background:#0d1925; }
+.wow-warrior-guide .wow-shaman-gear-item .wow-shaman-gear-acquisition { min-width:0; padding-top:.45rem; border-top:1px solid #354454; }
+.wow-warrior-guide .wow-shaman-gear-item .wow-shaman-gear-details { min-width:0; }
+.wow-warrior-guide .wow-shaman-gear-item .wow-shaman-gear-details > div { min-width:0; overflow-wrap:anywhere; }
 .wow-warrior-guide .wow-shaman-zone-card > header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.35rem .65rem; }
 .wow-warrior-guide .wow-shaman-zone-card > header > div { display:grid; gap:.1rem; }
 .wow-warrior-guide .wow-shaman-zone-card > header small { color:#c5b18f; font-size:14px; }

@@ -1935,13 +1935,21 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
     const html = companion.renderWarriorGearGuide(panel.gearGuide, level, 'all', escape);
     assert.match(html, /wow-shaman-gear-guide/);
     assert.match(html, /data-gear-group="(?:available|upcoming|suggested|unknown)"/);
-    assert.match(html, /<details class="wow-shaman-gear-details"><summary>More details<\/summary>/, 'longer explanations remain collapsed by default');
+    assert.match(html, /<details class="wow-shaman-gear-details"><summary>Advanced details<\/summary>/, 'advanced item details remain collapsed by default');
     assert.match(html, /Important attributes/);
     assert.match(html, /<dl class="wow-shaman-gear-facts">[\s\S]*?<dt>Slot<\/dt><dd>[^<]+<\/dd>/, 'item slot and value are separate semantic fields');
     assert.match(html, /<dt>Required level<\/dt><dd>[^<]+<\/dd>/, 'required level is rendered as a distinct value');
     assert.match(html, /<dt>Suitable for<\/dt><dd>[^<]+<\/dd>/, 'specialization suitability has a separate value');
     assert.match(html, /<section class="wow-shaman-gear-attributes"><h6>Important attributes<\/h6><ul><li>/, 'attributes render as structured list entries');
     assert.match(html, /<section class="wow-shaman-gear-acquisition"><h6>Acquisition<\/h6><p>/, 'acquisition has a distinct section');
+    const equipmentCards = [...html.matchAll(/<article class="wow-warrior-gear-item wow-shaman-gear-item"[\s\S]*?<\/article>/g)].map(([card]) => card);
+    assert.equal(equipmentCards.length, panel.gearGuide.items.length, 'every recommendation has its own equipment card');
+    for (const card of equipmentCards) {
+      assert.match(card, /<header>[\s\S]*?wow-shaman-gear-slot-label[\s\S]*?<\/header>/, 'item name and slot are grouped in the card header');
+      assert.match(card, /<dl class="wow-shaman-gear-facts">(?:<div><dt>[^<]+<\/dt><dd>[^<]+<\/dd><\/div>)+<\/dl>/, 'metadata label/value pairs are compact grid cells');
+      assert.match(card, /<section class="wow-shaman-gear-attributes">[\s\S]*?<ul>[\s\S]*?<\/ul><\/section>/, 'stats stay grouped in their own section');
+      assert.match(card, /<section class="wow-shaman-gear-acquisition">[\s\S]*?<\/section>/, 'acquisition stays within its card boundary');
+    }
     assert.doesNotMatch(html, /<strong>Slot<\/strong>(?:Head|Chest|Wrists|Two-Hand|One-Hand)/, 'the previous concatenated label/value pattern is absent');
     assert.match(html, /Acquisition/);
     assert.match(html, /Suitable for/);
@@ -1980,6 +1988,13 @@ test('Shaman gear recommendations filter by specialization, faction, equipment a
   assert.ok(companion.getCompanionPanel({ classId: 'shaman', specializationId: 'enhancement', level: 45, faction: 'Alliance', tab: 'gear' }, guideData).gearGuide.items.some(item => item.id === 'shaman-bigger-rock-on-bigger-stick'));
 
   const level15Html = companion.renderWarriorGearGuide(horde15, 15, 'all', escape);
+  const variedGear = { ...horde15, items: [{ ...horde15.items[0], requiredLevel: null, faction: 'Alliance', attributes: ['Strength', 'Agility', 'Stamina', 'Attack Power'], acquisition: 'A deliberately long verified acquisition description that must wrap inside its own card without widening the equipment grid.' }] };
+  const variedHtml = companion.renderWarriorGearGuide(variedGear, 15, 'all', escape);
+  assert.match(variedHtml, /Not verified in item record/);
+  assert.match(variedHtml, /<dt>Faction<\/dt><dd>Alliance<\/dd>/);
+  assert.match(variedHtml, /Attack Power/);
+  assert.match(variedHtml, /long verified acquisition description/);
+  assert.match(portalStyles, /\.wow-shaman-gear-item \.wow-shaman-gear-details > div \{ min-width:0; overflow-wrap:anywhere;/);
   const level25Html = companion.renderWarriorGearGuide(horde25, 25, 'all', escape);
   assert.match(level15Html, /requirement unverified/);
   assert.match(level25Html, /requirement unverified/);
