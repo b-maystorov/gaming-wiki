@@ -746,6 +746,17 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       sourceIds: gearGuide.sourceIds
     };
   }
+  if (state.tab === 'gear' && classRecord.id === 'mage') {
+    const gearGuide = buildMageGearGuide(state, guideData);
+    return {
+      heading: `${specName} · Weapons & Gear · Level ${state.level}`,
+      gearGuide,
+      level: state.level,
+      notices: [],
+      sections: [],
+      sourceIds: gearGuide.sourceIds
+    };
+  }
   if (state.tab === 'leveling' && classRecord.id === 'shaman') {
     const levelingData = buildShamanLevelingData(state, guideData);
     return {
@@ -1233,6 +1244,28 @@ function buildShamanGearGuide(state, guideData) {
   };
 }
 
+function buildMageGearGuide(state, guideData) {
+  const source = guideData.mageEquipment || {};
+  const faction = state.faction === 'Horde' ? 'Horde' : 'Alliance';
+  const items = (source.items || []).filter(item => item.specializations?.includes(state.specializationId)
+    && (!item.faction || item.faction === faction));
+  const specialization = guideData.classRecord?.specializations?.find(item => item.id === state.specializationId);
+  const advice = source.specializationGuidance?.[state.specializationId] || {};
+  return {
+    ...source,
+    items,
+    classLabel: 'Mage',
+    specializationId: state.specializationId,
+    faction,
+    weaponType: advice.weaponType || '',
+    weaponAdvice: advice.weaponAdvice || '',
+    importantAttributes: advice.importantAttributes || '',
+    armorAdvice: source.armorGuidance || '',
+    availabilityMessage: items.length ? '' : `No verified ${specialization?.name || state.specializationId} Mage items match ${faction} yet.`,
+    sourceIds: [...new Set(items.flatMap(item => item.sourceIds || []))]
+  };
+}
+
 export function calculateTalentTooltipPosition(anchorRect, tooltipRect, viewport, boundaryRect = { left: 0, top: 0 }) {
   const margin = 8;
   const gap = 10;
@@ -1391,7 +1424,10 @@ function renderGuideEmptyState(message, escapeHtml, className = '') {
 
 function renderEquipmentRecommendationCard(item, context, escapeHtml) {
   const { classLabel, level, status, itemName, explanation, dungeonLink, questLinkRow } = context;
-  const specializationNames = (item.specializations || []).map(id => ({ elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration' }[id] || id));
+  const specializationNames = (item.specializations || []).map(id => ({
+    elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration',
+    arcane: 'Arcane', fire: 'Fire', frost: 'Frost', arms: 'Arms', fury: 'Fury', protection: 'Protection'
+  }[id] || id));
   const facts = [
     ['Slot', item.slot],
     ['Required level', Number.isFinite(item.requiredLevel) ? `Level ${item.requiredLevel}` : classLabel === 'Shaman' ? 'Not verified in item record' : 'Not listed in item record'],

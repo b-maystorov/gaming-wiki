@@ -1697,6 +1697,7 @@ function showRoute() {
           sources: wowData.sources,
           talentClass: wowClientData?.classes?.find(record => record.id === classId),
           mageCombat: wowData.mageCombat,
+          mageEquipment: wowData.mageEquipment,
           combatCatalog: wowClientData
         },
         progressionEngine: {

@@ -1998,6 +1998,60 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   assert.equal(companionSpec.value, 'restoration');
 });
 
+test('Mage gear uses the shared equipment renderer with level, specialization, faction and category filtering', () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const mage = wowPack.classes.find(record => record.id === 'mage');
+  const gear = wowPack.mageEquipment;
+  const knownSources = new Set(wowPack.sources.map(source => source.id));
+  const guideData = { classRecord: mage, mageEquipment: gear, sources: wowPack.sources };
+  const gearEscape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.ok(gear.items.length >= 10);
+  assert.equal(new Set(gear.items.map(item => item.itemId)).size, gear.items.length, 'item records are not duplicated');
+  assert.ok(gear.items.some(item => item.slot === 'Off Hand'), 'off-hand recommendations are included');
+  assert.ok(gear.items.some(item => item.slot === 'Wand'), 'wand recommendations are kept as a distinct weapon slot when sourced');
+  for (const item of gear.items) {
+    assert.ok(item.sourceIds.length && item.sourceIds.every(id => knownSources.has(id)), `${item.name} cites known source records`);
+    assert.ok(item.specializations.length && item.specializations.every(id => mage.specializations.some(spec => spec.id === id)));
+    assert.ok(item.acquisition && item.whyUseful && item.attributes.length, `${item.name} carries grouped item guidance`);
+    assert.ok(item.requiredLevel == null || Number.isInteger(item.requiredLevel));
+    assert.ok(item.sourceUrl.startsWith('https://www.wowhead.com/forever/item='));
+  }
+
+  for (const specializationId of ['arcane', 'fire', 'frost']) for (const level of [15, 35, 60]) for (const faction of ['Alliance', 'Horde']) {
+    const render = () => companion.renderLevelingCompanion({
+      classId: 'mage', currentLevel: level, selectedSpecialization: specializationId, guideData,
+      storage: { getItem: () => JSON.stringify({ level, faction, specializationId, tab: 'gear' }) }
+    });
+    const html = render();
+    assert.ok(html.includes(`${specializationId[0].toUpperCase()}${specializationId.slice(1)} · Weapons &amp; Gear · Level ${level}`));
+    assert.ok(html.includes('data-warrior-gear-guide'), 'Mage is rendered by the existing Warrior gear component');
+    assert.match(html, /data-gear-group="(?:available|upcoming|unknown)"/);
+    assert.match(html, /class="wow-warrior-gear-item" data-gear-category=/, 'Mage cards use the shared item structure and class');
+    assert.doesNotMatch(html, /wow-shaman-gear-item|wow-shaman-gear-guide/);
+    const cards = [...html.matchAll(/<article class="wow-warrior-gear-item"[\s\S]*?<\/article>/g)].map(([card]) => card);
+    assert.equal(cards.length, gear.items.filter(item => item.specializations.includes(specializationId) && (!item.faction || item.faction === faction)).length);
+    for (const card of cards) {
+      assert.match(card, /<h5><a href="https:\/\/www\.wowhead\.com\/forever\/item=/);
+      assert.match(card, /<dt>Required level<\/dt><dd>(?:Level \d+|Not listed in item record)<\/dd>/);
+      assert.match(card, /<h6>Important attributes<\/h6><ul><li>/);
+      assert.match(card, /<h6>Acquisition<\/h6><p>/);
+      assert.match(card, /<details class="wow-guide-details wow-warrior-gear-details"><summary>Advanced details<\/summary>/);
+    }
+    const panel = companion.getCompanionPanel({ classId: 'mage', specializationId, level, faction, tab: 'gear' }, guideData);
+    for (const [category, expected] of [['weapon', /data-gear-category="weapon"/], ['armor', /data-gear-category="armor"/], ['accessory', /data-gear-category="accessory"/]]) {
+      const filtered = companion.renderWarriorGearGuide(panel.gearGuide, level, category, gearEscape);
+      assert.match(filtered, expected);
+      const filteredCards = [...filtered.matchAll(/<article class="wow-warrior-gear-item"[\s\S]*?<\/article>/g)];
+      assert.ok(filteredCards.every(([card]) => card.includes(`data-gear-category="${category}"`)));
+    }
+  }
+  assert.ok(gear.items.some(item => item.faction === 'Alliance'));
+  assert.ok(gear.items.some(item => item.faction === 'Horde'));
+  assert.deepEqual(gear.items.find(item => item.id === 'mage-nacreous-shell-necklace').specializations, ['arcane']);
+  assert.deepEqual(gear.items.find(item => item.id === 'mage-orb-of-darkmoon').specializations, ['fire', 'frost']);
+});
+
 test('Shaman gear recommendations filter by specialization, faction, equipment and level with linked sources', () => {
   const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(record => record.id === 'shaman');
