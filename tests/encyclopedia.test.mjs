@@ -4489,6 +4489,64 @@ test('Shaman gold farming filters current and upcoming recommendations by level 
   assert.match(empty, /No matching methods for this level, faction, and specialization/);
 });
 
+test('Mage gold farming uses shared cards and filters recommendations on first render', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const sourceModule = h.modules.get(resolve(root, 'dist/data/games/wow-forever-gold-farming.js')).namespace;
+  const mage = wowPack.classes.find(item => item.id === 'mage');
+  const render = (level, specializationId, faction) => module.renderLevelingCompanion({
+    classId: 'mage', currentLevel: level, selectedSpecialization: specializationId,
+    guideData: { classRecord: mage },
+    storage: { getItem: key => key.endsWith(':mage') ? JSON.stringify({ level, faction, specializationId, tab: 'gold-farming' }) : null }
+  });
+  assert.equal(module.loadCompanionState('mage', { level: 15, specializationId: 'arcane', tab: 'overview' }, mage.specializations, { getItem: key => key.endsWith(':mage') ? JSON.stringify({ level: 15, faction: 'Alliance', specializationId: 'arcane', tab: 'gold-farming' }) : null }).tab, 'gold-farming');
+
+  for (const level of [15, 35, 60]) for (const specializationId of ['arcane', 'fire', 'frost']) for (const faction of ['Alliance', 'Horde']) {
+    const html = render(level, specializationId, faction);
+    assert.match(html, new RegExp(`data-gold-level="${level}"`));
+    assert.match(html, new RegExp(`data-gold-spec="${specializationId}"`));
+    assert.match(html, new RegExp(`data-gold-faction="${faction}"`));
+    assert.match(html, /class="wow-gold-card/);
+    assert.match(html, /Recommended for your current level/);
+    assert.match(html, /Profession-based farming/);
+    assert.match(html, /Dungeon farming/);
+    assert.match(html, /Crafting and Auction House/);
+    assert.match(html, /Practical instructions and risks/);
+    assert.match(html, /wow-gold-mage-focus/);
+    assert.doesNotMatch(html, /wow-shaman-gold-category|wow-shaman-gold-farming/);
+    assert.doesNotMatch(html, /Source ↗|Source:<\/|verified 2026-12-09/);
+  }
+
+  const allianceEarly = render(15, 'arcane', 'Alliance');
+  const hordeEarly = render(15, 'arcane', 'Horde');
+  assert.match(allianceEarly, /Early-level dungeon group/);
+  assert.doesNotMatch(allianceEarly, /Ragefire Chasm group run \(Horde\)/);
+  assert.match(hordeEarly, /Ragefire Chasm group run \(Horde\)/);
+  assert.match(hordeEarly, /Early-level dungeon group/);
+  assert.match(allianceEarly, /Scarlet Monastery group run/);
+  assert.match(allianceEarly, /Coming up/);
+  assert.match(render(35, 'fire', 'Alliance'), /Scarlet Monastery group run/);
+  assert.match(render(35, 'fire', 'Alliance'), /Coming up[\s\S]*High-level dungeon group/);
+  assert.match(render(60, 'frost', 'Horde'), /Level-60 dungeon group/);
+  assert.match(render(60, 'frost', 'Horde'), /Sunken Temple group run with optional Skinning/);
+
+  assert.match(render(15, 'arcane', 'Alliance'), /Arcane · protect mana and reduce downtime/);
+  assert.match(render(15, 'fire', 'Alliance'), /Fire · scale pulls to learned area spells/);
+  assert.match(render(15, 'frost', 'Alliance'), /Frost · use control carefully/);
+  assert.match(render(15, 'fire', 'Alliance'), /Flamestrike is documented from level 16/);
+  assert.match(render(15, 'frost', 'Alliance'), /Frost Nova is documented from level 10/);
+
+  const methods = sourceModule.WOW_GOLD_FARMING_METHODS.filter(method => method.classes.includes('mage'));
+  assert.ok(methods.length >= 9, 'Mage has supported methods for open-world, professions, crafting, dungeons and Auction House');
+  assert.ok(methods.every(method => method.sourceUrl && method.verifiedDate && method.status), 'Mage method source and verification metadata stay in the data module');
+  assert.ok(methods.some(method => method.id === 'mining-copper-starter-routes'), 'shared gathering records are reused rather than copied');
+  assert.ok(sourceModule.WOW_GOLD_MAGE_GUIDANCE.arcane.sourceUrl);
+
+  const desktopLayout = portalStyles.match(/\.wow-gold-grid \{[^}]+\}/)?.[0] || '';
+  assert.match(desktopLayout, /repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'Mage uses the shared two-column card grid');
+  assert.match(portalStyles, /@media\s*\(max-width:\s*900px\)\s*\{\s*\.wow-gold-grid\s*\{\s*grid-template-columns:1fr/, 'shared grid collapses to one column on smaller screens');
+  assert.match(portalStyles, /\.wow-gold-card summary\s*\{[^}]*cursor:pointer/, 'native details summary remains an interactive disclosure');
+});
+
 test('leveling companion renders complete source-backed builds and safely handles blocked storage', () => {
   const companionModule = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const warrior = wowPack.classes.find(item => item.id === 'warrior');
