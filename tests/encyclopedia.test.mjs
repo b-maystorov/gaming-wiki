@@ -3399,6 +3399,83 @@ test('leveling companion updates its level, specialization, and tab and persists
   assert.match(panel.innerHTML, /data-dungeon-task="deadmines:run" checked/, 'specialization changes preserve checked dungeon tasks');
 });
 
+test('Mage Professions opens on first click and shares sourced comparisons, level gates and responsive accessible controls', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const mage = wowPack.classes.find(item => item.id === 'mage');
+  const reference = wowPack.mageProfessions;
+  const knownSources = new Set(wowPack.sources.map(source => source.id));
+  const guideData = { classRecord: mage, mageProfessions: reference, sources: wowPack.sources };
+  assert.deepEqual(reference.combinations.map(pair => pair.id), [
+    'tailoring-enchanting', 'herbalism-alchemy', 'mining-engineering', 'skinning-leatherworking',
+    'herbalism-mining', 'mining-skinning', 'herbalism-skinning'
+  ]);
+  for (const pair of reference.combinations) {
+    assert.ok(pair.details.length >= 4, `${pair.name} explains fit and trade-offs`);
+    assert.ok(pair.sourceIds.length && pair.sourceIds.every(id => knownSources.has(id)), `${pair.name} preserves source metadata`);
+  }
+
+  for (const specializationId of ['arcane', 'fire', 'frost']) for (const level of [15, 35, 60]) {
+    const state = { classId: 'mage', level, specializationId, tab: 'professions' };
+    const panel = module.getCompanionPanel(state, guideData);
+    assert.equal(panel.warriorProfessionGuide.recommendation, 'tailoring-enchanting');
+    assert.equal(panel.warriorProfessionGuide.specialization, mage.specializations.find(spec => spec.id === specializationId).name);
+    assert.equal(panel.warriorProfessionGuide.level, level);
+    const html = module.renderLevelingCompanion({
+      classId: 'mage', currentLevel: level, selectedSpecialization: specializationId, guideData,
+      storage: { getItem: key => key.endsWith(':mage') ? JSON.stringify({ ...state, faction: 'Alliance' }) : null }
+    });
+    assert.match(html, new RegExp(`${specializationId[0].toUpperCase()}${specializationId.slice(1)} · Professions · Level ${level}`));
+    assert.match(html, /data-warrior-professions/);
+    assert.match(html, /class="wow-warrior-profession-card/);
+    assert.match(html, /data-profession-pair="tailoring-enchanting"/);
+    assert.match(html, /aria-pressed="true" aria-label="Select Tailoring \+ Enchanting/);
+    assert.match(html, /Recommended now/);
+    assert.match(html, /Leveling, crafting and trade-off details/);
+    assert.match(html, /<h4>Profession rank requirements<\/h4>/);
+    assert.match(html, /Crafting character level/);
+    assert.match(html, /Forever client/);
+    assert.match(html, /do not document a profession bonus or recipe unique to a Mage specialization/i, 'the same sourced profession guidance applies to each Mage specialization');
+    assert.doesNotMatch(html, /Warrior craft and equipment records/);
+  }
+
+  const handlers = {};
+  const storageValues = new Map([['bm-wow-leveling-companion-v1:mage', JSON.stringify({ level: 15, faction: 'Alliance', tab: 'professions', specializationId: 'arcane' })]]);
+  const storage = { getItem: key => storageValues.get(key) || null, setItem: (key, value) => storageValues.set(key, String(value)) };
+  const attributes = new Map();
+  const levelInput = { value: '15', matches: selector => selector === '[data-companion-level-input]', setAttribute: (name, value) => attributes.set(name, value) };
+  const levelOutput = { value: '15', textContent: '15' };
+  const levelBadge = { textContent: 'Level 15' };
+  const specializationSelect = { value: 'arcane', matches: selector => selector === '[data-companion-spec]' };
+  const status = { textContent: '' };
+  const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming']
+    .map(tab => ({ dataset: { companionTab: tab }, setAttribute(name, value) { attributes.set(`${tab}:${name}`, value); } }));
+  const panelElement = { innerHTML: '', setAttribute(name, value) { attributes.set(`panel:${name}`, value); }, querySelectorAll: () => [] };
+  const companion = {
+    dataset: {}, querySelectorAll: () => tabs,
+    querySelector(selector) { return ({ '[data-companion-level-input]': levelInput, '[data-companion-level]': levelOutput, '[data-companion-level-badge]': levelBadge, '[data-companion-level-step="-1"]': null, '[data-companion-level-step="1"]': null, '[data-companion-spec]': specializationSelect, '[data-companion-panel]': panelElement, '[data-companion-status]': status })[selector]; },
+    addEventListener(type, handler) { handlers[type] = handler; }
+  };
+  panelElement.innerHTML = module.renderLevelingCompanion({ classId: 'mage', currentLevel: 15, selectedSpecialization: 'arcane', guideData, storage });
+  module.initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'mage', currentLevel: 15, selectedSpecialization: 'arcane', guideData, storage });
+  assert.match(panelElement.innerHTML, /data-profession-pair="tailoring-enchanting"/, 'saved Professions tab renders immediately without a second click');
+  const alternativeButton = { dataset: { professionChoice: 'herbalism-alchemy' } };
+  handlers.click({ target: { closest: selector => selector === '[data-profession-choice]' ? alternativeButton : null } });
+  assert.match(panelElement.innerHTML, /data-profession-pair="herbalism-alchemy"[^>]*><button[^>]*aria-pressed="true"/);
+  specializationSelect.value = 'frost';
+  handlers.change({ target: specializationSelect });
+  assert.match(panelElement.innerHTML, /Frost · Professions · Level 15/);
+  assert.match(panelElement.innerHTML, /data-profession-pair="herbalism-alchemy"[^>]*><button[^>]*aria-pressed="true"/, 'manual comparison stays selected across spec changes');
+  levelInput.value = '35';
+  handlers.input({ target: levelInput });
+  assert.match(panelElement.innerHTML, /Frost · Professions · Level 35/);
+  assert.match(panelElement.innerHTML, /Level 35 · met/, 'profession rank gates update with the character level');
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-profession-details summary:focus-visible/, 'shared expandable detail summaries have keyboard focus styling');
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-profession-choice { min-height:48px;/, 'shared profession choices provide a touch-size target');
+  assert.match(portalStyles, /@media\(max-width:620px\)[\s\S]*?\.wow-class-guide \.wow-warrior-profession-combinations \{ grid-template-columns:minmax\(0,1fr\); \}/, 'the shared profession comparison grid collapses to one mobile column');
+  assert.match(appSource, /mageProfessions: wowData\.mageProfessions/);
+  assert.match(wowPageSource, /mageProfessions: data\.mageProfessions/);
+});
+
 test('Shaman profession recommendations follow specialization and levels 15, 30, 45 and 60', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(item => item.id === 'shaman');

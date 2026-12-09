@@ -4520,6 +4520,120 @@
     }
   ]
 ,
+  "mageProfessions": {
+    "sourceIds": [
+      "icy-forever-professions",
+      "foreverdb-professions",
+      "icy-mage-leveling",
+      "icy-mage-fire-leveling",
+      "icy-mage-frost-leveling"
+    ],
+    "recommendationDisclosure": "Tailoring + Enchanting is the pairing recommended by the WoW: Forever Mage leveling guides. The same profession effects and options apply to Arcane, Fire and Frost; these are not specialization rankings. Other pairings below are verified general profession combinations. Gold value depends on current realm prices and demand.",
+    "rankGateDisclosure": "Skill caps are recorded in the Forever client. Icy Veins gives general rank skill and character-level gates, while ForeverDB's trainer table separates levels by profession and says those trainer levels come from Classic data that may have changed in Forever. Treat the table below as a general guide, not proof of an individual recipe or current trainer requirement; confirm with an in-game trainer. Character level and profession skill are separate requirements.",
+    "specializationGuidance": {
+      "title": "Arcane, Fire and Frost share profession benefits",
+      "text": "The available WoW: Forever sources do not document a profession bonus or recipe unique to a Mage specialization. Choose by your interest in crafted cloth gear and wands, consumables, Engineering utility, or gathering materials for sale."
+    },
+    "recommendations": {
+      "arcane": [{ "throughLevel": 60, "combinationId": "tailoring-enchanting" }],
+      "fire": [{ "throughLevel": 60, "combinationId": "tailoring-enchanting" }],
+      "frost": [{ "throughLevel": 60, "combinationId": "tailoring-enchanting" }]
+    },
+    "activityNotes": {
+      "before10": "Train your primary professions early if you plan to craft. Profession skill rises separately from character level; gather materials or make recipes while the profession skill-up color still gives a chance to improve.",
+      "before20": "Journeyman requires 50 profession skill. The cited trainer data places its crafting character-level gate at 10; gathering ranks have no character-level gate listed.",
+      "before25": "Expert requires 125 skill; the cited character-level gates are 20 for crafting and 10 for gathering. Gathering Artisan opens at character level 25 with 200 skill.",
+      "before35": "Artisan requires 200 profession skill. The cited character-level gate is 35 for crafting and 25 for gathering; the skill cap becomes 300.",
+      "artisan": "At levels 35–60, continue raising the chosen professions toward the 300 Artisan cap. Recipe and node skill-up ranges vary; this guide does not claim that reaching level 60 automatically grants the required profession skill."
+    },
+    "rankGates": [
+      { "rank": "Apprentice", "skillCap": 75, "skillRequired": null, "craftingCharacterLevel": null, "gatheringCharacterLevel": null },
+      { "rank": "Journeyman", "skillCap": 150, "skillRequired": 50, "craftingCharacterLevel": 10, "gatheringCharacterLevel": null },
+      { "rank": "Expert", "skillCap": 225, "skillRequired": 125, "craftingCharacterLevel": 20, "gatheringCharacterLevel": 10 },
+      { "rank": "Artisan", "skillCap": 300, "skillRequired": 200, "craftingCharacterLevel": 35, "gatheringCharacterLevel": 25 }
+    ],
+    "combinations": [
+      {
+        "id": "tailoring-enchanting", "name": "Tailoring + Enchanting", "symbol": "✦", "label": "Mage leveling guide recommendation",
+        "benefit": "Tailoring uses cloth looted from humanoids to make cloth gear and bags. Enchanting can disenchant surplus magic gear for materials and makes wands and enchants, including caster-useful options.",
+        "details": [
+          ["Leveling", "Tailoring does not need a gathering profession to supply cloth, and the Mage leveling guides recommend it for gear opportunities. Enchanting can reuse eligible surplus gear for enchanting materials."],
+          ["Dungeons and level 60", "Compare crafted cloth upgrades and enchants with quest and dungeon gear. The cited Mage guides support the pairing, but this record does not verify a specific endgame recipe, item level or required character level."],
+          ["Useful crafts", "Verified profession categories include bags, cloth armor, wands and enchants. No specific Mage recipe gate or item statistics are asserted here."],
+          ["Trade-off", "Both are crafting professions, so cloth, enchanting materials, recipe training and crafting time need planning. Tailoring can make green gear for disenchanting, but only spare items should be broken down."]
+        ],
+        "sourceIds": ["icy-forever-professions", "foreverdb-professions", "icy-mage-leveling", "icy-mage-fire-leveling", "icy-mage-frost-leveling"]
+      },
+      {
+        "id": "herbalism-alchemy", "name": "Herbalism + Alchemy", "symbol": "⚗", "label": "Self-supplied consumables",
+        "benefit": "Herbalism gathers herbs used by Alchemy. Forever profession guidance lists potions, Mana potions, elixirs and combat consumables among the useful products.",
+        "details": [
+          ["Leveling", "Gather herbs along routes and use supported consumables to prepare for difficult pulls; exact recipe unlock levels are not listed in this Mage guide."],
+          ["Dungeons and level 60", "Consumables can support any Mage specialization during group content. This is general preparation, not a spec-specific damage or Mana bonus."],
+          ["Useful crafts", "Potions, Mana potions and elixirs are verified product categories. Specific recipe skill and character-level gates are not asserted here."],
+          ["Trade-off", "Herbalism requires gathering herbs and Alchemy requires time and recipes. Herbs and potions may be sold, but no gold rate or market value is guaranteed."]
+        ],
+        "sourceIds": ["icy-forever-professions", "foreverdb-professions"]
+      },
+      {
+        "id": "mining-engineering", "name": "Mining + Engineering", "symbol": "⚙", "label": "Gathered materials and utility",
+        "benefit": "Mining supplies ore and stone used by Engineering. Forever profession sources list explosives, gadgets and camp utility among Engineering's products.",
+        "details": [
+          ["Leveling", "Mine materials during travel and choose Engineering when its utility is worth the gathering and crafting time. No Mage-only Engineering recipe is verified."],
+          ["Dungeons and level 60", "The profession sources document explosives and utility gadgets, which can add options for group preparation. Exact Mage use, recipe gates and combat effects should be checked on each record in game."],
+          ["Useful crafts", "Explosives, gadgets and camp utility are verified categories. Guns and scopes are also listed for Engineering, but they are not Mage weapon recommendations."],
+          ["Trade-off", "Mining and Engineering both need time and materials. Some recipes may require specific recipe sources or workstations; individual requirements are not provided here."]
+        ],
+        "sourceIds": ["icy-forever-professions", "foreverdb-professions"]
+      },
+      {
+        "id": "skinning-leatherworking", "name": "Skinning + Leatherworking", "symbol": "◈", "label": "Material pairing for selling crafts",
+        "benefit": "Skinning gathers leather and hides used by Leatherworking, making this a supported material-to-craft pairing.",
+        "details": [
+          ["Leveling", "Skin beasts encountered during ordinary play and use or sell the gathered materials. Leatherworking may create items to sell, but market demand is variable."],
+          ["Dungeons and level 60", "This does not provide direct Mage armor upgrades: Mages cannot wear leather. Treat the pair as a material and market option rather than a personal gear path."],
+          ["Useful crafts", "Leather armor and armor kits are documented Leatherworking categories. No specific Mage-useful recipe is verified in these records."],
+          ["Trade-off", "The professions feed each other, but Leatherworking crafts do not suit Mage armor use. Crafting skill, recipe access, materials and sale demand all require investment."]
+        ],
+        "sourceIds": ["icy-forever-professions", "foreverdb-professions"]
+      },
+      {
+        "id": "herbalism-mining", "name": "Herbalism + Mining", "symbol": "⛏", "label": "Two gathering professions · gold focus",
+        "benefit": "Gather herbs, ore and stone without spending time crafting; gathered goods can be sold or saved for later professions.",
+        "details": [
+          ["Leveling", "Gather materials while questing when nearby. This avoids recipe and crafting time but requires tracking and detours."],
+          ["Dungeons and level 60", "No direct dungeon or Mage combat benefit is documented. Sales can fund consumables or gear, depending on market demand."],
+          ["Useful materials", "Herbs, ore and stone are the verified gathered categories; no fixed sale value is claimed."],
+          ["Trade-off", "There is no primary crafting profession to turn gathered materials into your own items. You can later replace a profession, but dropping one loses its skill and recipes."]
+        ],
+        "sourceIds": ["foreverdb-professions"]
+      },
+      {
+        "id": "mining-skinning", "name": "Mining + Skinning", "symbol": "⛏", "label": "Two gathering professions · gold focus",
+        "benefit": "Mine ore and stone and skin beasts encountered along the way; both materials can be sold or saved.",
+        "details": [
+          ["Leveling", "Skin defeated beasts and mine nearby veins. Gathering avoids recipe costs but Mining can add tracking and travel time."],
+          ["Dungeons and level 60", "No direct Mage combat benefit is documented. Material sales may help fund consumables and equipment, subject to demand."],
+          ["Useful materials", "Ore, stone, leather and hides are the supported gathered goods; no guaranteed income is claimed."],
+          ["Trade-off", "Neither profession crafts gear or consumables. Replacing a primary profession later loses its accumulated skill and recipes."]
+        ],
+        "sourceIds": ["foreverdb-professions"]
+      },
+      {
+        "id": "herbalism-skinning", "name": "Herbalism + Skinning", "symbol": "◈", "label": "Two gathering professions · gold focus",
+        "benefit": "Gather herbs while traveling and skin beasts defeated on the route; gathered goods can be sold or saved.",
+        "details": [
+          ["Leveling", "Skinning fits naturally into combat routes; Herbalism can add stops to collect nearby plants."],
+          ["Dungeons and level 60", "No direct Mage combat benefit is documented. Use sale proceeds for consumables or equipment if market conditions support it."],
+          ["Useful materials", "Herbs, leather and hides are verified gathering outputs; sale prices are not fixed."],
+          ["Trade-off", "There is no crafting profession in this pair. Herbalism tracking and plant detours may slow a direct leveling route; replacing a profession loses its skill and recipes."]
+        ],
+        "sourceIds": ["foreverdb-professions"]
+      }
+    ],
+    "craftExamples": [],
+    "craftStatus": "General craft categories are verified in the cited WoW: Forever profession sources. Exact Mage-useful recipe records with complete skill, character-level, material and acquisition requirements are not verified in this guide."
+  },
   "mageLeveling": {
     "verificationDate": "2026-12-09",
     "sourceIds": [
