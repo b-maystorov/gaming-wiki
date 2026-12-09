@@ -963,6 +963,7 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         mageLeveling: data.mageLeveling,
         mageCombat: data.mageCombat,
         mageEquipment: data.mageEquipment,
+        dungeonPreparation,
         zones: data.zones,
         dungeons: data.dungeons,
         combatCatalog: catalog

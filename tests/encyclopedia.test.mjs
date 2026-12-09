@@ -4084,6 +4084,81 @@ test('Warrior dungeon preparation filters by level, changes with specialization,
   assert.match(otherClass, /data-companion-tab="gold-farming"/, 'the reusable gold farming tab is available for future class records');
 });
 
+test('Mage dungeon guide uses shared cards, level and faction filtering, verified quest/drop links and independent checklist storage', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const mage = wowPack.classes.find(item => item.id === 'mage');
+  const guideData = {
+    classRecord: mage,
+    mageLeveling: wowPack.mageLeveling,
+    mageCombat: wowPack.mageCombat,
+    mageEquipment: wowPack.mageEquipment,
+    warriorLeveling: wowPack.warriorLeveling,
+    dungeonPreparation: dungeonPrepData,
+    dungeons: [...wowPack.dungeons, ...dungeonPrepData.dungeons],
+    combatCatalog: wowClientData,
+    talentClass: wowClientData.classes.find(item => item.id === 'mage'),
+    sources: wowPack.sources
+  };
+  const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+  for (const specializationId of ['arcane', 'fire', 'frost']) for (const level of [15, 35, 60]) for (const faction of ['Alliance', 'Horde']) {
+    const state = { level, specializationId, faction, tab: 'dungeons' };
+    const projection = module.buildMageDungeonPreparation(state, guideData);
+    const panel = module.getCompanionPanel(state, guideData);
+    assert.equal(panel.warriorDungeons.className, 'Mage');
+    assert.equal(panel.warriorDungeons.specializationId, specializationId);
+    assert.ok(projection.available.every(dungeon => level >= dungeon.minLevel && level <= dungeon.maxLevel));
+    assert.ok(projection.comingUp.every(dungeon => dungeon.minLevel > level));
+    assert.ok(projection.available.length || projection.comingUp.length, `${specializationId} level ${level} has a current or upcoming route`);
+    assert.ok(projection.preparation.advice.includes('Current guide-listed tools') || projection.preparation.advice.includes('No named') || projection.preparation.advice.includes('No named control'), 'level-aware prep copy is produced for every spec and level');
+    for (const dungeon of [...projection.available, ...projection.comingUp]) {
+      assert.ok(dungeon.equipment.every(item => item.specializations.includes(specializationId) && (!item.faction || item.faction === faction)));
+      assert.ok(dungeon.quests.every(quest => quest.factions?.includes(faction)));
+      assert.ok(dungeon.equipment.every(item => item.acquisitionType !== 'boss-drop' || item.boss), 'only actual boss-drop records get a boss relationship');
+    }
+    storage.setItem('bm-wow-leveling-companion-v1:mage', JSON.stringify({ ...state }));
+    const rendered = module.renderLevelingCompanion({ classId: 'mage', currentLevel: level, selectedSpecialization: specializationId, guideData, storage });
+    assert.match(rendered, /data-companion-tab="dungeons"/);
+    assert.match(rendered, /class="wow-warrior-dungeons" data-warrior-dungeons/);
+    assert.match(rendered, /class="wow-warrior-dungeon-grid"/);
+    assert.match(rendered, /class="wow-warrior-dungeon-card/);
+    assert.match(rendered, /class="wow-warrior-dungeon-details"/);
+    assert.match(rendered, /data-dungeon-task="[^"]+:run"/);
+    assert.match(rendered, new RegExp(`${specializationId[0].toUpperCase()}${specializationId.slice(1)} preparation`));
+    assert.doesNotMatch(rendered, /Sources:/);
+  }
+
+  const allianceEarly = module.buildMageDungeonPreparation({ level: 15, specializationId: 'arcane', faction: 'Alliance' }, guideData);
+  const hall = allianceEarly.available.find(item => item.id === 'hall-of-thanes');
+  assert.ok(hall.equipment.some(item => item.name === 'Fang of Magmatus' && item.boss === 'Magmatus'));
+  assert.ok(hall.equipment.some(item => item.name === 'Deepblaze' && item.acquisitionType === 'quest-reward' && !item.boss), 'quest rewards remain distinct from boss drops');
+  assert.ok(hall.equipment.every(item => item.sourceUrl && item.sourceIds.length));
+  assert.ok(!module.buildMageDungeonPreparation({ level: 15, specializationId: 'arcane', faction: 'Horde' }, guideData).available.find(item => item.id === 'hall-of-thanes')?.equipment.some(item => item.faction === 'Alliance'));
+  const level35 = module.buildMageDungeonPreparation({ level: 35, specializationId: 'fire', faction: 'Alliance' }, guideData);
+  assert.ok(level35.available.some(dungeon => dungeon.equipment.some(item => item.name === 'Bloodmage Mantle')));
+  const level60 = module.buildMageDungeonPreparation({ level: 60, specializationId: 'frost', faction: 'Alliance' }, guideData);
+  assert.ok(level60.available.some(dungeon => dungeon.quests.some(quest => quest.name === 'Arcane Refreshment')));
+  const uldamanQuest = module.buildMageDungeonPreparation({ level: 45, specializationId: 'arcane', faction: 'Alliance' }, guideData).available.find(item => item.name === 'Uldaman')?.quests;
+  assert.ok(uldamanQuest?.some(quest => quest.name === 'Celestial Power' && /Choice of Celestial Orb or Celestial Stave/.test(quest.rewards)));
+
+  const savedProgress = { 'hall-of-thanes:run': true, 'hall-of-thanes:quests': true, 'hall-of-thanes:gear': false };
+  assert.equal(module.saveMageDungeonProgress(savedProgress, storage), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadMageDungeonProgress(storage))), savedProgress);
+  assert.equal(storage.values.has(module.WARRIOR_DUNGEON_PROGRESS_STORAGE_KEY), false, 'Mage checklist state cannot overwrite Warrior completion');
+  assert.equal(storage.values.has(module.SHAMAN_DUNGEON_PROGRESS_STORAGE_KEY), false, 'Mage checklist state cannot overwrite Shaman completion');
+  storage.setItem('bm-wow-leveling-companion-v1:mage', JSON.stringify({ level: 15, faction: 'Alliance', tab: 'dungeons', specializationId: 'arcane' }));
+  const restored = module.renderLevelingCompanion({ classId: 'mage', currentLevel: 15, selectedSpecialization: 'arcane', guideData, storage });
+  assert.doesNotMatch(restored, /Enhancement Shaman leveling weapon/, 'class-specific notes from the shared dungeon dataset do not leak into Mage advice');
+  assert.match(restored, /data-dungeon-task="hall-of-thanes:run" checked/);
+  assert.match(restored, /Target Mage equipment obtained/);
+  assert.match(restored, /<a href="https:\/\/www\.wowhead\.com\/forever\/item=/, 'verified item links remain directly available inside shared reward rows');
+  assert.match(restored, /data-companion-tab="gear">Compare in Weapons &amp; Gear/);
+  assert.match(portalStyles, /@media\(max-width:580px\) \{\s*\.wow-class-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/);
+  assert.match(appSource, /mageEquipment: wowData\.mageEquipment,[\s\S]{0,100}dungeonPreparation: wowDungeonPrep/);
+  assert.match(wowPageSource, /mageEquipment: data\.mageEquipment,[\s\S]{0,100}dungeonPreparation,/);
+});
+
 test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, faction, specialization and level gates', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(item => item.id === 'shaman');

@@ -1700,7 +1700,9 @@ function showRoute() {
           mageLeveling: wowData.mageLeveling,
           mageCombat: wowData.mageCombat,
           mageEquipment: wowData.mageEquipment,
+          dungeonPreparation: wowDungeonPrep,
           zones: wowData.zones,
+          warriorLeveling: wowData.warriorLeveling,
           dungeons: wowData.dungeons,
           combatCatalog: wowClientData
         },
