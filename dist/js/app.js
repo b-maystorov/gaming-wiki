@@ -1696,8 +1696,12 @@ function showRoute() {
           guide: route.classRecord.starterGuide,
           sources: wowData.sources,
           talentClass: wowClientData?.classes?.find(record => record.id === classId),
+          warriorLeveling: wowData.warriorLeveling,
+          mageLeveling: wowData.mageLeveling,
           mageCombat: wowData.mageCombat,
           mageEquipment: wowData.mageEquipment,
+          zones: wowData.zones,
+          dungeons: wowData.dungeons,
           combatCatalog: wowClientData
         },
         progressionEngine: {

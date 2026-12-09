@@ -399,9 +399,9 @@
       "publisher": "Icy Veins",
       "gameVersion": "World of Warcraft: Forever",
       "confidence": "medium",
-      "status": "Forever-specific leveling guide; check the linked live guide for changes.",
-      "updatedDate": "2026-10-16",
-      "accessed": "2026-11-05"
+      "status": "Forever-specific Arcane leveling guide; includes zone and dungeon suggestions and combat advice.",
+      "updatedDate": "2026-11-19",
+      "accessed": "2026-12-09"
     },
     {
       "id": "icy-warlock-leveling",
@@ -607,7 +607,41 @@
       "gameVersion": "World of Warcraft: Forever",
       "confidence": "medium",
       "status": "Individual Forever item records used for names, slots, listed level requirements, attributes, and acquisition details. Item-specific links are retained on each recommendation."
-    }],
+    },
+    {
+      "id": "icy-mage-fire-leveling",
+      "title": "Fire Mage Leveling Guide",
+      "url": "https://www.icy-veins.com/wow-forever/fire-mage-leveling",
+      "publisher": "Icy Veins",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Fire leveling guide; includes zone and dungeon suggestions and combat advice.",
+      "updatedDate": "2026-11-19",
+      "accessed": "2026-12-09"
+    },
+    {
+      "id": "icy-mage-frost-leveling",
+      "title": "Frost Mage Leveling Guide",
+      "url": "https://www.icy-veins.com/wow-forever/frost-mage-leveling",
+      "publisher": "Icy Veins",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Frost leveling guide; includes zone and dungeon suggestions and combat advice.",
+      "updatedDate": "2026-11-17",
+      "accessed": "2026-12-09"
+    },
+    {
+      "id": "icy-mage-class-quests",
+      "title": "Mage Class Quests Guide",
+      "url": "https://www.icy-veins.com/wow-forever/mage-class-quests",
+      "publisher": "Icy Veins",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific class quest guide; includes race and faction routes, quest requirements, objectives, and rewards.",
+      "updatedDate": "2026-11-17",
+      "accessed": "2026-12-09"
+    }
+  ],
   "classes": [
     {
       "id": "warrior",
@@ -4486,6 +4520,344 @@
     }
   ]
 ,
+  "mageLeveling": {
+    "verificationDate": "2026-12-09",
+    "sourceIds": [
+      "icy-mage-leveling",
+      "icy-mage-fire-leveling",
+      "icy-mage-frost-leveling",
+      "icy-forever-zone-levels",
+      "icy-dungeons-index",
+      "icy-mage-class-quests"
+    ],
+    "zoneSourceIds": [
+      "icy-forever-zone-levels"
+    ],
+    "dungeonSourceIds": [
+      "icy-dungeons-index"
+    ],
+    "zoneRecommendationNote": "Zone options and ranges are filtered from the shared WoW: Forever zone directory; they are level-fit suggestions, not a Mage-optimized or strict quest route. The Mage guides publish faction zone lists by guide bracket, but their exact bracket-to-level boundaries are not preserved in this data.",
+    "specializationGuidance": {
+      "arcane": {
+        "title": "Arcane · control mana and use proc windows",
+        "text": "Use Frostbolt to slow while approaching, then Arcane Blast into Arcane Missiles when Missile Barrage procs. Avoid stacking Arcane Blast until Mana runs out; let the cost stacks fall when needed. Use Mage Armor and wand attacks to reduce downtime when appropriate.",
+        "sourceIds": [
+          "icy-mage-leveling"
+        ]
+      },
+      "fire": {
+        "title": "Fire · convert Heating Up into burst",
+        "text": "Use Fire Blast to build Heating Up and follow the guide’s Fire proc priority; avoid spending a costly cast on an enemy nearly defeated. Keep distance because the source describes Fire as damage-focused with less defensive safety. Frostfire Bolt is listed as available at level 40 and can slow while using Fire talents.",
+        "sourceIds": [
+          "icy-mage-fire-leveling"
+        ]
+      },
+      "frost": {
+        "title": "Frost · control and safe pacing",
+        "text": "Use slows and freezes to keep enemies at range, and wand down low-health targets when that saves Mana. Frost’s sourced leveling guide says it becomes fully effective around level 30; it suggests starting Arcane for early Mana efficiency as an option, then switching to Frost around level 30.",
+        "sourceIds": [
+          "icy-mage-frost-leveling"
+        ]
+      }
+    },
+    "preparationTips": {
+      "text": "Check your trainer for available spells and compare same-slot gear before replacing it. Mage class quests can offer useful gear, but some chains unlock below their intended completion level or require a group; the level shown is the source-listed unlock unless a separate completion note is given.",
+      "sourceIds": [
+        "icy-mage-class-quests",
+        "icy-mage-leveling"
+      ]
+    },
+    "classQuests": [
+      {
+        "id": "mage-quest-10-alliance",
+        "checklistId": "mage-quest-10-alliance",
+        "requiredLevel": 10,
+        "title": "Race-specific level-10 Mage quest",
+        "factions": [
+          "Alliance"
+        ],
+        "startingNpc": "Race-specific Mage trainer",
+        "location": "Alliance starting zones and capitals",
+        "objectives": "Complete the level-10 class quest route for your race. Quest names, giver and route vary by race.",
+        "rewards": [
+          "Quest reward varies by race."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests",
+        "routeOptions": [
+          {
+            "npc": "Zaldimar Wefhellt",
+            "location": "Goldshire, Elwynn Forest",
+            "objective": "Take the breadcrumb to Jennea Cannon in Stormwind for Mirror Lake. Reward: 850 XP and a choice of Ley Orb or Ley Staff."
+          },
+          {
+            "npc": "Magis Sparkmantle",
+            "location": "Kharanos, Dun Morogh",
+            "objective": "Take Speak with Bink to Bink in Ironforge for Mage-tastic Gizmonitor. Reward: 850 XP and a choice of Ley Orb or Ley Staff."
+          },
+          {
+            "npc": "Anathamaas Aetherwind",
+            "location": "Valanaar, Zephras Isle",
+            "objective": "Take Speak with Belann to Belann Windwood for Boughs in the Wind. Reward: 850 XP, Windbough Wand and Elixir of Minor Spirit."
+          }
+        ]
+      },
+      {
+        "id": "mage-quest-10-horde",
+        "checklistId": "mage-quest-10-horde",
+        "requiredLevel": 10,
+        "title": "Race-specific level-10 Mage quest",
+        "factions": [
+          "Horde"
+        ],
+        "startingNpc": "Race-specific Mage trainer",
+        "location": "Orgrimmar or Tirisfal Glades",
+        "objectives": "Complete the level-10 class quest route for your race. Quest names, giver and route vary by race.",
+        "rewards": [
+          "850 XP and a choice of Ley Orb or Ley Staff."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests",
+        "routeOptions": [
+          {
+            "npc": "Uthel’nay",
+            "location": "Orgrimmar, Valley of Spirits",
+            "objective": "Take Speak with Un’thu of the Durotar route, then complete Ju-Ju Heaps. Reward: 850 XP and a choice of Ley Orb or Ley Staff."
+          },
+          {
+            "npc": "Undercity Mage trainer (breadcrumb); Un’Thuwa (quest)",
+            "location": "Undercity Mage Quarter; Balnir Farmstead, Tirisfal Glades",
+            "objective": "Complete The Balnir Farmstead. Reward: 850 XP and a choice of Ley Orb or Ley Staff."
+          }
+        ]
+      },
+      {
+        "id": "mage-quest-15-alliance",
+        "checklistId": "mage-quest-15-alliance",
+        "requiredLevel": 15,
+        "title": "Manaweave Robe",
+        "factions": [
+          "Alliance"
+        ],
+        "startingNpc": "Jennea Cannon",
+        "location": "Stormwind City, Mage Quarter",
+        "objectives": "Complete Investigate the Blue Recluse and Gathering Materials; turn in to Wynne Larson.",
+        "rewards": [
+          "Manaweave Robe; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      },
+      {
+        "id": "mage-quest-15-horde",
+        "checklistId": "mage-quest-15-horde",
+        "requiredLevel": 15,
+        "title": "Spellfire Robes",
+        "factions": [
+          "Horde"
+        ],
+        "startingNpc": "Anastasia Hartwell",
+        "location": "Undercity, Mage Quarter",
+        "objectives": "Complete the Undercity Mage robe chain and turn in to Josef Gregorian.",
+        "rewards": [
+          "Lesser Spellfire Robes; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      },
+      {
+        "id": "mage-quest-26-alliance",
+        "checklistId": "mage-quest-26-alliance",
+        "requiredLevel": 26,
+        "title": "Astral Knot Garment",
+        "factions": [
+          "Alliance"
+        ],
+        "startingNpc": "Jennea Cannon",
+        "location": "Stormwind City, Mage Quarter",
+        "objectives": "Complete Ur’s Treatise on Shadow Magic and Pristine Spider Silk, then turn in to Wynne Larson.",
+        "rewards": [
+          "Choice of Astral Knot Robe or Astral Knot Blouse; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      },
+      {
+        "id": "mage-quest-26-horde",
+        "checklistId": "mage-quest-26-horde",
+        "requiredLevel": 26,
+        "title": "Nether-lace Garment",
+        "factions": [
+          "Horde"
+        ],
+        "startingNpc": "Anastasia Hartwell",
+        "location": "Undercity Mage Quarter, then Orgrimmar",
+        "objectives": "Complete the Nether-lace chain via Deino; finish with Kil’hala at the Crossroads.",
+        "rewards": [
+          "Choice of Nether-lace Robe or Nether-lace Tunic; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      },
+      {
+        "id": "mage-quest-30-wand",
+        "checklistId": "mage-quest-30-wand",
+        "requiredLevel": 30,
+        "title": "Mage’s Wand",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "startingNpc": "Any capital city Mage trainer",
+        "location": "Trainer start; Tabetha in Dustwallow Marsh",
+        "objectives": "Complete the Mage’s Wand chain, including the Scarlet Monastery book and Items of Power, then return to Tabetha. The chain unlocks at 30 but its later enemies are higher level.",
+        "rewards": [
+          "Choice of Icefury Wand, Nether Force Wand or Ragefire Wand; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests",
+        "recommendedCompletionLevel": 40,
+        "recommendedCompletionNote": "The source says the questline unlocks at 30 but has level-36+ enemies; level 40 is a safer completion target, not a quest requirement."
+      },
+      {
+        "id": "mage-quest-35-celestial-power",
+        "checklistId": "mage-quest-35-celestial-power",
+        "requiredLevel": 35,
+        "title": "Celestial Power",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "startingNpc": "Any capital city Mage trainer",
+        "location": "Trainer start; Tabetha in Dustwallow Marsh",
+        "objectives": "Complete the Infernal Orb, Exorcism, Power in Uldaman and Mana Surges chain with a group for the elite and dungeon steps.",
+        "rewards": [
+          "Choice of Celestial Orb or Celestial Stave; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests",
+        "recommendedCompletionLevel": 40,
+        "recommendedCompletionNote": "The chain unlocks at 35; its quests are level 40 and include elite and dungeon objectives."
+      },
+      {
+        "id": "mage-quest-42-literacy-alliance",
+        "checklistId": "mage-quest-42-literacy-alliance",
+        "requiredLevel": 42,
+        "title": "A Lesson in Literacy",
+        "factions": [
+          "Alliance"
+        ],
+        "startingNpc": "Garon Wendell",
+        "location": "Stormwind City, Mage Quarter",
+        "objectives": "Complete the quest objectives, including the Zul’Farrak step.",
+        "rewards": [
+          "Personal Spellbook off-hand; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      },
+      {
+        "id": "mage-quest-42-literacy-horde",
+        "checklistId": "mage-quest-42-literacy-horde",
+        "requiredLevel": 42,
+        "title": "A Lesson in Literacy",
+        "factions": [
+          "Horde"
+        ],
+        "startingNpc": "Owen Thadd",
+        "location": "Undercity, Magic Quarter",
+        "objectives": "Complete the quest objectives, including the Zul’Farrak step.",
+        "rewards": [
+          "Personal Spellbook off-hand; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      },
+      {
+        "id": "mage-quest-50-morphaz",
+        "checklistId": "mage-quest-50-morphaz",
+        "requiredLevel": 50,
+        "title": "Destroy Morphaz",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "startingNpc": "Any capital city Mage trainer; Archmage Xylem for the chain",
+        "location": "Trainer start; Archmage Xylem in Azshara",
+        "objectives": "Complete the Magecraft chain and defeat Morphaz in Sunken Temple with a group.",
+        "rewards": [
+          "Choice of Glacial Spike, Arcane Crystal Pendant or Fire Ruby; quest XP."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests",
+        "recommendedCompletionLevel": 52,
+        "recommendedCompletionNote": "The chain unlocks at 50; the source lists its quests at level 52."
+      },
+      {
+        "id": "mage-quest-60-fragmented-magic",
+        "checklistId": "mage-quest-60-fragmented-magic",
+        "requiredLevel": 60,
+        "title": "Fragmented Magic",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "startingNpc": "Archmage Xylem",
+        "location": "Azshara, at Xylem’s tower",
+        "objectives": "Complete Warlord Krellian and use Polymorph on Spitelash Naga; defeat 50 Polymorph Clones.",
+        "rewards": [
+          "Polymorph: Pig."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      },
+      {
+        "id": "mage-quest-60-arcane-refreshment",
+        "checklistId": "mage-quest-60-arcane-refreshment",
+        "requiredLevel": 60,
+        "title": "Arcane Refreshment",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "startingNpc": "Lorekeeper Lydros",
+        "location": "Dire Maul North, Athenaeum",
+        "objectives": "Complete the Dire Maul East Hydrospawn objective with a group and return the Hydrospawn Essence.",
+        "rewards": [
+          "Conjure Water (Rank 7)."
+        ],
+        "sourceIds": [
+          "icy-mage-class-quests"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/mage-class-quests"
+      }
+    ],
+    "questCoverageNote": "Mage class quest list covers sourced level-10 race routes and documented level 15, 26, 30, 35, 42, 50 and 60 milestones. It does not claim to include every optional Mage quest or all intermediate chain steps."
+  },
   "mageCombat": {
     "iconSourceId": "wowforever-client-icons",
     "abilityIcons": {

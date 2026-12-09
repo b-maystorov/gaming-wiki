@@ -959,8 +959,12 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         guide,
         sources: data.sources,
         talentClass: catalog?.classes?.find(record => record.id === 'mage'),
+        warriorLeveling: data.warriorLeveling,
+        mageLeveling: data.mageLeveling,
         mageCombat: data.mageCombat,
         mageEquipment: data.mageEquipment,
+        zones: data.zones,
+        dungeons: data.dungeons,
         combatCatalog: catalog
       } : {
         classRecord: item,

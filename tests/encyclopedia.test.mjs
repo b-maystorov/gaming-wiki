@@ -16,6 +16,7 @@ const wowGuidedData = JSON.parse(await readFile(resolve(root, 'dist/data/games/w
 const dungeonPrepData = JSON.parse(await readFile(resolve(root, 'dist/data/games/world-of-warcraft-forever-dungeon-prep.json'), 'utf8'));
 const portalStyles = await readFile(resolve(root, 'dist/css/portal.css'), 'utf8');
 const appSource = await readFile(resolve(root, 'dist/js/app.js'), 'utf8');
+const wowPageSource = await readFile(resolve(root, 'dist/js/wow-forever.js'), 'utf8');
 
 // Execute real ES modules and loading code. Only browser event registration is excluded;
 // the minimal DOM supports filter/render assertions, not browser layout or interaction claims.
@@ -3853,13 +3854,13 @@ test('Shaman leveling routes and totem quests filter by faction, level and speci
     assert.ok(panel.routeStops.every(stop => stop.quests.every(quest => !quest.faction || quest.faction === faction)));
     assert.ok(panel.routeStops.every(stop => stop.equipment.every(item => !item.faction || item.faction === faction)));
   }
-  assert.match(portalStyles, /\.wow-shaman-companion \.wow-shaman-leveling \{ gap:1rem; color:#e3eaf0; font:400 1rem\/1\.58 system-ui,sans-serif; \}/);
+  assert.match(portalStyles, /:is\(\.wow-shaman-companion,\.wow-mage-companion\) \.wow-shaman-leveling \{ gap:1rem; color:#e3eaf0; font:400 1rem\/1\.58 system-ui,sans-serif; \}/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-leveling-section > h4 \{[^}]*font-size:1\.3rem/);
   assert.match(portalStyles, /\.wow-shaman-plan-facts span \{ color:#d5dfe6; font-size:16px;/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-shaman-leveling-linked-details > summary \{ display:flex; align-items:center; min-height:44px;/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-warrior-level-zone h5 \{[^}]*font-size:1\.2rem/);
   assert.match(portalStyles, /\.wow-shaman-leveling \.wow-shaman-checklist-item label \{[^}]*align-items:start[^}]*min-height:0/);
-  assert.match(portalStyles, /@media\(max-width:760px\) \{\s*\.wow-shaman-companion \.wow-shaman-leveling \.wow-warrior-level-zones \{ grid-template-columns:1fr; \}/);
+  assert.match(portalStyles, /@media\(max-width:760px\) \{\s*:is\(\.wow-shaman-companion,\.wow-mage-companion\) \.wow-shaman-leveling \.wow-warrior-level-zones \{ grid-template-columns:1fr; \}/);
   assert.match(portalStyles, /\.wow-shaman-leveling :is\([^}]+summary\):focus-visible \{ outline:2px solid #a8d5fa/);
   for (const band of wowPack.shamanLeveling.levelBands) for (const [spec, rec] of Object.entries(band.specializations)) {
     assert.ok(rec.sourceIds?.length || band.sourceIds.length, `${band.minLevel}-${band.maxLevel} ${spec} recommendation retains source attribution`);
@@ -4620,6 +4621,111 @@ test('Mage Frost route reports its published respec and allocates every supporte
       validate: wowModule.validateWowTalentAllocation }, storage });
   assert.match(html, /31 \/ 31/);
   assert.match(html, /Level 40 respec: this route resets earlier talent ranks/);
+});
+
+test('Mage leveling shares zone, dungeon and checklist renderers across specs, levels, factions and refreshes', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const mage = wowPack.classes.find(record => record.id === 'mage');
+  const guideData = {
+    classRecord: mage,
+    warriorLeveling: wowPack.warriorLeveling,
+    mageLeveling: wowPack.mageLeveling,
+    mageEquipment: wowPack.mageEquipment,
+    zones: wowPack.zones,
+    dungeons: wowPack.dungeons,
+    sources: wowPack.sources
+  };
+  const values = new Map();
+  const storage = { getItem(key) { return values.get(key) ?? null; }, setItem(key, value) { values.set(key, String(value)); } };
+  assert.ok(wowPack.mageLeveling.sourceIds.every(id => wowPack.sources.some(source => source.id === id)));
+  assert.ok(wowPack.mageLeveling.classQuests.every(quest => quest.sourceIds.every(id => wowPack.sources.some(source => source.id === id))));
+  assert.match(appSource, /mageLeveling:\s*wowData\.mageLeveling/);
+  assert.match(appSource, /warriorLeveling:\s*wowData\.warriorLeveling/);
+  assert.match(wowPageSource, /mageLeveling:\s*data\.mageLeveling/);
+  assert.match(wowPageSource, /warriorLeveling:\s*data\.warriorLeveling/);
+
+  for (const specializationId of ['arcane', 'fire', 'frost']) {
+    for (const faction of ['Alliance', 'Horde']) {
+      for (const level of [10, 25, 40, 60]) {
+        const panel = module.getCompanionPanel({ classId: 'mage', specializationId, faction, level, tab: 'leveling' }, guideData).warriorLeveling;
+        assert.equal(panel.className, 'Mage');
+        assert.equal(panel.specializationId, specializationId);
+        assert.ok(panel.currentZones.length, `${faction} has a current source-backed zone at ${level}`);
+        assert.ok(panel.currentZones.every(zone => [faction, 'Contested', 'Both'].includes(zone.faction)));
+        assert.ok(panel.dungeons.every(dungeon => level >= dungeon.minLevel && level <= dungeon.maxLevel));
+        assert.ok(panel.classQuests.every(quest => quest.factions.includes(faction)));
+        assert.ok(panel.gearUpgrades.every(item => item.specializations.includes(specializationId) && (!item.faction || item.faction === faction)));
+        values.set('bm-wow-leveling-companion-v1:mage', JSON.stringify({ level, specializationId, faction, tab: 'leveling' }));
+        const html = module.renderLevelingCompanion({ classId: 'mage', currentLevel: level, selectedSpecialization: specializationId, guideData, storage });
+        assert.match(html, /data-leveling-class="mage"/);
+        assert.match(html, /data-warrior-leveling-guide/);
+        assert.match(html, /class="wow-warrior-level-zone is-current/);
+        if (level < 60) assert.match(html, /class="wow-warrior-level-zone is-upcoming/);
+        else assert.match(html, /No upcoming faction-matched zone range is recorded/);
+        assert.match(html, /data-warrior-checklist-filter/);
+        assert.match(html, /Available now/);
+        assert.match(html, /Coming up/);
+        assert.match(html, /Completed \/ earlier levels/);
+        assert.match(html, /data-warrior-checklist-task="mage-quest-/);
+        assert.match(html, /wow-warrior-leveling-upgrades/);
+        if (panel.dungeons.length) assert.match(html, /wow-warrior-dungeon-list/);
+        else assert.match(html, /No verified dungeon range is recorded for this level/);
+        assert.match(html, /Mage Leveling Checklist/);
+      }
+    }
+  }
+
+  const taskId = 'mage-quest-10-alliance';
+  assert.equal(module.saveWarriorChecklistProgress([taskId], storage, 'mage'), true);
+  assert.equal(module.MAGE_CHECKLIST_STORAGE_KEY, 'bm-mage-leveling-checklist-v1');
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'mage'))), [taskId]);
+  values.set('bm-wow-leveling-companion-v1:mage', JSON.stringify({ level: 25, specializationId: 'frost', faction: 'Alliance', tab: 'leveling' }));
+  const refreshed = module.renderLevelingCompanion({ classId: 'mage', currentLevel: 1, selectedSpecialization: 'arcane', guideData, storage });
+  assert.match(refreshed, new RegExp(`data-warrior-checklist-task="${taskId}"[^>]* checked`));
+  const state = module.loadCompanionState('mage', { level: 25, specializationId: 'frost', faction: 'Alliance' }, mage.specializations, storage);
+  const switched = module.changeCompanionSpecialization(state, 'fire', mage.specializations, storage);
+  assert.equal(switched.level, 25);
+  assert.equal(switched.faction, 'Alliance');
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'mage'))), [taskId]);
+  assert.match(portalStyles, /\.wow-mage-companion \.wow-warrior-leveling-upgrades \{ grid-template-columns:1fr; \}/);
+  assert.match(portalStyles, /:is\(\.wow-shaman-companion,\.wow-mage-companion\) \.wow-shaman-leveling \.wow-warrior-level-zones \{ grid-template-columns:1fr; \}/);
+
+  const handlers = {};
+  const levelInput = { value: '25', matches: selector => selector === '[data-companion-level-input]', setAttribute() {} };
+  const levelOutput = { value: '25', textContent: '25' };
+  const levelBadge = { textContent: 'Level 25' };
+  const specialization = { value: 'frost', matches: selector => selector === '[data-companion-spec]' };
+  const panelElement = { innerHTML: '', setAttribute() {}, querySelectorAll: () => [] };
+  const status = { textContent: '' };
+  const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming']
+    .map(tab => ({ dataset: { companionTab: tab }, setAttribute() {} }));
+  const companion = {
+    dataset: {}, contains: () => true,
+    querySelector(selector) { return ({ '[data-companion-level-input]': levelInput, '[data-companion-level]': levelOutput,
+      '[data-companion-level-badge]': levelBadge, '[data-companion-spec]': specialization,
+      '[data-companion-panel]': panelElement, '[data-companion-status]': status })[selector]; },
+    querySelectorAll: () => tabs,
+    addEventListener(type, handler) { handlers[type] = handler; }
+  };
+  storage.setItem('bm-wow-leveling-companion-v1:mage', JSON.stringify({ level: 25, specializationId: 'arcane', faction: 'Alliance', tab: 'overview' }));
+  module.initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'mage', currentLevel: 1,
+    selectedSpecialization: 'arcane', guideData, storage });
+  handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? tabs.find(tab => tab.dataset.companionTab === 'leveling') : null } });
+  assert.match(panelElement.innerHTML, /Arcane · control mana and use proc windows/);
+  assert.match(panelElement.innerHTML, /Mage Leveling Checklist/);
+  handlers.change({ target: { matches: selector => selector === '[data-warrior-checklist-task]', dataset: { levelingChecklistTask: taskId }, checked: true } });
+  assert.deepEqual(JSON.parse(storage.getItem(module.MAGE_CHECKLIST_STORAGE_KEY)), [taskId]);
+  assert.match(panelElement.innerHTML, new RegExp(`data-warrior-checklist-task="${taskId}"[^>]* checked`));
+  specialization.value = 'fire';
+  handlers.change({ target: specialization });
+  assert.match(panelElement.innerHTML, /Fire · convert Heating Up into burst/);
+  assert.match(panelElement.innerHTML, new RegExp(`data-warrior-checklist-task="${taskId}"[^>]* checked`));
+  levelInput.value = '30';
+  handlers.input({ target: levelInput });
+  assert.equal(levelOutput.value, '30');
+  assert.match(panelElement.innerHTML, /Level 30/);
+  assert.match(panelElement.innerHTML, new RegExp(`data-warrior-checklist-task="${taskId}"[^>]* checked`));
+  assert.deepEqual(JSON.parse(storage.getItem(module.MAGE_CHECKLIST_STORAGE_KEY)), [taskId]);
 });
 
 test('Mage page data-loading and render path opens its first Talents view with all three allocated trees', () => {
