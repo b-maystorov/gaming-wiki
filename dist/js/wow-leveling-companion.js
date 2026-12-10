@@ -1,7 +1,7 @@
 import { WOW_GOLD_FARMING_METHODS, WOW_GOLD_LEVEL_SUGGESTIONS, WOW_GOLD_OTHER_TIPS, WOW_GOLD_SHAMAN_GUIDANCE, WOW_GOLD_MAGE_GUIDANCE } from '../data/games/wow-forever-gold-farming.js';
 
 const COMPANION_TABS = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
-const WARRIOR_ONLY_TABS = new Set(['combat', 'dungeons']);
+const CLASS_GUIDE_TABS = new Set(['combat', 'dungeons']);
 const COMPANION_TAB_LABELS = { overview: 'Overview', stats: 'Stats', talents: 'Talents', combat: 'Combat', gear: 'Weapons & Gear', leveling: 'Leveling', dungeons: 'Dungeons', professions: 'Professions', 'gold-farming': 'Gold Farming' };
 const COMPANION_STORAGE_PREFIX = 'bm-wow-leveling-companion-v1:';
 export const WARRIOR_CHECKLIST_STORAGE_KEY = 'bm-warrior-leveling-checklist-v1';
@@ -45,7 +45,7 @@ function companionStorageKey(classId, specializationId = '') {
 }
 
 function tabsForClass(classId) {
-  return COMPANION_TABS.filter(tab => !WARRIOR_ONLY_TABS.has(tab) || ['warrior', 'shaman', 'mage'].includes(classId));
+  return COMPANION_TABS.filter(tab => !CLASS_GUIDE_TABS.has(tab) || ['warrior', 'shaman', 'mage', 'paladin'].includes(classId));
 }
 
 function checklistStorageKey(classId = 'warrior') {
@@ -1138,6 +1138,11 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
     if (quests.length) sections.push({ title: 'Recorded class quests', items: quests.map(quest => `${quest.name}${quest.reward ? ` · ${quest.reward}` : ''}`) });
     const dungeons = (guideData.dungeons || []).filter(dungeon => rangesOverlap(state.level, dungeon.minLevel, dungeon.maxLevel));
     if (dungeons.length) sections.push({ title: 'Dungeon level ranges', items: dungeons.map(dungeon => `${dungeon.name} · levels ${dungeon.minLevel}–${dungeon.maxLevel}`) });
+    const playableRaces = Object.entries(guideData.raceCombinations || {}).map(([faction, races]) => {
+      const names = Object.entries(races).filter(([, classes]) => classes.includes(classRecord.name)).map(([race]) => race);
+      return names.length ? `${faction}: ${names.join(', ')}` : '';
+    }).filter(Boolean);
+    if (playableRaces.length) sections.push({ title: 'Playable races by faction', items: playableRaces });
     const notices = [];
     if (!activeBand) notices.push('Guide data coming soon for this specialization and level.');
     if (!quests.length) notices.push('Guide data coming soon for level-matched class quests.');
@@ -2210,11 +2215,11 @@ export function renderLevelingCompanion({ classId, currentLevel = 1, selectedSpe
   const options = specializations.map(spec => `<option value="${escapeHtml(spec.id)}"${spec.id === state.specializationId ? ' selected' : ''}>${escapeHtml(spec.name)} · ${escapeHtml(spec.role)}</option>`).join('');
   const tabs = tabsForClass(classId).map(tab => `<button type="button" role="tab" id="${prefix}-companion-tab-${tab}" aria-controls="${prefix}-companion-panel" aria-selected="${state.tab === tab}" tabindex="${state.tab === tab ? '0' : '-1'}" data-companion-tab="${tab}">${COMPANION_TAB_LABELS[tab]}</button>`).join('');
   const title = `${classRecord.name || classId} Guide`;
-  const specializationControl = ['warrior', 'shaman', 'mage'].includes(classId)
+  const specializationControl = ['warrior', 'shaman', 'mage', 'paladin'].includes(classId)
     ? `<select id="${prefix}-companion-spec" data-companion-spec hidden aria-hidden="true" tabindex="-1">${options}</select>`
     : `<label for="${prefix}-companion-spec">Specialization</label><select id="${prefix}-companion-spec" data-companion-spec>${options}</select>`;
   const levelSlider = `<input id="${prefix}-companion-level" type="range" min="1" max="60" step="1" value="${state.level}" aria-label="Current level" aria-valuetext="Level ${state.level}" data-companion-level-input>`;
-  const levelControl = ['warrior', 'shaman', 'mage'].includes(classId)
+  const levelControl = ['warrior', 'shaman', 'mage', 'paladin'].includes(classId)
     ? `<div class="wow-companion-level-stepper"><button type="button" data-companion-level-step="-1"${state.level <= 1 ? ' disabled' : ''}>← Previous</button>${levelSlider}<button type="button" data-companion-level-step="1"${state.level >= 60 ? ' disabled' : ''}>Next →</button></div>`
     : levelSlider;
   const checklistProgress = ['warrior', 'shaman', 'mage'].includes(classId) ? loadWarriorChecklistProgress(storage, classId) : [];
