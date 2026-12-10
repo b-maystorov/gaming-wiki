@@ -3775,6 +3775,8 @@ test('Warrior, Shaman and Mage share one guide shell, control scale, and respons
   }
   assert.match(portalStyles, /\.wow-class-guide \[data-guide-design-standard="universal"\] \.wow-companion-panel \{ color:#d3dee7; font-size:1rem; line-height:1\.58; \}/);
   assert.match(portalStyles, /\.wow-class-guide \[data-guide-design-standard="universal"\] \.wow-companion-tabs \[role="tab"\] \{ min-height:44px;/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-warrior-combat-step-content > p[^\{]*\{ font-size:1rem; line-height:1\.55; \}/, 'the shared Combat renderer has readable body text for all classes');
+  assert.match(portalStyles, /\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-warrior-overview-points li \{ font-size:1rem; line-height:1\.58; \}/, 'the shared Overview renderer uses the guide reading scale');
   assert.match(portalStyles, /@media\(max-width:760px\)[\s\S]*?\.wow-class-guide \.wow-warrior-gear-group \{ grid-template-columns:minmax\(0,1fr\); \}/);
   assert.match(portalStyles, /@media\(max-width:760px\)[\s\S]*?\.wow-class-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/);
 });
