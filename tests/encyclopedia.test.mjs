@@ -1823,9 +1823,9 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   assert.equal((page.match(/<h1\b/g) || []).length, 1);
   assert.equal((page.match(/data-shaman-spec-tab=/g) || []).length, 3);
   assert.equal((page.match(/data-companion-tab=/g) || []).length, 9);
-  assert.match(page, /class="wow-warrior-spec-card"/);
-  assert.equal((page.match(/class="wow-warrior-spec-card"/g) || []).length, 3);
-  assert.match(page, /id="shaman-specializations"[^>]*aria-labelledby="shaman-specializations-title"/);
+  assert.match(page, /class="wow-spec-card wow-warrior-spec-card"/);
+  assert.equal((page.match(/class="wow-spec-card wow-warrior-spec-card"/g) || []).length, 3);
+  assert.match(page, /id="shaman-specializations"[^>]*data-class-specializations[^>]*aria-labelledby="shaman-specializations-title"/);
   assert.match(page, /class="wow-warrior-section-heading"[\s\S]*?<h2 id="shaman-specializations-title">Specializations<\/h2>/);
   assert.match(page, /id="shaman-overview-title">A flexible caster, fighter and healer/);
   assert.match(page, /data-shaman-overview-tab="combat"/);
@@ -1923,7 +1923,7 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   assert.ok(panel.innerHTML.includes('Enhancement leveling · Level 39'));
   }
 
-  const shamanHero = page.match(/<header class="wow-warrior-header">[\s\S]*?<\/header>/)?.[0] || '';
+  const shamanHero = page.match(/<header class="wow-warrior-header"[^>]*>[\s\S]*?<\/header>/)?.[0] || '';
   assert.ok(shamanHero);
   assert.match(shamanHero, /class="wow-warrior-brand-art" src="assets\/images\/wow-forever\/wow-forever-banner\.png"/);
   assert.match(shamanHero, /class="wow-warrior-icon"[\s\S]*?src="assets\/images\/wow-forever\/icons\/class_shaman\.jpg"/);
@@ -1931,11 +1931,11 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   assert.match(shamanHero, /<h1 id="page-title" tabindex="-1">Shaman<\/h1>/);
   assert.match(shamanHero, /<dt>Roles<\/dt>/);
   assert.match(shamanHero, /<dt>Specializations<\/dt>/);
-  assert.match(shamanHero, /href="#shaman-specializations"/);
-  assert.match(shamanHero, /href="#shaman-specialization-guide"/);
+  assert.match(shamanHero, /data-class-guide-action="specializations"/);
+  assert.match(shamanHero, /data-class-guide-action="guide"/);
   assert.doesNotMatch(shamanHero, /class-card-shaman\.svg|wow-class-emblem-large|wow-shaman-hero-icon-panel/);
   const warriorPage = h.app.renderPage(h.app.readRoute('#game/world-of-warcraft/classes/warrior'));
-  const warriorHero = warriorPage.match(/<header class="wow-warrior-header">[\s\S]*?<\/header>/)?.[0] || '';
+  const warriorHero = warriorPage.match(/<header class="wow-warrior-header"[^>]*>[\s\S]*?<\/header>/)?.[0] || '';
   assert.ok(warriorHero);
   for (const sharedPart of ['wow-forever-banner.png', 'Class Guide · Level 1–60', 'wow-warrior-icon', 'wow-warrior-divider', 'wow-warrior-facts', 'wow-warrior-phase', 'wow-warrior-actions']) {
     assert.ok(warriorHero.includes(sharedPart) && shamanHero.includes(sharedPart), `${sharedPart} is shared between class heroes`);
@@ -1943,7 +1943,7 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   const shamanSpecializations = page.match(/<section class="wow-warrior-specializations"[\s\S]*?<\/section>/)?.[0] || '';
   const warriorSpecializations = warriorPage.match(/<section class="wow-warrior-specializations"[\s\S]*?<\/section>/)?.[0] || '';
   assert.ok(shamanSpecializations && warriorSpecializations);
-  assert.equal((shamanSpecializations.match(/class="wow-warrior-spec-card"/g) || []).length, 3);
+  assert.equal((shamanSpecializations.match(/class="wow-spec-card wow-warrior-spec-card"/g) || []).length, 3);
   assert.equal((warriorSpecializations.match(/wow-warrior-spec-card/g) || []).length, 3);
   assert.match(shamanSpecializations, /Elemental[\s\S]*Enhancement[\s\S]*Restoration/);
   assert.ok((await readFile(resolve(root, 'dist/assets/images/wow-forever/icons/class_shaman.jpg'))).length > 0);
@@ -5700,9 +5700,65 @@ test('leveling companion accepts reusable class-specific data and renders access
   assert.ok(gear.sections[0].text.includes(paladin.starterGuide.gear));
 });
 
+test('Warrior, Shaman and Mage share one hero and specialization-card structure', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const classSpecs = {
+    warrior: ['arms', 'fury', 'protection'],
+    shaman: ['elemental', 'enhancement', 'restoration'],
+    mage: ['arcane', 'fire', 'frost']
+  };
+  const pages = [];
+  for (const [classId, specs] of Object.entries(classSpecs)) for (const level of [15, 35, 60]) for (const specializationId of specs) {
+    const route = h.app.readRoute(`#game/world-of-warcraft/classes/${classId}`);
+    const page = module.renderWowPage(route, wowPack, String, wowArtwork, { currentLevel: level, classId, specializationId }, {}, wowClientData, wowGuidedData);
+    const hero = page.match(/<header class="wow-warrior-header" data-shared-class-hero>[\s\S]*?<\/header>/)?.[0] || '';
+    const section = page.match(/<section class="wow-warrior-specializations"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+    assert.ok(hero && section, `${classId} renders shared hero and specialization sections at level ${level}`);
+    assert.equal((hero.match(/data-class-guide-action=/g) || []).length, 2);
+    assert.match(hero, /data-class-guide-action="specializations"[^>]*>Choose a Specialization/);
+    assert.match(hero, /data-class-guide-action="guide"[^>]*>Open Class Guide/);
+    assert.equal((section.match(/class="wow-spec-card wow-warrior-spec-card"/g) || []).length, 3);
+    assert.equal((section.match(/data-class-specialization-tab/g) || []).length, 3);
+    assert.match(section, new RegExp(`aria-selected="true"[^>]*data-class-specialization-tab data-specialization-id="${specializationId}"`));
+    assert.match(section, /assets\/images\/wow-forever\/icons\//);
+    assert.match(page, new RegExp(`value="${level}"[^>]*data-companion-level-input`));
+    pages.push({ classId, hero, section });
+  }
+  for (const { hero, section } of pages) {
+    assert.match(hero, /class="wow-warrior-brand-art" src="assets\/images\/wow-forever\/wow-forever-banner\.png"/);
+    assert.match(hero, /class="wow-warrior-identity"/);
+    assert.match(hero, /<dt>Roles<\/dt>[\s\S]*?<dt>Specializations<\/dt>/);
+    assert.match(hero, /wow-class-description/);
+    assert.match(section, /class="wow-warrior-spec-grid" role="tablist"/);
+  }
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-spec-grid \{ display:grid; grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-spec-card\[aria-selected="true"\]/);
+  assert.doesNotMatch(portalStyles, /\.wow-shaman-guide \.wow-warrior-spec-(?:grid|card|role)/);
+  assert.match(portalStyles, /@media\(max-width:760px\)[\s\S]*?\.wow-class-guide \.wow-warrior-spec-grid \{ grid-template-columns:1fr; \}/);
+});
+
+test('shared class hero actions focus and scroll to the class-specific targets', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const handlers = {};
+  const visits = [];
+  const targets = new Map([
+    ['[data-class-specializations]', { focus: options => visits.push(['specializations-focus', options]), scrollIntoView: options => visits.push(['specializations-scroll', options]) }],
+    ['[data-class-guide-panel]', { focus: options => visits.push(['guide-focus', options]), scrollIntoView: options => visits.push(['guide-scroll', options]) }]
+  ]);
+  const guide = { querySelector: selector => targets.get(selector) || null };
+  const eventRoot = { dataset: {}, addEventListener: (type, handler) => { handlers[type] = handler; } };
+  module.initializeClassGuideActions(eventRoot);
+  for (const action of ['specializations', 'guide']) {
+    let prevented = false;
+    handlers.click({ target: { closest: selector => selector === '[data-class-guide-action]' ? { dataset: { classGuideAction: action }, closest: selector => selector === '.wow-class-guide' ? guide : null } : null }, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+  }
+  assert.deepEqual(visits.map(([name]) => name), ['specializations-focus', 'specializations-scroll', 'guide-focus', 'guide-scroll']);
+});
+
 test('Warrior guide keeps its header and opens the in-page specialization tabs directly', () => {
   const html = h.app.renderPage(h.app.readRoute('#game/world-of-warcraft/classes/warrior'));
-  const header = html.match(/<header class="wow-warrior-header">[\s\S]*?<\/header>/)?.[0];
+  const header = html.match(/<header class="wow-warrior-header"[^>]*>[\s\S]*?<\/header>/)?.[0];
   assert.ok(header);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(header, /<h1 id="page-title" tabindex="-1">Warrior<\/h1>/);
@@ -5779,7 +5835,7 @@ test('Warrior handbook preserves existing guide content and integrations', async
   const companionPosition = html.indexOf('class="wow-leveling-companion"');
   const handbookPosition = html.indexOf('class="wow-warrior-leveling-details"');
   assert.ok(specializationPosition < companionPosition && companionPosition < handbookPosition);
-  assert.match(html, /id="warrior-specialization-guide" role="tabpanel" aria-labelledby="warrior-spec-tab-arms"/);
+  assert.match(html, /id="warrior-specialization-guide" data-class-guide-panel role="tabpanel"[^>]*aria-labelledby="warrior-spec-tab-arms"/);
   assert.match(html, /<button[^>]*id="warrior-spec-tab-arms"[^>]*aria-selected="true"/);
   assert.ok(html.includes('Warrior Guide'));
   assert.ok(html.includes('Arms · Overview'));
@@ -5861,7 +5917,7 @@ test('Mage class route uses the shared guide shell, authentic icons, and all nin
     assert.equal((html.match(/data-mage-spec-tab=/g) || []).length, 3);
     assert.equal((html.match(/data-companion-tab=/g) || []).length, 9);
     assert.match(html, /class="wow-warrior-spec-grid"/);
-    assert.match(html, /class="wow-warrior-spec-card"/);
+    assert.match(html, /class="wow-spec-card wow-warrior-spec-card"/);
     assert.match(html, /Arcane spell damage/);
     assert.match(html, /Fire-based damage/);
     assert.match(html, /Frost damage and control/);
