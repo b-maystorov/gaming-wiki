@@ -1997,6 +1997,15 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-mage-companion .wow-warrior-leveling-upgrades p { margin:0; font-size:1rem; line-height:1.5; }
 .wow-mage-companion .wow-warrior-leveling-upgrades summary { min-height:40px; color:#e4c28f; font-weight:650; cursor:pointer; }
 
+/* Shared companion shell: keep the common controls and reading scale consistent across classes. */
+.wow-class-guide [data-guide-design-standard="universal"] .wow-companion-panel { color:#d3dee7; font-size:1rem; line-height:1.58; }
+.wow-class-guide [data-guide-design-standard="universal"] .wow-companion-panel > h3 { margin-bottom:.85rem; font-size:1.25rem; }
+.wow-class-guide [data-guide-design-standard="universal"] .wow-companion-tabs [role="tab"] { min-height:44px; padding:.45rem .75rem; font-size:.9rem; }
+.wow-class-guide [data-guide-design-standard="universal"] .wow-companion-controls label { font-size:.9rem; }
+.wow-class-guide [data-guide-design-standard="universal"] .wow-companion-controls select { min-height:44px; font-size:1rem; }
+.wow-class-guide [data-guide-design-standard="universal"] .wow-companion-level-stepper button { min-height:44px; font-size:.9rem; }
+.wow-class-guide [data-guide-design-standard="universal"] :is(.wow-guide-details > summary,.wow-warrior-gear-details > summary,.wow-warrior-profession-details summary) { min-height:44px; }
+
 @media(max-width:760px) {
   :is(.wow-shaman-companion,.wow-mage-companion) .wow-shaman-leveling .wow-warrior-level-zones { grid-template-columns:1fr; }
   :is(.wow-shaman-companion,.wow-mage-companion) .wow-shaman-leveling .wow-warrior-leveling-toolbar { align-items:stretch; flex-direction:column; }

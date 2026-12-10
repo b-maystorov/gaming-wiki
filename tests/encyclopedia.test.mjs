@@ -3753,6 +3753,32 @@ test('Warrior and Shaman use the same class-guide renderers at levels 15, 35 and
   assert.match(portalStyles, /\.wow-class-guide \.wow-warrior-dungeon-grid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
+test('Warrior, Shaman and Mage share one guide shell, control scale, and responsive card contracts', () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const classSpecs = {
+    warrior: ['arms', 'fury', 'protection'],
+    shaman: ['elemental', 'enhancement', 'restoration'],
+    mage: ['arcane', 'fire', 'frost']
+  };
+  for (const [classId, specializationIds] of Object.entries(classSpecs)) for (const level of [15, 35, 60]) for (const specializationId of specializationIds) {
+    const classRecord = wowPack.classes.find(record => record.id === classId);
+    const html = companion.renderLevelingCompanion({
+      classId, currentLevel: level, selectedSpecialization: specializationId,
+      guideData: { classRecord }, storage: { getItem: () => null }
+    });
+    assert.match(html, /class="wow-leveling-companion[^\"]*" data-guide-design-standard="universal"/);
+    assert.equal((html.match(/role="tab"/g) || []).length, 9, `${classId} has the same nine guide tabs`);
+    assert.match(html, new RegExp(`value="${level}"[^>]*data-companion-level-input`));
+    assert.match(html, /data-companion-level-step="-1"/);
+    assert.match(html, /data-companion-level-step="1"/);
+    assert.match(html, new RegExp(`value="${specializationId}" selected`));
+  }
+  assert.match(portalStyles, /\.wow-class-guide \[data-guide-design-standard="universal"\] \.wow-companion-panel \{ color:#d3dee7; font-size:1rem; line-height:1\.58; \}/);
+  assert.match(portalStyles, /\.wow-class-guide \[data-guide-design-standard="universal"\] \.wow-companion-tabs \[role="tab"\] \{ min-height:44px;/);
+  assert.match(portalStyles, /@media\(max-width:760px\)[\s\S]*?\.wow-class-guide \.wow-warrior-gear-group \{ grid-template-columns:minmax\(0,1fr\); \}/);
+  assert.match(portalStyles, /@media\(max-width:760px\)[\s\S]*?\.wow-class-guide \.wow-warrior-dungeon-grid \{ grid-template-columns:1fr; \}/);
+});
+
 test('Warrior leveling guide filters faction zones, updates by level, shows upcoming ranges, and handles missing data', () => {
   const companionModule = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const warrior = wowPack.classes.find(item => item.id === 'warrior');
