@@ -631,6 +631,39 @@
       "accessed": "2026-12-09"
     },
     {
+      "id": "icy-mage-arcane-stats",
+      "title": "Forever Arcane Mage Stat Priority",
+      "url": "https://www.icy-veins.com/wow-forever/arcane-mage-ranged-dps-pve-stat-priority",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-10",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific level-60 PvE starting order; hit references depend on target level, gear should be compared as a whole, and the guide recommends simulations as itemization evolves."
+    },
+    {
+      "id": "icy-mage-fire-stats",
+      "title": "Forever Fire Mage Stat Priority",
+      "url": "https://www.icy-veins.com/wow-forever/fire-mage-ranged-dps-pve-stat-priority",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-10",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific level-60 PvE starting order; hit references depend on target level, and the guide notes that mana use and scarce haste affect gear choices."
+    },
+    {
+      "id": "icy-mage-frost-stats",
+      "title": "Forever Frost Mage Stat Priority",
+      "url": "https://www.icy-veins.com/wow-forever/frost-mage-ranged-dps-pve-stat-priority",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-10",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific level-60 order is provisional; the guide says it relies partly on earlier Classic/Era theorycraft and limited Forever beta experience. Hit depends on target level."
+    },
+    {
       "id": "icy-mage-class-quests",
       "title": "Mage Class Quests Guide",
       "url": "https://www.icy-veins.com/wow-forever/mage-class-quests",
@@ -2025,7 +2058,334 @@
           }
         ]
       }
-    },
+    ,
+      "statsGuide": {
+        "className": "Mage",
+        "sourceIds": [
+          "foreverdb-stats",
+          "icy-mage-leveling",
+          "icy-mage-fire-leveling",
+          "icy-mage-frost-leveling",
+          "icy-mage-arcane-stats",
+          "icy-mage-fire-stats",
+          "icy-mage-frost-stats"
+        ],
+        "attributes": [
+          {
+            "id": "spell-power",
+            "name": "Spell Power / School Damage",
+            "summary": "Increases spell damage according to each spell’s coefficient. Items may add general spell damage or damage for one school.",
+            "when": "A core damage stat throughout leveling and in the level-60 PvE guides. Compare the complete item and the spells you use.",
+            "whenBySpecialization": {
+              "arcane": "A leading damage stat in the sourced guide; Arcane, Fire and Frost can also benefit from matching school-damage bonuses.",
+              "fire": "A leading damage stat in the sourced guide; Arcane, Fire and Frost can also benefit from matching school-damage bonuses.",
+              "frost": "A leading damage stat in the sourced guide; Arcane, Fire and Frost can also benefit from matching school-damage bonuses."
+            },
+            "sourceIds": [
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "id": "hit-chance",
+            "name": "Hit Chance",
+            "summary": "Reduces the chance for damaging spells to miss. The required amount changes with the target’s level.",
+            "when": "More relevant against higher-level targets. At level 60, the cited 17% reference is for a level-63 raid boss; it is not a universal leveling target or requirement for every encounter.",
+            "whenBySpecialization": {
+              "arcane": "Use target-specific context at level 60. While leveling, favor reliable upgrades and do not chase a raid-boss figure against ordinary enemies.",
+              "fire": "Use target-specific context at level 60. While leveling, favor reliable upgrades and do not chase a raid-boss figure against ordinary enemies.",
+              "frost": "Use target-specific context at level 60. While leveling, favor reliable upgrades and do not chase a raid-boss figure against ordinary enemies."
+            },
+            "sourceIds": [
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "id": "critical-strike",
+            "name": "Critical Strike",
+            "summary": "Increases the chance for damaging spells to critically strike.",
+            "when": "A useful damage stat throughout leveling; the level-60 guides rank it after Spell Power and target-appropriate Hit.",
+            "whenBySpecialization": {
+              "arcane": "Arcane talents can increase spell critical damage, making crit useful alongside Spell Power; its value still depends on the selected build.",
+              "fire": "Fire talents interact with spell criticals through effects such as Heating Up and Ignite, so crit has a clear Fire damage role.",
+              "frost": "Frost talents and frozen-target interactions can increase the value of spell crit; retain enough Mana to use the damage rotation."
+            },
+            "sourceIds": [
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "id": "intellect",
+            "name": "Intellect",
+            "summary": "Increases maximum Mana and spell critical chance. Forever’s Mage guides also describe Intellect scaling in some talent builds.",
+            "when": "Useful while leveling for a larger Mana pool; the endgame profiles keep it in consideration after direct damage stats.",
+            "whenBySpecialization": {
+              "arcane": "Especially relevant to Mana-limited leveling, and the Arcane guide describes additional Intellect scaling when its Arcane Blast talent is used.",
+              "fire": "Adds Mana and spell crit; Fire leveling places it after Spell Power and Critical Strike in the cited guide.",
+              "frost": "Adds Mana and spell crit; compare it with Spirit and MP5 when repeated casts cause downtime."
+            },
+            "sourceIds": [
+              "foreverdb-stats",
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "id": "spirit",
+            "name": "Spirit",
+            "summary": "Supports Health and Mana regeneration. Mana regeneration from Spirit is affected by casting and relevant Mage talents or armor.",
+            "when": "Helpful for recovering between pulls and for sustained Mana needs. Its in-combat value depends on the abilities and talents actually used.",
+            "whenBySpecialization": {
+              "arcane": "Arcane’s Meditation and Mage Armor can support Spirit-based Mana regeneration when the character has those tools; the leveling guide gives Spirit a high practical role.",
+              "fire": "The leveling guide values Spirit for recovery. In-combat regeneration depends on having the relevant Arcane talent and Mage Armor, not on specialization name alone.",
+              "frost": "Useful for recovery between casts and pulls; the Frost guide asks players to balance Spirit against other Mana support."
+            },
+            "sourceIds": [
+              "foreverdb-stats",
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "id": "mp5",
+            "name": "Mana per 5 (MP5)",
+            "summary": "Restores a steady amount of Mana every five seconds, including while casting.",
+            "when": "A sustained-casting option in the level-60 guides. Compare it with Intellect and Spirit rather than treating it as a universal leveling priority.",
+            "whenBySpecialization": {
+              "arcane": "Can support longer casts or encounters; how much to value it depends on Mana costs, regeneration talents and available gear.",
+              "fire": "Can support longer casts or encounters; how much to value it depends on Mana costs, regeneration talents and available gear.",
+              "frost": "Can support longer casts or encounters; how much to value it depends on Mana costs, regeneration talents and available gear."
+            },
+            "sourceIds": [
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "id": "haste",
+            "name": "Haste",
+            "summary": "Reduces spell cast times and the global cooldown where the stat applies.",
+            "when": "The Forever Mage guides describe Haste as scarce; faster casting can also spend Mana more quickly. It is not in the cited stat-priority orders.",
+            "whenBySpecialization": {
+              "arcane": "Consider it when it appears on a useful complete item, but the cited guides do not rank it above their listed priorities.",
+              "fire": "Consider it when it appears on a useful complete item, but the cited guides do not rank it above their listed priorities.",
+              "frost": "Consider it when it appears on a useful complete item, but the cited guides do not rank it above their listed priorities."
+            },
+            "sourceIds": [
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "id": "stamina",
+            "name": "Stamina",
+            "summary": "Increases maximum Health and helps survive incoming damage.",
+            "when": "A practical defensive stat when solo pulls or dungeon mechanics threaten survival; the leveling guides do not recommend sacrificing core damage stats for it by default.",
+            "whenBySpecialization": {
+              "arcane": "Use enough to stay alive for the content you are doing; no universal Mage Stamina target is verified.",
+              "fire": "Use enough to stay alive for the content you are doing; no universal Mage Stamina target is verified.",
+              "frost": "Use enough to stay alive for the content you are doing; no universal Mage Stamina target is verified."
+            },
+            "sourceIds": [
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling"
+            ]
+          }
+        ],
+        "priorities": {
+          "arcane": {
+            "leveling": {
+              "label": "Arcane · Leveling priorities (1–59)",
+              "items": [
+                "Spell Power",
+                "Intellect",
+                "Spirit",
+                "Critical Strike",
+                "Stamina"
+              ],
+              "note": "This follows the Arcane Forever leveling guide. It does not publish separate stat weights for levels 1–20, 21–40 or 41–59; use it as an upgrade order while Mana and gear availability change.",
+              "sourceIds": [
+                "icy-mage-leveling"
+              ]
+            },
+            "level60": {
+              "label": "Arcane · Level 60 PvE starting order",
+              "items": [
+                "Hit Chance",
+                "Spell Power / Arcane Damage",
+                "Critical Strike",
+                "Intellect",
+                "Spirit",
+                "MP5"
+              ],
+              "note": "A sourced starting priority, not numerical weights. Compare whole items and your actual target; use current simulations or logs where available.",
+              "sourceIds": [
+                "icy-mage-arcane-stats"
+              ],
+              "thresholdNote": "The guide’s 17% Hit reference applies to level-63 raid bosses. Required Hit changes with target level; do not treat this as a universal level-60 or leveling cap."
+            }
+          },
+          "fire": {
+            "leveling": {
+              "label": "Fire · Leveling priorities (1–59)",
+              "items": [
+                "Spell Power",
+                "Critical Strike",
+                "Intellect",
+                "Spirit",
+                "Stamina"
+              ],
+              "note": "This follows the Fire Forever leveling guide. It does not publish separate stat weights for levels 1–20, 21–40 or 41–59; gear with useful critical chance can support Fire’s critical-hit talents.",
+              "sourceIds": [
+                "icy-mage-fire-leveling"
+              ]
+            },
+            "level60": {
+              "label": "Fire · Level 60 PvE starting order",
+              "items": [
+                "Hit Chance",
+                "Spell Power / Fire Damage",
+                "Critical Strike",
+                "Intellect",
+                "Spirit",
+                "MP5"
+              ],
+              "note": "A sourced starting priority, not numerical weights. Fire’s critical-hit interactions matter, while Mana costs and scarce Haste still affect complete-item choices.",
+              "sourceIds": [
+                "icy-mage-fire-stats"
+              ],
+              "thresholdNote": "The guide’s 17% Hit reference applies to level-63 raid bosses. Required Hit changes with target level; do not treat this as a universal level-60 or leveling cap."
+            }
+          },
+          "frost": {
+            "leveling": {
+              "label": "Frost · Leveling gear options (1–59)",
+              "items": [
+                "Spell Power / Frost Damage",
+                "Intellect",
+                "Spirit",
+                "MP5",
+                "Stamina"
+              ],
+              "note": "The Frost leveling guide says to favor spell damage and Mana support as gear is replaced often, but does not publish a strict ranked order or band-specific weights. Intellect, Spirit and MP5 are comparison options from its level-60 stat discussion; Stamina is defensive when survival needs it.",
+              "sourceIds": [
+                "icy-mage-frost-leveling"
+              ],
+              "ranked": false,
+              "legend": "Leveling options · no verified ranking"
+            },
+            "level60": {
+              "label": "Frost · Level 60 PvE guide order (provisional)",
+              "items": [
+                "Hit Chance",
+                "Spell Power / Frost Damage",
+                "Critical Strike",
+                "Intellect",
+                "MP5",
+                "Spirit"
+              ],
+              "note": "This ordering is published by the Forever Frost guide, but that page cautions that its endgame view relies partly on earlier Classic/Era theorycraft and limited Forever beta experience. Treat it as provisional, not verified weights.",
+              "sourceIds": [
+                "icy-mage-frost-stats"
+              ],
+              "ranked": false,
+              "thresholdNote": "The guide’s 17% Hit reference applies to level-63 raid bosses. Required Hit changes with target level; do not treat this as a universal level-60 or leveling cap.",
+              "legend": "Provisional guide order · not verified in-game"
+            }
+          }
+        },
+        "explanations": [
+          {
+            "title": "Spell damage follows the spells you cast",
+            "text": "Spell Power and matching school-damage bonuses improve damaging spells according to their spell coefficients. Compare complete items and the damage schools your selected specialization actually uses; do not assume one point has the same value for every spell.",
+            "sourceIds": [
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "title": "Mana stats solve different problems",
+            "text": "Intellect increases the Mana pool, Spirit supports regeneration, and MP5 restores Mana while casting. Arcane and Fire builds can gain in-combat Spirit regeneration from specific talents and Mage Armor; that benefit requires those tools and should not be assumed for every character.",
+            "sourceIds": [
+              "foreverdb-stats",
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "title": "Critical Strike is specialization-sensitive",
+            "text": "Fire uses critical hits in its talent interactions, while Arcane and Frost talents also change how spell criticals matter. The profiles explain the guide-backed roles without assigning a numerical value or assuming a specific talent build.",
+            "sourceIds": [
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "title": "Hit Chance depends on the target",
+            "text": "A spell that misses deals no damage, but the amount of Hit useful to a level-60 character depends on the enemy level. The 17% figure in the level-60 sources is a level-63 raid-boss reference, not a goal for ordinary leveling or every dungeon target.",
+            "sourceIds": [
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          },
+          {
+            "title": "Leveling and endgame gear have different evidence",
+            "text": "Leveling guides focus on practical damage, Mana and survival while gear is replaced often. Level-60 guides give PvE starting orders; the Frost guide marks its endgame direction as provisional. None of these profiles are numerical stat weights.",
+            "sourceIds": [
+              "icy-mage-leveling",
+              "icy-mage-fire-leveling",
+              "icy-mage-frost-leveling",
+              "icy-mage-arcane-stats",
+              "icy-mage-fire-stats",
+              "icy-mage-frost-stats"
+            ]
+          }
+        ],
+        "upgradeAdvice": "Use the selected specialization and level-band profile above. During leveling, compare Spell Power, the specialization’s damage and Mana needs, and enough Health for safe play. At level 60, treat Hit according to target level and use complete-item comparisons; the Frost endgame order remains provisional. No numerical stat weights are provided here.",
+        "upgradeSourceIds": [
+          "icy-mage-leveling",
+          "icy-mage-fire-leveling",
+          "icy-mage-frost-leveling",
+          "icy-mage-arcane-stats",
+          "icy-mage-fire-stats",
+          "icy-mage-frost-stats"
+        ]
+      }},
     {
       "id": "warlock",
       "name": "Warlock",

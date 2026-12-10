@@ -3623,6 +3623,77 @@ test('Shaman Stats update specialization and level, explain stats, use dedicated
   assert.ok(guideData.classRecord.statsGuide.priorities.elemental.leveling.items.length > 0, 'specialization switching reads each independent profile');
 });
 
+test('Mage Stats use source-backed leveling bands and level-60 priorities in the shared renderer', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const mage = wowPack.classes.find(item => item.id === 'mage');
+  const guideData = { classRecord: mage, sources: wowPack.sources };
+  const render = (level, specializationId) => module.renderLevelingCompanion({
+    classId: 'mage', currentLevel: level, selectedSpecialization: specializationId, guideData,
+    storage: { getItem: () => JSON.stringify({ level, specializationId, faction: 'Alliance', tab: 'stats' }) }
+  });
+  const labels = html => {
+    const ranked = [...html.matchAll(/class="wow-stat-priority-label">([^<]+)/g)].map(match => match[1]);
+    if (ranked.length) return ranked;
+    const options = html.match(/class="wow-stat-priority-group"><h4>[^<]+<\/h4><ul>(.*?)<\/ul>/)?.[1] || '';
+    return [...options.matchAll(/<li>([^<]+)/g)].map(match => match[1]);
+  };
+  const expectedLeveling = {
+    arcane: ['Spell Power', 'Intellect', 'Spirit', 'Critical Strike', 'Stamina'],
+    fire: ['Spell Power', 'Critical Strike', 'Intellect', 'Spirit', 'Stamina'],
+    frost: ['Spell Power / Frost Damage', 'Intellect', 'Spirit', 'MP5', 'Stamina']
+  };
+  const expectedLevel60 = {
+    arcane: ['Hit Chance', 'Spell Power / Arcane Damage', 'Critical Strike', 'Intellect', 'Spirit', 'MP5'],
+    fire: ['Hit Chance', 'Spell Power / Fire Damage', 'Critical Strike', 'Intellect', 'Spirit', 'MP5'],
+    frost: ['Hit Chance', 'Spell Power / Frost Damage', 'Critical Strike', 'Intellect', 'MP5', 'Spirit']
+  };
+  const bandNames = { 15: '1–20', 35: '21–40', 50: '41–59' };
+  for (const specializationId of ['arcane', 'fire', 'frost']) {
+    for (const level of [15, 35, 50]) {
+      const html = render(level, specializationId);
+      assert.match(html, new RegExp(`data-stats-specialization="${specializationId}" data-stats-level="${level}"`));
+      assert.ok(html.includes(`${specializationId[0].toUpperCase()}${specializationId.slice(1)} · ${specializationId === 'frost' ? 'Leveling gear options' : 'Leveling priorities'} (${bandNames[level]})`));
+      assert.deepEqual(labels(html), expectedLeveling[specializationId], `${specializationId} leveling options at ${level}`);
+      assert.match(html, /What should I upgrade next\?/);
+      assert.match(html, /When it matters:/);
+      assert.match(html, /Mechanics &amp; context/);
+      assert.match(html, /no verified ranking|Bars show ordering, not numerical stat weights/i);
+    }
+    const level60 = render(60, specializationId);
+    assert.match(level60, new RegExp(`data-stats-specialization="${specializationId}" data-stats-level="60"`));
+    assert.deepEqual(labels(level60), expectedLevel60[specializationId], `${specializationId} level-60 order`);
+    assert.match(level60, /The guide’s 17% Hit reference applies to level-63 raid bosses/);
+    assert.match(level60, /Mage attributes/);
+    assert.equal((level60.match(/class="wow-stat-row"/g) || []).length, 8);
+  }
+
+  const arcane = render(35, 'arcane');
+  const fire = render(35, 'fire');
+  const frost = render(35, 'frost');
+  assert.match(arcane, /Arcane’s Meditation and Mage Armor can support Spirit-based Mana regeneration/);
+  assert.match(fire, /Fire talents interact with spell criticals through effects such as Heating Up and Ignite/);
+  assert.match(frost, /Frost talents and frozen-target interactions can increase the value of spell crit/);
+  assert.match(frost, /Leveling options · no verified ranking/);
+  assert.doesNotMatch(frost, /class="wow-stat-priority-rank"/);
+  const frost60 = render(60, 'frost');
+  assert.match(frost60, /Provisional guide order · not verified in-game/);
+  assert.match(frost60, /Frost endgame order remains provisional/);
+  assert.doesNotMatch(frost60, /class="wow-stat-priority-rank"/);
+
+  const statIds = mage.statsGuide.attributes.map(stat => stat.id);
+  assert.deepEqual(statIds, ['spell-power', 'hit-chance', 'critical-strike', 'intellect', 'spirit', 'mp5', 'haste', 'stamina']);
+  for (const stat of mage.statsGuide.attributes) {
+    assert.ok(stat.summary && stat.sourceIds?.length, `${stat.name} has an explanation and source`);
+    assert.ok(stat.whenBySpecialization?.arcane && stat.whenBySpecialization?.fire && stat.whenBySpecialization?.frost, `${stat.name} explains spec relevance`);
+    assert.ok(stat.sourceIds.every(id => wowPack.sources.some(source => source.id === id)), `${stat.name} sources resolve`);
+  }
+  for (const id of statIds) assert.match(render(60, 'arcane'), new RegExp(`class="wow-stat-symbol is-${id}"`));
+  assert.ok(mage.statsGuide.sourceIds.every(id => wowPack.sources.some(source => source.id === id)));
+  assert.ok(mage.statsGuide.upgradeSourceIds.every(id => wowPack.sources.some(source => source.id === id)));
+  assert.doesNotMatch(render(15, 'arcane'), /foreverdb\.net\/stats|Source ↗/);
+  assert.match(render(15, 'arcane'), /Arcane · Stats &amp; Attributes · Level 15/);
+});
+
 test('Warrior profession guidance uses loaded Forever records and explains when that data is missing', () => {
   const companionModule = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const warrior = wowPack.classes.find(item => item.id === 'warrior');

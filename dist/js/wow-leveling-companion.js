@@ -955,7 +955,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
   }
   if (state.tab === 'stats' && classRecord.statsGuide) {
     const priorityRecord = classRecord.statsGuide.priorities?.[state.specializationId];
-    const profile = classRecord.id === 'shaman'
+    const profile = ['shaman', 'mage'].includes(classRecord.id)
       ? (() => {
         const selected = priorityRecord?.[state.level >= 60 ? 'level60' : 'leveling'];
         if (!selected || state.level >= 60) return selected;
@@ -1565,6 +1565,7 @@ Object.assign(WARRIOR_STAT_SYMBOLS, {
   intellect: '<path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3Z"/><path d="M9 22h6M9 19h6M9 10a3 3 0 0 1 3-3"/>',
   spirit: '<path d="M12 22c4-4 6-7 6-11a6 6 0 0 0-12 0c0 4 2 7 6 11Z"/><path d="M12 17c-2-2-2-4 0-6 2 2 2 4 0 6Z"/>',
   mp5: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M8 2h8"/>',
+  haste: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2M4 4l2 2M20 4l-2 2"/>',
   'weapon-speed': '<path d="m14 4 6-2 2 2-2 6-3-3-9 9-2-2 9-9-1-1Z"/><circle cx="6" cy="18" r="4"/><path d="M6 16v2l1 1"/>'
 });
 
@@ -1590,9 +1591,12 @@ function renderStatsGuide(statsGuide, priority, escapeHtml) {
         ? renderGroup({ label: priority.label, items: priority.items, ranked: false })
         : renderPriority(priority.label, priority.items)
     : `${renderPriority('Threat & damage', priority.offense || [])}${renderPriority('Survival', priority.defense || [])}`;
-  const rows = (statsGuide.attributes || []).map(stat => `<li class="wow-stat-row" data-stat-id="${escapeHtml(stat.id)}">${renderWarriorStatSymbol(stat.id)}<strong>${escapeHtml(stat.name)}</strong><span><span>${escapeHtml(stat.summary)}</span>${stat.when ? `<small><strong>When it matters:</strong> ${escapeHtml(stat.when)}</small>` : ''}</span></li>`).join('');
+  const rows = (statsGuide.attributes || []).map(stat => {
+    const when = stat.whenBySpecialization?.[priority.id] || stat.when;
+    return `<li class="wow-stat-row" data-stat-id="${escapeHtml(stat.id)}">${renderWarriorStatSymbol(stat.id)}<strong>${escapeHtml(stat.name)}</strong><span><span>${escapeHtml(stat.summary)}</span>${when ? `<small><strong>When it matters:</strong> ${escapeHtml(when)}</small>` : ''}</span></li>`;
+  }).join('');
   const explanations = (statsGuide.explanations || []).map(item => `<details class="wow-stat-explanation"><summary>${escapeHtml(item.title)}</summary><p>${escapeHtml(item.text)}</p></details>`).join('');
-  const priorityLegend = priority.ranked === false ? 'Leveling stat options · no verified ranking' : 'Bars show ordering, not numerical stat weights.';
+  const priorityLegend = priority.legend || (priority.ranked === false ? 'Leveling stat options · no verified ranking' : 'Bars show ordering, not numerical stat weights.');
   return `<div class="wow-stats-guide" data-stats-specialization="${escapeHtml(priority.id || '')}" data-stats-level="${Number(priority.level) || 60}"><section class="wow-stat-priority"><div class="wow-stat-section-heading"><h4>${escapeHtml(priority.label || 'Specialization priority')}</h4><span>Level ${Number(priority.level) || 60} · ${priorityLegend}</span></div>${priority.note ? `<p class="wow-stat-priority-note">${escapeHtml(priority.note)}</p>` : ''}${priority.thresholdNote ? `<p class="wow-stat-threshold-note">${escapeHtml(priority.thresholdNote)}</p>` : ''}<div class="wow-stat-priority-groups">${priorities}</div></section><section class="wow-stat-attributes"><h4>${escapeHtml(statsGuide.className || 'Warrior')} attributes</h4><ul class="wow-stat-rows">${rows}</ul></section><section class="wow-stat-explanations"><h4>Mechanics &amp; context</h4>${explanations}</section><section class="wow-stat-upgrade"><h4>What should I upgrade next?</h4><p>${escapeHtml(statsGuide.upgradeAdvice || 'No upgrade advice is recorded.')}</p></section></div>`;
 }
 
