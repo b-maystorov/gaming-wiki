@@ -563,7 +563,50 @@
       "accessed": "2026-12-08",
       "confidence": "high",
       "license": "CC BY 4.0",
-      "status": "The project artwork catalog maps verified client icon tokens to local game-icon files. Mage combat cards use mapped assets from this catalog."
+      "status": "The project artwork catalog maps client icon tokens to local game-icon files. Mage and Paladin combat cards use local mapped assets; unverified Paladin spell-to-icon matches are displayed as unknown."
+    },
+    {
+      "id": "talentsforever-client-data",
+      "title": "Talents Forever Paladin client spellbook and descriptions",
+      "url": "https://talentsforever.com/data.json",
+      "publisher": "Talents Forever",
+      "gameVersion": "World of Warcraft: Forever · client build 1.60.1.70755",
+      "accessed": "2026-12-11",
+      "confidence": "high",
+      "license": "CC BY 4.0",
+      "status": "Paladin learned levels, ranks, effects and Mana values are read from the local client-data snapshot."
+    },
+    {
+      "id": "wowhead-paladin-holy-rotation",
+      "title": "Holy Paladin Healer Rotation and Cooldowns — WoW: Forever",
+      "url": "https://www.wowhead.com/forever/guide/classes/paladin/holy/rotation-cooldowns-pve-healer",
+      "publisher": "Wowhead",
+      "accessed": "2026-12-11",
+      "confidence": "medium",
+      "gameVersion": "World of Warcraft: Forever",
+      "status": "Forever-specific Holy healing recommendations; ability availability and ranks come from the client snapshot."
+    },
+    {
+      "id": "wowhead-paladin-protection-rotation",
+      "title": "Protection Paladin Tank Rotation and Cooldowns — WoW: Forever",
+      "url": "https://www.wowhead.com/forever/guide/classes/paladin/protection/rotation-cooldowns-pve-tank",
+      "publisher": "Wowhead",
+      "updatedDate": "2026-11-02",
+      "accessed": "2026-12-11",
+      "confidence": "medium",
+      "gameVersion": "World of Warcraft: Forever",
+      "status": "Forever-specific Protection priorities, threat and Mana recommendations."
+    },
+    {
+      "id": "outpost-paladin-retribution-rotation",
+      "title": "WoW Forever Paladin DPS Rotation: Judgement, Seals and Holy Strike",
+      "url": "https://wofwforever.com/en/guides/wow-forever-paladin-dps-rotation/",
+      "publisher": "WoW Forever Outpost",
+      "updatedDate": "2026-12-09",
+      "accessed": "2026-12-11",
+      "confidence": "medium",
+      "gameVersion": "World of Warcraft: Forever",
+      "status": "Forever-specific Retribution level-60 rotation with a separately stated, limited leveling recommendation. Talent-specific seal swapping is not inferred by this guide."
     },
     {
       "id": "timesaver-mage-arcane-gear",
@@ -6032,5 +6075,116 @@
         "itemId": "19426"
       }
     ]
+  },
+  "paladinCombat": {
+    "sourceIds": ["wowhead-paladin-holy-rotation", "wowhead-paladin-protection-rotation", "outpost-paladin-retribution-rotation", "talentsforever-client-data", "wowforever-client-icons"],
+    "abilityIcons": {
+      "Holy Light": "spell_holy_holybolt", "Holy Shock": "spell_holy_searinglight",
+      "Seal of Fury": "spell_holy_sealoffury", "Holy Strike": "classicon_paladin",
+      "Consecration": "spell_holy_innerfire", "Holy Shield": "spell_holy_blessingofprotection", "Righteous Fury": "spell_holy_righteousfury",
+      "Lay on Hands": "spell_holy_layonhands", "Divine Shield": "spell_holy_divineintervention",
+      "Exorcism": "spell_holy_excorcism_02", "Purify": "spell_holy_purify", "Cleanse": "spell_holy_purify",
+      "Blessing of Protection": "spell_holy_blessingofprotection"
+    },
+    "specializations": {
+      "holy": {
+        "note": "Healing priorities, not a damage rotation. Spell unlocks and rank labels come from the Forever client snapshot.",
+        "manaAdvice": "Use Flash of Light for routine healing and Holy Light when more healing is needed. Reserve Holy Shock and Light's Vigil for urgent or group damage; their exact costs appear in the client tooltip.",
+        "sections": {
+          "singleTarget": [
+            {"ability":"Flash of Light","when":"Use for efficient routine single-target healing."},
+            {"ability":"Holy Light","when":"Use when the target needs a larger heal and can be kept safe during the cast."},
+            {"ability":"Holy Shock","when":"Use for an urgent heal or when movement prevents a cast-time heal."},
+            {"ability":"Divine Favor","when":"Pair with a needed Flash of Light, Holy Light, or Holy Shock for its guaranteed critical effect."},
+            {"ability":"Lay on Hands","when":"Emergency heal when other healing cannot prevent a death; it drains remaining Mana."}
+          ],
+          "multipleTargets": [
+            {"ability":"Light's Vigil","when":"Prepare on an ally before group damage, then trigger with Holy Shock on that ally."},
+            {"ability":"Holy Shock","when":"Trigger the prepared Light's Vigil on the marked ally when several party members need healing."}
+          ],
+          "defensiveUtility": [
+            {"ability":"Blessing of Protection","when":"Protect an ally from physical attacks during an emergency; the target cannot use physical abilities."},
+            {"ability":"Blessing of Freedom","when":"Remove movement impairment from an ally when movement matters."},
+            {"ability":"Purify","when":"Remove a poison or disease from an ally."},
+            {"ability":"Cleanse","when":"Remove poison, disease, and magic effects from an ally."}
+          ],
+          "beforeFight": [
+            {"ability":"Oath of Light","when":"Place on the ally you expect to heal most before sustained healing; verify its level unlock in the spell list."},
+            {"ability":"Blessing of Wisdom","when":"Apply the appropriate Blessing before combat when the group needs Mana regeneration."}
+          ],
+          "manaManagement": [
+            {"ability":"Seal of Wisdom","when":"Use melee hits to support Mana recovery when safe and when healing pressure permits."},
+            {"ability":"Flash of Light","when":"Favor for routine healing efficiency; avoid spending on overhealing."}
+          ]
+        }
+      },
+      "protection": {
+        "note":"Protection priorities follow the WoW: Forever tank rotation. Holy Shield is recommended only when available in your character's spell records; talent-dependent access is not assumed.",
+        "manaAdvice":"Do not cast Consecration automatically on cooldown when Mana is tight. Maintain Seal of Fury while actively tanking; Seal of Wisdom is a situational group Mana support option.",
+        "sections": {
+          "singleTarget": [
+            {"ability":"Seal of Fury","when":"Maintain while actively tanking; its Judgement taunts in Forever."},
+            {"ability":"Judgement","when":"Use to generate threat and taunt with Seal of Fury active."},
+            {"ability":"Holy Shield","when":"Use when available to improve blocking and add Holy threat from blocks."},
+            {"ability":"Holy Strike","when":"Use on cooldown for damage and threat."},
+            {"ability":"Consecration","when":"Use if Mana allows; reduce its priority when conserving Mana."},
+            {"ability":"Exorcism","when":"Use against Undead or Demon targets."}
+          ],
+          "multipleTargets": [
+            {"ability":"Consecration","when":"Use for area threat when tanking several enemies, subject to Mana."},
+            {"ability":"Holy Shield","when":"Use when available while tanking multiple attackers."},
+            {"ability":"Seal of Fury","when":"Maintain on the primary target while actively tanking."},
+            {"ability":"Judgement","when":"Use on a priority target to taunt it to you with Seal of Fury active."},
+            {"ability":"Holy Strike","when":"Use on targets needing additional threat."}
+          ],
+          "defensiveUtility": [
+            {"ability":"Divine Shield","when":"Use only for an emergency immunity or mechanic; it reduces your damage dealt."},
+            {"ability":"Lay on Hands","when":"Emergency heal on yourself or an ally; it drains remaining Mana."},
+            {"ability":"Blessing of Protection","when":"Protect an ally from physical attacks if threat or incoming damage requires it."},
+            {"ability":"Cleanse","when":"Remove poison, disease, and magic effects from an ally."}
+          ],
+          "beforeFight": [
+            {"ability":"Righteous Fury","when":"Activate before tanking to increase threat from all sources and Holy attacks."},
+            {"ability":"Seal of Fury","when":"Activate before the pull when assigned as the active tank."}
+          ],
+          "manaManagement": [
+            {"ability":"Consecration","when":"Deprioritize when Mana is becoming limiting."},
+            {"ability":"Seal of Wisdom","when":"Use when Mana recovery is more valuable than the active tank Seal and threat taunt."}
+          ]
+        }
+      },
+      "retribution": {
+        "note":"Retribution uses the Forever-specific melee priority. The Unsealed Wrath seal swap is omitted because this guide does not inspect the selected talent allocation.",
+        "manaAdvice":"When Mana is low, drop Consecration first. Maintain your selected Seal and use Judgement and Holy Strike when ready; spell costs are shown from client records.",
+        "sections": {
+          "singleTarget": [
+            {"ability":"Seal of Righteousness","when":"Use as the melee damage Seal before Seal of Command becomes available."},
+            {"ability":"Seal of Command","when":"Maintain after it becomes available; refresh when its 30-second effect expires."},
+            {"ability":"Judgement","when":"Use on cooldown; WoW: Forever Judgement does not consume your Seal."},
+            {"ability":"Holy Strike","when":"Use on cooldown as the baseline instant melee strike."},
+            {"ability":"Hammer of Wrath","when":"Use only when the target is at or below 20% health."},
+            {"ability":"Exorcism","when":"Use against Undead or Demon targets."}
+          ],
+          "multipleTargets": [
+            {"ability":"Consecration","when":"Use when several enemies will remain in the area and Mana permits."},
+            {"ability":"Holy Wrath","when":"Use against nearby Undead or Demons when available."},
+            {"ability":"Holy Strike","when":"Use on cooldown against the current priority target."}
+          ],
+          "defensiveUtility": [
+            {"ability":"Hammer of Justice","when":"Stun a dangerous target to interrupt its actions or create space."},
+            {"ability":"Divine Shield","when":"Use for emergency immunity; damage dealt is reduced while active."},
+            {"ability":"Lay on Hands","when":"Emergency heal when other recovery is insufficient; it drains remaining Mana."}
+          ],
+          "beforeFight": [
+            {"ability":"Seal of Righteousness","when":"Apply before the target engages when this is your currently available damage Seal."},
+            {"ability":"Seal of Command","when":"Apply before combat once learned and chosen for your build."}
+          ],
+          "manaManagement": [
+            {"ability":"Consecration","when":"Drop first when Mana is running low."},
+            {"ability":"Seal of Wisdom","when":"Use when Mana recovery is needed and the damage Seal can be exchanged."}
+          ]
+        }
+      }
+    }
   }
 }
