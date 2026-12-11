@@ -1179,7 +1179,9 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       notices: treeData.tree
         ? (treeData.recommended?.valid ? [] : [treeData.availabilityReason || 'Automatic talent allocation is unavailable for this specialization.'])
         : [treeData.availabilityReason || 'Talent tree data coming soon for this specialization.'],
-      note: 'Talent points start at level 10 and exclude Talented Legacy bonus points.'
+      note: classRecord.id === 'paladin' && treeData.recommended?.valid && treeData.build
+        ? `Talent points start at level 10 and exclude Talented Legacy bonus points. Gold highlights show the source-supported proposed order from ${treeData.build.sourceTitle || 'the linked Paladin guide'}; the publisher identifies it as editorial and not in-game tested.`
+        : 'Talent points start at level 10 and exclude Talented Legacy bonus points.'
     };
   }
 
