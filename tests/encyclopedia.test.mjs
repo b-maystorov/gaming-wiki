@@ -5083,6 +5083,66 @@ test('Mage leveling shares zone, dungeon and checklist renderers across specs, l
   assert.deepEqual(JSON.parse(storage.getItem(module.MAGE_CHECKLIST_STORAGE_KEY)), [taskId]);
 });
 
+test('Paladin leveling filters shared zones and quests by level and faction, switches specs, and persists checklist tasks', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const paladin = wowPack.classes.find(record => record.id === 'paladin');
+  const guideData = { classRecord: paladin, warriorLeveling: wowPack.warriorLeveling, paladinLeveling: wowPack.paladinLeveling,
+    paladinEquipment: wowPack.paladinEquipment, sources: wowPack.sources, dungeons: wowPack.dungeons };
+  const values = new Map();
+  const storage = { getItem(key) { return values.get(key) ?? null; }, setItem(key, value) { values.set(key, String(value)); } };
+  assert.ok(wowPack.paladinLeveling.sourceIds.every(id => wowPack.sources.some(source => source.id === id)));
+  assert.ok(wowPack.paladinLeveling.classQuests.every(quest => quest.sourceIds.every(id => wowPack.sources.some(source => source.id === id))));
+  assert.deepEqual(wowPack.paladinLeveling.levelBands.map(band => [band.minLevel, band.maxLevel]), [[1, 20], [21, 40], [41, 59], [60, 60]]);
+  assert.match(wowPageSource, /paladinLeveling:\s*data\.paladinLeveling/);
+
+  for (const [level, bandName] of [[10, '1–20'], [30, '21–40'], [50, '41–59'], [60, '60–60']]) {
+    for (const faction of ['Alliance', 'Horde']) for (const specializationId of ['holy', 'protection', 'retribution']) {
+      const panel = module.getCompanionPanel({ classId: 'paladin', faction, specializationId, level, tab: 'leveling' }, guideData).warriorLeveling;
+      assert.equal(panel.className, 'Paladin');
+      assert.equal(`${panel.levelBand.minLevel}–${panel.levelBand.maxLevel}`, bandName);
+      assert.equal(panel.specializationId, specializationId);
+      assert.ok(panel.currentZones.length, `${faction} has a level-fit zone at ${level}`);
+      assert.ok(panel.currentZones.every(zone => [faction, 'Contested', 'Both'].includes(zone.faction)));
+      assert.ok(panel.dungeons.every(dungeon => level >= dungeon.minLevel && level <= dungeon.maxLevel));
+      assert.ok(panel.classQuests.every(quest => quest.factions.includes(faction)));
+    }
+  }
+  const atEleven = module.getCompanionPanel({ classId: 'paladin', faction: 'Alliance', specializationId: 'retribution', level: 11, tab: 'leveling' }, guideData).warriorLeveling;
+  assert.ok(module.groupWarriorChecklistTasks(atEleven.checklistTasks, 11, []).upcoming.some(task => task.id === 'paladin-quest-redemption-alliance'));
+  const atTwelve = module.getCompanionPanel({ classId: 'paladin', faction: 'Alliance', specializationId: 'holy', level: 12, tab: 'leveling' }, guideData).warriorLeveling;
+  assert.ok(module.groupWarriorChecklistTasks(atTwelve.checklistTasks, 12, []).available.some(task => task.id === 'paladin-quest-redemption-alliance'));
+  assert.ok(atTwelve.classQuests.some(quest => quest.title === 'The Tome of Divinity' && quest.rewards.includes('Unlocks Redemption')));
+  assert.ok(!atTwelve.classQuests.some(quest => quest.factions.includes('Horde')));
+  const hordeAt20 = module.getCompanionPanel({ classId: 'paladin', faction: 'Horde', specializationId: 'retribution', level: 20, tab: 'leveling' }, guideData).warriorLeveling;
+  assert.ok(hordeAt20.classQuests.some(quest => quest.title === 'Old Fire-Eye' && quest.rewards.includes('Wolfsbane')));
+  assert.ok(!hordeAt20.classQuests.some(quest => quest.title === 'The Test of Righteousness'));
+
+  const state = module.loadCompanionState('paladin', { level: 32, faction: 'Alliance', specializationId: 'holy', tab: 'leveling' }, paladin.specializations, storage);
+  const switched = module.changeCompanionSpecialization(state, 'protection', paladin.specializations, storage);
+  assert.equal(switched.level, 32);
+  assert.equal(switched.specializationId, 'protection');
+  assert.equal(module.getCompanionPanel(switched, guideData).warriorLeveling.specializationGuidance.title, wowPack.paladinLeveling.specializationGuidance.protection.title);
+
+  const taskId = 'paladin-quest-verigans-fist';
+  assert.equal(module.PALADIN_CHECKLIST_STORAGE_KEY, 'bm-paladin-leveling-checklist-v1');
+  assert.equal(module.saveWarriorChecklistProgress([taskId], storage, 'paladin'), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'paladin'))), [taskId]);
+  values.set('bm-wow-leveling-companion-v1:paladin', JSON.stringify({ level: 20, faction: 'Alliance', specializationId: 'retribution', tab: 'leveling' }));
+  const html = module.renderLevelingCompanion({ classId: 'paladin', currentLevel: 1, selectedSpecialization: 'holy', guideData, storage });
+  assert.match(html, /data-leveling-class="paladin"/);
+  assert.match(html, /data-warrior-leveling-guide/);
+  assert.match(html, /class="wow-warrior-level-zone is-current/);
+  assert.match(html, /Levels 1–20/);
+  assert.match(html, /data-warrior-checklist-task="paladin-quest-verigans-fist"[^>]* checked/);
+  assert.match(html, /Quest route, objectives and rewards/);
+  assert.match(html, /Verigan’s Fist/);
+  assert.match(html, /Starting NPC and area/);
+  assert.match(html, /Deadmines, Shadowfang Keep, Blackfathom Deeps/);
+  assert.match(html, /Paladin Leveling Checklist/);
+  assert.match(html, /zone cards and ranges use the shared WoW: Forever zone directory/i);
+  assert.ok(!values.has('bm-warrior-leveling-checklist-v1'), 'Paladin checklist progress uses an independent saved key');
+});
+
 test('Mage page data-loading and render path opens its first Talents view with all three allocated trees', () => {
   const companionKey = 'bm-wow-leveling-companion-v1:mage';
   const route = h.app.readRoute('#game/world-of-warcraft/classes/mage');

@@ -992,6 +992,8 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
       guideData: item.id === 'paladin' ? {
         classRecord: item,
         talentClass: catalog?.classes?.find(record => record.id === 'paladin'),
+        warriorLeveling: data.warriorLeveling,
+        paladinLeveling: data.paladinLeveling,
         paladinCombat: data.paladinCombat,
         combatCatalog: catalog,
         raceCombinations: data.raceCombinations

@@ -349,6 +349,28 @@
       "accessed": "2026-11-05"
     },
     {
+      "id": "icy-paladin-class-quests",
+      "title": "World of Warcraft: Forever Paladin Class Quests Guide",
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-27",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Paladin quest unlocks, NPCs, rewards and levels cross-checked. Its general note marks mounts speculative, so unsupported mount quest facts are omitted."
+    },
+    {
+      "id": "timesaver-paladin-leveling",
+      "title": "WoW Forever Paladin Leveling Guide (1-60)",
+      "url": "https://timesaver.gg/guides/wow-forever/paladin/leveling",
+      "publisher": "Timesaver",
+      "updatedDate": "2026-12-09",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever 1.60.1",
+      "confidence": "medium",
+      "status": "Forever-specific class quest, mana and specialization advice checked against the live 1.60.1 guide; used only where recommendations are explicit."
+    },
+    {
       "id": "icy-hunter-leveling",
       "title": "Beast Mastery Hunter Leveling Guide",
       "url": "https://www.icy-veins.com/wow-forever/beast-mastery-hunter-leveling",
@@ -6304,4 +6326,379 @@
       {"id":"paladin-retribution-forest-defenders-axe","itemId":"279260","name":"Forest Defender's Axe","category":"weapon","slot":"Two-Hand","requiredLevel":60,"availabilityLevel":60,"itemLevel":65,"recommendationBracket":"60 · pre-raid","specializations":["retribution"],"attributes":["162–244 damage · speed 3.30 · 61.52 DPS","Strength +18","Stamina +27","Spell damage and healing +28"],"acquisition":"Crafted by Blacksmithing.","whyUseful":"Level-60 pre-raid candidate from the cited Retribution list; compare its speed and DPS with your build rather than treating it as best in slot.","sourceUrl":"https://www.wowhead.com/forever/item=279260/forest-defenders-axe","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-retribution-gear"],"phase":"pre-raid"}
     ]
   }
+,
+  "paladinLeveling": {
+  "verificationDate": "2026-12-14",
+  "sourceIds": [
+    "icy-paladin-class-quests",
+    "timesaver-paladin-leveling",
+    "icy-forever-zone-levels",
+    "icy-dungeons-index",
+    "timesaver-paladin-holy-gear",
+    "timesaver-paladin-protection-gear",
+    "timesaver-paladin-retribution-gear"
+  ],
+  "zoneSourceIds": [
+    "icy-forever-zone-levels"
+  ],
+  "dungeonSourceIds": [
+    "icy-dungeons-index"
+  ],
+  "zoneRecommendationNote": "Faction-matched zone cards and ranges use the shared WoW: Forever zone directory. The consulted Paladin leveling sources do not publish a Paladin-specific route, so these are level-fit options rather than a mandatory class route.",
+  "specializationGuidance": {
+    "holy": {
+      "title": "Holy · group healing and careful solo pacing",
+      "text": "Holy is most naturally used to heal groups. Solo questing works, but healing between pulls costs mana; heal to full, then drink when needed. For damage-focused solo leveling, the Forever guide recommends Retribution instead.",
+      "sourceIds": [
+        "timesaver-paladin-leveling"
+      ]
+    },
+    "protection": {
+      "title": "Protection · dungeon tanking and controlled multi-target pulls",
+      "text": "Protection suits dungeon tanking and can handle several enemies at once, with less frequent resting according to the Forever leveling guide. Single-target kills are slower than Retribution, so use measured pulls and group when practical.",
+      "sourceIds": [
+        "timesaver-paladin-leveling"
+      ]
+    },
+    "retribution": {
+      "title": "Retribution · source-recommended solo questing",
+      "text": "Retribution is the guide’s default solo leveling choice. Use a slow two-handed weapon; stun before Judgement when useful, and group Judgement with Holy Strike spending to leave a mana regeneration window.",
+      "sourceIds": [
+        "timesaver-paladin-leveling"
+      ]
+    }
+  },
+  "levelBands": [
+    {
+      "minLevel": 1,
+      "maxLevel": 20,
+      "specializations": {
+        "holy": {
+          "focus": "Holy is primarily the healing specialization. For solo questing, use available melee tools and reserve healing for safety; group healing is its clearest leveling role.",
+          "preparation": "Keep a current weapon and mail armor until plate training at level 40. Healing consumes mana, so heal to full between pulls and drink afterward when needed.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-holy-gear"
+          ]
+        },
+        "protection": {
+          "focus": "Protection is practical for dungeon tanking and can handle several enemies at once, but single-target kills are slower than Retribution.",
+          "preparation": "Use a one-hand weapon and shield when tanking; avoid pulls beyond your defenses and healer. Keep mail current until plate training at level 40.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-protection-gear"
+          ]
+        },
+        "retribution": {
+          "focus": "Retribution is the source-recommended solo questing specialization. Use a slow two-handed weapon; Seal of Command is a talent unlock at level 20, and Hammer of Justice followed by Judgement is a sourced burst setup.",
+          "preparation": "Use Judgement and Holy Strike back-to-back, then allow a brief mana regeneration window. Heal to full between pulls and drink rather than stopping to eat; compare weapon upgrades and keep mail current until plate training at level 40. At level 20, check the faction weapon quest; its dungeon objectives may be easier after level 22.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-retribution-gear"
+          ]
+        }
+      }
+    },
+    {
+      "minLevel": 21,
+      "maxLevel": 40,
+      "specializations": {
+        "holy": {
+          "focus": "Holy is primarily the healing specialization. For solo questing, use available melee tools and reserve healing for safety; group healing is its clearest leveling role.",
+          "preparation": "Keep a current weapon and mail armor until plate training at level 40. Healing consumes mana, so heal to full between pulls and drink afterward when needed.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-holy-gear"
+          ]
+        },
+        "protection": {
+          "focus": "Protection is practical for dungeon tanking and can handle several enemies at once, but single-target kills are slower than Retribution.",
+          "preparation": "Use a one-hand weapon and shield when tanking; avoid pulls beyond your defenses and healer. Keep mail current until plate training at level 40. The level-40 Warhorse class quest is available in this band.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-protection-gear"
+          ]
+        },
+        "retribution": {
+          "focus": "Retribution is the source-recommended solo questing specialization. Use a slow two-handed weapon; Seal of Command is a talent unlock at level 20, and Hammer of Justice followed by Judgement is a sourced burst setup.",
+          "preparation": "Use Judgement and Holy Strike back-to-back, then allow a brief mana regeneration window. Heal to full between pulls and drink rather than stopping to eat; compare weapon upgrades and keep mail current until plate training at level 40. The level-20 faction weapon quests reward Verigan’s Fist (Alliance) or Wolfsbane (Horde); their objectives may be easier after level 22.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-retribution-gear"
+          ]
+        }
+      }
+    },
+    {
+      "minLevel": 41,
+      "maxLevel": 59,
+      "specializations": {
+        "holy": {
+          "focus": "Holy is primarily the healing specialization. For solo questing, use available melee tools and reserve healing for safety; group healing is its clearest leveling role.",
+          "preparation": "Keep a current weapon and mail armor until plate training at level 40. Healing consumes mana, so heal to full between pulls and drink afterward when needed. At level 50, the Alliance guide lists a Sunken Temple class quest; Horde Paladins can pursue The Knight of Mourning, whose boss is level 58.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-holy-gear"
+          ]
+        },
+        "protection": {
+          "focus": "Protection is practical for dungeon tanking and can handle several enemies at once, but single-target kills are slower than Retribution.",
+          "preparation": "Use a one-hand weapon and shield when tanking; avoid pulls beyond your defenses and healer. Keep mail current until plate training at level 40. At level 50, the Alliance guide lists a Sunken Temple class quest; Horde Paladins can pursue The Knight of Mourning, whose boss is level 58.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-protection-gear"
+          ]
+        },
+        "retribution": {
+          "focus": "Retribution is the source-recommended solo questing specialization. Use a slow two-handed weapon; Seal of Command is a talent unlock at level 20, and Hammer of Justice followed by Judgement is a sourced burst setup.",
+          "preparation": "Use Judgement and Holy Strike back-to-back, then allow a brief mana regeneration window. Heal to full between pulls and drink rather than stopping to eat; compare weapon upgrades and keep mail current until plate training at level 40. At level 50, the Alliance guide lists a Sunken Temple class quest; Horde Paladins can pursue The Knight of Mourning, whose boss is level 58.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-retribution-gear"
+          ]
+        }
+      }
+    },
+    {
+      "minLevel": 60,
+      "maxLevel": 60,
+      "specializations": {
+        "holy": {
+          "focus": "Holy is primarily the healing specialization. For solo questing, use available melee tools and reserve healing for safety; group healing is its clearest leveling role.",
+          "preparation": "Keep a current weapon and mail armor until plate training at level 40. Healing consumes mana, so heal to full between pulls and drink afterward when needed.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-holy-gear"
+          ]
+        },
+        "protection": {
+          "focus": "Protection is practical for dungeon tanking and can handle several enemies at once, but single-target kills are slower than Retribution.",
+          "preparation": "Use a one-hand weapon and shield when tanking; avoid pulls beyond your defenses and healer. Keep mail current until plate training at level 40.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-protection-gear"
+          ]
+        },
+        "retribution": {
+          "focus": "Retribution is the source-recommended solo questing specialization. Use a slow two-handed weapon; Seal of Command is a talent unlock at level 20, and Hammer of Justice followed by Judgement is a sourced burst setup.",
+          "preparation": "Use Judgement and Holy Strike back-to-back, then allow a brief mana regeneration window. Heal to full between pulls and drink rather than stopping to eat; compare weapon upgrades and keep mail current until plate training at level 40.",
+          "sourceIds": [
+            "timesaver-paladin-leveling",
+            "timesaver-paladin-retribution-gear"
+          ]
+        }
+      }
+    }
+  ],
+  "classQuests": [
+    {
+      "id": "paladin-quest-redemption-alliance",
+      "checklistId": "paladin-quest-redemption-alliance",
+      "requiredLevel": 12,
+      "title": "The Tome of Divinity",
+      "factions": [
+        "Alliance"
+      ],
+      "startingNpc": "Duthorian Rall",
+      "location": "Stormwind City",
+      "objectives": "Complete the Alliance Paladin chain to unlock Redemption; all chain steps are not listed.",
+      "rewards": [
+        "Unlocks Redemption"
+      ],
+      "sourceIds": [
+        "icy-paladin-class-quests"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "prerequisites": [
+        "Reach level 12."
+      ]
+    },
+    {
+      "id": "paladin-quest-redemption-horde",
+      "checklistId": "paladin-quest-redemption-horde",
+      "requiredLevel": 12,
+      "title": "A Lesson in Divinity",
+      "factions": [
+        "Horde"
+      ],
+      "startingNpc": "Danitha Morr",
+      "location": "Tirisfal Glades",
+      "objectives": "Complete the Horde Paladin chain to unlock Redemption; the route travels around Tirisfal Glades.",
+      "rewards": [
+        "Unlocks Redemption"
+      ],
+      "sourceIds": [
+        "icy-paladin-class-quests"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "prerequisites": [
+        "Reach level 12."
+      ]
+    },
+    {
+      "id": "paladin-quest-verigans-fist",
+      "checklistId": "paladin-quest-verigans-fist",
+      "requiredLevel": 20,
+      "title": "The Test of Righteousness",
+      "factions": [
+        "Alliance"
+      ],
+      "startingNpc": "Jordan Stilwell",
+      "location": "Outside Ironforge",
+      "objectives": "Collect quest items from Deadmines, Shadowfang Keep and Blackfathom Deeps, then complete the chain.",
+      "rewards": [
+        "Verigan’s Fist"
+      ],
+      "sourceIds": [
+        "icy-paladin-class-quests"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "recommendedCompletionLevel": 22,
+      "recommendedCompletionNote": "Available at level 20; the guide notes it can be difficult before level 22.",
+      "prerequisites": [
+        "Reach level 20."
+      ],
+      "dungeonNames": [
+        "Deadmines",
+        "Shadowfang Keep",
+        "Blackfathom Deeps"
+      ]
+    },
+    {
+      "id": "paladin-quest-wolfsbane",
+      "checklistId": "paladin-quest-wolfsbane",
+      "requiredLevel": 20,
+      "title": "Old Fire-Eye",
+      "factions": [
+        "Horde"
+      ],
+      "startingNpc": "Danitha Morr",
+      "location": "Bandarion Keep, Tirisfal Glades",
+      "objectives": "Begin with Diplomatic Incident and collect quest items from Deadmines, Shadowfang Keep and Blackfathom Deeps.",
+      "rewards": [
+        "Wolfsbane"
+      ],
+      "sourceIds": [
+        "icy-paladin-class-quests"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "recommendedCompletionLevel": 22,
+      "recommendedCompletionNote": "Available at level 20; the guide notes it can be difficult before level 22.",
+      "prerequisites": [
+        "Reach level 20."
+      ],
+      "dungeonNames": [
+        "Deadmines",
+        "Shadowfang Keep",
+        "Blackfathom Deeps"
+      ]
+    },
+    {
+      "id": "paladin-quest-warhorse-alliance",
+      "checklistId": "paladin-quest-warhorse-alliance",
+      "requiredLevel": 40,
+      "title": "The Tome of Nobility",
+      "factions": [
+        "Alliance"
+      ],
+      "startingNpc": "Duthorian Rall",
+      "location": "Stormwind Cathedral",
+      "objectives": "Complete the Paladin mount quest.",
+      "rewards": [
+        "Summon Warhorse; 75 Riding skill"
+      ],
+      "sourceIds": [
+        "timesaver-paladin-leveling"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "prerequisites": [
+        "Reach level 40."
+      ]
+    },
+    {
+      "id": "paladin-quest-warhorse-horde",
+      "checklistId": "paladin-quest-warhorse-horde",
+      "requiredLevel": 40,
+      "title": "Report to Danitha",
+      "factions": [
+        "Horde"
+      ],
+      "startingNpc": "Danitha Morr",
+      "location": "Bandarion Keep, Tirisfal Glades",
+      "objectives": "Complete the Paladin mount quest.",
+      "rewards": [
+        "Summon Warhorse; 75 Riding skill"
+      ],
+      "sourceIds": [
+        "timesaver-paladin-leveling"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "prerequisites": [
+        "Reach level 40."
+      ]
+    },
+    {
+      "id": "paladin-quest-sunken-temple",
+      "checklistId": "paladin-quest-sunken-temple",
+      "requiredLevel": 50,
+      "title": "Sunken Temple Paladin Quest",
+      "factions": [
+        "Alliance"
+      ],
+      "startingNpc": null,
+      "location": "Stormwind Cathedral",
+      "objectives": "Collect 20 Minion’s Scourgestones in Western Plaguelands with an Argent Dawn Commission, then complete six Troll mini-boss objectives in Sunken Temple.",
+      "rewards": [
+        "Several Paladin items; exact names are not listed in this guide."
+      ],
+      "sourceIds": [
+        "icy-paladin-class-quests"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "prerequisites": [
+        "Reach level 50.",
+        "Argent Dawn Commission for the Scourgestone step."
+      ],
+      "dungeonNames": [
+        "Sunken Temple"
+      ]
+    },
+    {
+      "id": "paladin-quest-sword-of-mourning",
+      "checklistId": "paladin-quest-sword-of-mourning",
+      "requiredLevel": 50,
+      "title": "The Knight of Mourning",
+      "factions": [
+        "Horde"
+      ],
+      "startingNpc": null,
+      "location": "Tirisfal Glades",
+      "objectives": "Complete the chain leading into Blackmaw Hold and return with the boss quest item.",
+      "rewards": [
+        "Sword of Mourning"
+      ],
+      "sourceIds": [
+        "icy-paladin-class-quests"
+      ],
+      "url": "https://www.icy-veins.com/wow-forever/paladin-class-quests",
+      "recommendedCompletionLevel": 58,
+      "recommendedCompletionNote": "Available at level 50; its quest-item boss is level 58.",
+      "prerequisites": [
+        "Reach level 50."
+      ],
+      "dungeonNames": [
+        "Blackmaw Hold"
+      ]
+    }
+  ],
+  "preparationTips": {
+    "text": "Visit the Paladin trainer as you level and compare upgrades in the Weapons & Gear tab. The Forever leveling guide recommends current ranks for frequently used abilities and explicitly advises healing to full then drinking between pulls to manage downtime. Plate training becomes available at level 40; until then, use the best available mail armor.",
+    "sourceIds": [
+      "timesaver-paladin-leveling",
+      "timesaver-paladin-holy-gear",
+      "timesaver-paladin-protection-gear",
+      "timesaver-paladin-retribution-gear"
+    ]
+  }
+}
 }
