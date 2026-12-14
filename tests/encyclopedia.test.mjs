@@ -2056,6 +2056,42 @@ test('Mage gear uses the shared equipment renderer with level, specialization, f
   assert.deepEqual(gear.items.find(item => item.id === 'mage-orb-of-darkmoon').specializations, ['fire', 'frost']);
 });
 
+test('Paladin gear switches specialization at the selected level and filters shared equipment cards by level', async () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const paladin = wowPack.classes.find(record => record.id === 'paladin');
+  const guideData = { classRecord: paladin, paladinEquipment: wowPack.paladinEquipment };
+  const gearAt = (specializationId, level) => companion.getCompanionPanel({ classId: 'paladin', specializationId, faction: 'Alliance', level, tab: 'gear' }, guideData).gearGuide;
+  const brackets = ['1–20', '21–40', '41–59', '60 · pre-raid'];
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  for (const specializationId of ['holy', 'protection', 'retribution']) {
+    const gear = gearAt(specializationId, 35);
+    assert.equal(gear.specializationId, specializationId);
+    assert.ok(gear.items.length >= 4, `${specializationId} receives at least one verified example in each requested bracket`);
+    assert.deepEqual([...new Set(gear.items.map(item => item.recommendationBracket))].sort(), [...brackets].sort());
+    assert.ok(gear.weaponType && gear.weaponAdvice && gear.importantAttributes && gear.armorAdvice);
+    assert.ok(gear.items.every(item => item.sourceUrl && item.acquisition && item.sourceIds.length));
+    assert.ok(gear.items.every(item => item.requiredLevel == null || Number.isFinite(item.requiredLevel)), 'item requirements stay numeric or explicitly unlisted');
+  }
+  const earlyGear = gearAt('retribution', 20);
+  const earlyHtml = companion.renderWarriorGearGuide(earlyGear, 20, 'weapon', escape);
+  assert.match(earlyHtml, /data-gear-group="upcoming"/, 'the level-29 Corpsemaker remains upcoming at level 20');
+  assert.match(earlyHtml, /Corpsemaker/);
+  const laterHtml = companion.renderWarriorGearGuide(gearAt('retribution', 30), 30, 'weapon', escape);
+  assert.match(laterHtml, /data-gear-group="available"[\s\S]*Corpsemaker/, 'the item moves to available at its required level');
+  assert.match(laterHtml, /<details class="wow-guide-details wow-warrior-gear-details"><summary>Advanced details<\/summary>/, 'shared equipment cards retain expandable details');
+  assert.match(laterHtml, /data-companion-gear-filter="weapon" aria-pressed="true"/);
+  const switched = companion.updateCompanionState('paladin', { classId: 'paladin', level: 35, specializationId: 'holy', tab: 'gear' }, { specializationId: 'protection' }, paladin.specializations);
+  assert.equal(switched.level, 35, 'specialization changes preserve the selected level');
+  assert.equal(gearAt(switched.specializationId, switched.level).specializationId, 'protection');
+  const level60 = companion.renderWarriorGearGuide(gearAt('holy', 60), 60, 'all', escape);
+  assert.match(level60, /Hammer of Revitalization/);
+  assert.match(level60, /60 · pre-raid/);
+  assert.ok(gearAt('protection', 60).items.some(item => item.name === 'Evergreen Shield' && item.category === 'armor'), 'Protection includes a verified tank shield example');
+  const hordeProtection = companion.getCompanionPanel({ classId: 'paladin', specializationId: 'protection', faction: 'Horde', level: 15, tab: 'gear' }, guideData).gearGuide;
+  assert.ok(hordeProtection.items.some(item => item.name === 'Hammer of Orgrimmar'));
+  assert.ok(hordeProtection.items.every(item => !item.faction || item.faction === 'Horde'), 'faction-specific gear stays within its verified availability');
+});
+
 test('Shaman gear recommendations filter by specialization, faction, equipment and level with linked sources', () => {
   const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(record => record.id === 'shaman');

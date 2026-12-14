@@ -652,6 +652,76 @@
       "status": "Individual Forever item records used for names, slots, listed level requirements, attributes, and acquisition details. Item-specific links are retained on each recommendation."
     },
     {
+      "id": "wowhead-forever-paladin-items",
+      "title": "Wowhead · WoW Forever Paladin item records",
+      "url": "https://www.wowhead.com/forever/items",
+      "publisher": "Wowhead",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Individual Forever item records used for listed equip requirements, stats, slots, and acquisition details; item-specific URLs are retained on each record."
+    },
+    {
+      "id": "timesaver-paladin-holy-gear",
+      "title": "WoW Forever Holy Paladin BiS & Leveling Gear 1-60",
+      "url": "https://timesaver.gg/tools/wow-forever/leveling-gear/paladin/holy",
+      "publisher": "Timesaver.gg",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Holy Paladin leveling weapon picks and level-60 pre-raid candidates; guide states gear data checked 13 November 2026. Its rankings are editorial, not universal best-in-slot claims."
+    },
+    {
+      "id": "timesaver-paladin-protection-gear",
+      "title": "WoW Forever Protection Paladin Leveling Gear 1-60",
+      "url": "https://timesaver.gg/tools/wow-forever/leveling-gear/paladin/protection",
+      "publisher": "Timesaver.gg",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Protection Paladin leveling weapon picks and level-60 pre-raid candidates; guide states gear data checked 13 November 2026. Its rankings are editorial, not universal best-in-slot claims."
+    },
+    {
+      "id": "timesaver-paladin-retribution-gear",
+      "title": "WoW Forever Retribution Paladin BiS & Leveling Gear 1-60",
+      "url": "https://timesaver.gg/tools/wow-forever/leveling-gear/paladin/retribution",
+      "publisher": "Timesaver.gg",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Retribution Paladin leveling weapon picks and level-60 pre-raid candidates; guide states gear data checked 13 November 2026. Its rankings are editorial, not universal best-in-slot claims."
+    },
+    {
+      "id": "timesaver-paladin-holy-stats",
+      "title": "Holy Paladin Stat Priority - WoW Forever",
+      "url": "https://timesaver.gg/guides/wow-forever/paladin/holy/stats",
+      "publisher": "Timesaver.gg",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Spec-specific healing stat guidance; priority is editorial and intended for comparison, not a mandatory gearing rule."
+    },
+    {
+      "id": "timesaver-paladin-protection-stats",
+      "title": "Protection Paladin Stat Priority - WoW Forever",
+      "url": "https://timesaver.gg/guides/wow-forever/paladin/protection/stats",
+      "publisher": "Timesaver.gg",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Spec-specific balanced tank stat guidance; defensive and offensive alternatives are also described by the source."
+    },
+    {
+      "id": "timesaver-paladin-retribution-stats",
+      "title": "Retribution Paladin Stat Priority - WoW Forever",
+      "url": "https://timesaver.gg/guides/wow-forever/paladin/retribution/stats",
+      "publisher": "Timesaver.gg",
+      "accessed": "2026-12-14",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Spec-specific melee damage stat guidance and weapon advice; priority is editorial and changes with level and target."
+    },
+    {
       "id": "icy-mage-fire-leveling",
       "title": "Fire Mage Leveling Guide",
       "url": "https://www.icy-veins.com/wow-forever/fire-mage-leveling",
@@ -6188,5 +6258,50 @@
         }
       }
     }
+  },
+  "paladinEquipment": {
+    "verificationDate": "2026-12-14",
+    "sources": ["wowhead-forever-paladin-items", "timesaver-paladin-holy-gear", "timesaver-paladin-protection-gear", "timesaver-paladin-retribution-gear", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"],
+    "armorGuidance": "Paladins use mail before level 40; plate becomes available at level 40. Compare item requirements and role-specific stats rather than treating armor type alone as an upgrade.",
+    "upgradeRationale": "Leveling examples follow the cited WoW: Forever spec gear tables. Level-60 examples are pre-raid candidates. Compare same-slot gear; the source rankings are editorial and this guide does not claim best in slot.",
+    "slotCoverage": ["Head", "Necklace", "Shoulder", "Cloak", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet", "Ring", "Trinket", "Main Hand", "Off Hand"],
+    "specializationGuidance": {
+      "holy": {
+        "weaponType": "Healing-oriented one-hand weapon with an off-hand or shield when that combination has better verified healing stats; compare both hands as a set.",
+        "weaponAdvice": "Healing power scales healing directly. A weapon's damage is secondary while healing a group.",
+        "importantAttributes": "Primary: healing power and Intellect. Secondary: critical strike for healing and mana talents, Spirit for mana regeneration, and enough Stamina to survive.",
+        "survivabilityAdvice": "Use mail until plate training at level 40; favor defensive armor when encounter damage is the limiting factor."
+      },
+      "protection": {
+        "weaponType": "One-hand weapon plus shield for tanking; preserve a shield slot for block and shield-dependent Paladin effects.",
+        "weaponAdvice": "Spell Power supports Holy threat. Do not compare a one-hand weapon without its shield as though it were a two-hand setup.",
+        "importantAttributes": "Primary: Stamina for survival and Spell Power for threat. Secondary: melee hit, Defense, Armor, Expertise, Agility, Block, Parry, and Dodge according to the encounter and chosen defensive balance.",
+        "survivabilityAdvice": "Use mail until plate training at level 40. Keep a shield equipped for tanking; balance survival and threat rather than chasing one stat alone."
+      },
+      "retribution": {
+        "weaponType": "Slow two-handed weapon with high weapon DPS for the recorded leveling and melee damage setup.",
+        "weaponAdvice": "Weapon damage supports Holy Strike and Seal of Command. Compare slower two-handers at similar DPS; do not treat a level-60 source pick as universal best in slot.",
+        "importantAttributes": "Primary: weapon DPS and Strength. Secondary: melee Hit and Expertise against bosses, Critical Strike, Haste, Spell Power, then Agility and Intellect as supported by the selected build.",
+        "survivabilityAdvice": "Use mail until plate training at level 40; retain enough Stamina for the content you are doing."
+      }
+    },
+    "items": [
+      {"id":"paladin-holy-monastic-hammer","itemId":"270005","name":"Monastic Hammer","category":"weapon","slot":"Main Hand","requiredLevel":null,"availabilityLevel":15,"itemLevel":19,"recommendationBracket":"1–20","faction":"Alliance","specializations":["holy"],"attributes":["9–18 damage · speed 2.10 · 6.43 DPS","Intellect +2","Spell damage and healing +12"],"acquisition":"Quest reward from Red Silk Bandanas in The Deadmines.","whyUseful":"A sourced leveling weapon example. The local item record does not list a required level, so the guide's level-15 recommendation timing is shown separately.","sourceUrl":"https://www.wowhead.com/forever/item=270005/monastic-hammer","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-holy-gear"],"phase":"leveling"},
+      {"id":"paladin-holy-trogg-scepter","itemId":"272996","name":"Trogg Scepter","category":"weapon","slot":"Main Hand","requiredLevel":13,"availabilityLevel":15,"itemLevel":18,"recommendationBracket":"1–20","faction":"Horde","specializations":["holy"],"attributes":["13–26 damage · speed 2.40 · 8.13 DPS","Spirit +4","Healing +33 · spell damage +11"],"acquisition":"Dropped by Oggleflint in Ragefire Chasm.","whyUseful":"A sourced Horde-leveling option with a directly recorded healing bonus.","sourceUrl":"https://www.wowhead.com/forever/item=272996/trogg-scepter","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-holy-gear"],"phase":"leveling"},
+      {"id":"paladin-protection-durgens-crescent-axe","itemId":"270256","name":"Durgen's Crescent Axe","category":"weapon","slot":"Main Hand","requiredLevel":13,"availabilityLevel":15,"itemLevel":18,"recommendationBracket":"1–20","faction":"Alliance","specializations":["protection"],"attributes":["20–39 damage · speed 2.40 · 12.29 DPS","Strength +4"],"acquisition":"Dropped by Durgen Dirgehammer in The Hall of Thanes.","whyUseful":"A sourced Alliance one-hand leveling option; use it with a shield for tanking.","sourceUrl":"https://www.wowhead.com/forever/item=270256/durgens-crescent-axe","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-protection-gear"],"phase":"leveling"},
+      {"id":"paladin-protection-hammer-of-orgrimmar","itemId":"15445","name":"Hammer of Orgrimmar","category":"weapon","slot":"Main Hand","requiredLevel":null,"availabilityLevel":15,"itemLevel":18,"recommendationBracket":"1–20","faction":"Horde","specializations":["protection"],"attributes":["25–47 damage · speed 2.90 · 12.41 DPS","Strength +3","Spirit +3"],"acquisition":"Choice reward from Hidden Enemies in Orgrimmar.","whyUseful":"A sourced Horde one-hand leveling option; use it with a shield for tanking. The item page lists no equip-level requirement.","sourceUrl":"https://www.wowhead.com/forever/item=15445/hammer-of-orgrimmar","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-protection-gear"],"phase":"leveling"},
+      {"id":"paladin-retribution-ironforge-greathammer","itemId":"279895","name":"Ironforge Greathammer","category":"weapon","slot":"Two-Hand","requiredLevel":null,"availabilityLevel":15,"itemLevel":18,"recommendationBracket":"1–20","faction":"Alliance","specializations":["retribution"],"attributes":["39–60 damage · speed 3.10 · 15.97 DPS"],"acquisition":"Choice reward from Old Ironforge Incursion in The Hall of Thanes.","whyUseful":"A sourced slow two-hand leveling example. The item page does not list an equip-level requirement; the guide lists the weapon from level 15.","sourceUrl":"https://www.wowhead.com/forever/item=279895/ironforge-greathammer","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-retribution-gear"],"phase":"leveling"},
+      {"id":"paladin-retribution-axe-of-orgrimmar","itemId":"15424","name":"Axe of Orgrimmar","category":"weapon","slot":"Two-Hand","requiredLevel":null,"availabilityLevel":15,"itemLevel":18,"recommendationBracket":"1–20","faction":"Horde","specializations":["retribution"],"attributes":["42–64 damage · speed 3.30 · 16.06 DPS","Stamina +6","Spirit +6"],"acquisition":"Choice reward from Hidden Enemies in Orgrimmar.","whyUseful":"A sourced Horde two-hand leveling example; the cited gear guide begins listing it at level 15 and the item page has no equip-level gate.","sourceUrl":"https://www.wowhead.com/forever/item=15424/axe-of-orgrimmar","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-retribution-gear"],"phase":"leveling"},
+      {"id":"paladin-holy-death-speaker-scepter","itemId":"2816","name":"Death Speaker Scepter","category":"weapon","slot":"Main Hand","requiredLevel":28,"availabilityLevel":30,"itemLevel":33,"recommendationBracket":"21–40","specializations":["holy"],"attributes":["28–52 damage · speed 2.80 · 14.29 DPS","Health per 5 sec +12","Healing +68"],"acquisition":"Dropped by Death Speaker Jargba in Razorfen Kraul.","whyUseful":"The item record lists a direct healing bonus; pair it with the sourced off-hand recommendation when comparing a healing set.","sourceUrl":"https://www.wowhead.com/forever/item=2816/death-speaker-scepter","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-holy-gear"],"phase":"leveling"},
+      {"id":"paladin-protection-debt-collector","itemId":"273827","name":"Debt Collector","category":"weapon","slot":"Main Hand","requiredLevel":26,"availabilityLevel":30,"itemLevel":31,"recommendationBracket":"21–40","specializations":["protection"],"attributes":["21–39 damage · speed 2.30 · 13.04 DPS","Spell damage and healing +34"],"acquisition":"Dropped by Bazil Thredd in The Stockade.","whyUseful":"The listed spell power bonus supports Holy threat; use with a shield when tanking.","sourceUrl":"https://www.wowhead.com/forever/item=273827/debt-collector","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-protection-gear"],"phase":"leveling"},
+      {"id":"paladin-retribution-corpsemaker","itemId":"6687","name":"Corpsemaker","category":"weapon","slot":"Two-Hand","requiredLevel":29,"availabilityLevel":30,"itemLevel":34,"recommendationBracket":"21–40","specializations":["retribution"],"attributes":["88–132 damage · speed 3.80 · 28.95 DPS","Strength +15","Stamina +8"],"acquisition":"Dropped by Overlord Ramtusk in Razorfen Kraul.","whyUseful":"A sourced slow two-hand leveling example with Strength and high per-swing damage.","sourceUrl":"https://www.wowhead.com/forever/item=6687/corpsemaker","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-retribution-gear"],"phase":"leveling"},
+      {"id":"paladin-holy-hand-of-righteousness","itemId":"7721","name":"Hand of Righteousness","category":"weapon","slot":"Main Hand","requiredLevel":39,"availabilityLevel":40,"itemLevel":44,"recommendationBracket":"41–59","specializations":["holy"],"attributes":["37–70 damage · speed 2.70 · 19.81 DPS","Stamina +7","Spirit +8","Healing +94 · spell damage +31"],"acquisition":"Dropped by High Inquisitor Whitemane in Scarlet Monastery.","whyUseful":"Its item record combines healing and spell damage; the cited gear guide keeps this leveling candidate in its level-40 set.","sourceUrl":"https://www.wowhead.com/forever/item=7721/hand-of-righteousness","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-holy-gear"],"phase":"leveling"},
+      {"id":"paladin-protection-inventors-focal-sword","itemId":"17719","name":"Inventor's Focal Sword","category":"weapon","slot":"Main Hand","requiredLevel":48,"availabilityLevel":50,"itemLevel":53,"recommendationBracket":"41–59","specializations":["protection"],"attributes":["36–67 damage · speed 2.20 · 23.41 DPS","Critical Strike +1%","Spell damage and healing +60"],"acquisition":"Dropped by Tinkerer Gizlock in Maraudon.","whyUseful":"A sourced weapon with both Spell Power for threat and a listed critical-strike bonus; pair with a shield for tanking.","sourceUrl":"https://www.wowhead.com/forever/item=17719/inventors-focal-sword","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-protection-gear"],"phase":"leveling"},
+      {"id":"paladin-retribution-alcaz-willcrusher","itemId":"276732","name":"Alcaz Willcrusher","category":"weapon","slot":"Two-Hand","requiredLevel":47,"availabilityLevel":50,"itemLevel":52,"recommendationBracket":"41–59","specializations":["retribution"],"attributes":["115–173 damage · speed 3.20 · 45.00 DPS","Strength +20","Dodge +1%","Critical Strike +1%"],"acquisition":"Dropped by Overseer Wrex in Alcaz Prison.","whyUseful":"A sourced two-hand leveling option with Strength and listed avoidance and critical-strike stats.","sourceUrl":"https://www.wowhead.com/forever/item=276732/alcaz-willcrusher","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-retribution-gear"],"phase":"leveling"},
+      {"id":"paladin-holy-hammer-of-revitalization","itemId":"22315","name":"Hammer of Revitalization","category":"weapon","slot":"Main Hand","requiredLevel":56,"availabilityLevel":60,"itemLevel":61,"recommendationBracket":"60 · pre-raid","specializations":["holy"],"attributes":["50–94 damage · speed 2.70 · 26.67 DPS","Stamina +5","Mana per 5 sec +5","Healing +131 · spell damage +43"],"acquisition":"Dropped by Isalien in Dire Maul.","whyUseful":"Level-60 pre-raid candidate from the cited Holy list; the item itself requires level 56. This is not a universal best-in-slot claim.","sourceUrl":"https://www.wowhead.com/forever/item=22315/hammer-of-revitalization","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-holy-gear"],"phase":"pre-raid"},
+      {"id":"paladin-protection-evergreen-shield","itemId":"279262","name":"Evergreen Shield","category":"armor","slot":"Off Hand","requiredLevel":60,"availabilityLevel":60,"itemLevel":65,"recommendationBracket":"60 · pre-raid","specializations":["protection"],"attributes":["Armor 2,468 · Block 44","Stamina +16","Critical Strike +1%","Healing +23 · spell damage +8"],"acquisition":"Crafted by Blacksmithing.","whyUseful":"A sourced pre-raid shield example with recorded Armor, Block, and Stamina; pair it with a one-hand weapon for tanking. This is not a universal best-in-slot claim.","sourceUrl":"https://www.wowhead.com/forever/item=279262/evergreen-shield","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-protection-gear"],"phase":"pre-raid"},
+      {"id":"paladin-protection-sageblade","itemId":"22383","name":"Sageblade","category":"weapon","slot":"Main Hand","requiredLevel":59,"availabilityLevel":60,"itemLevel":64,"recommendationBracket":"60 · pre-raid","specializations":["protection"],"attributes":["39–73 damage · speed 1.80 · 31.11 DPS","Stamina +14","Intellect +6","Hit +1%","Spell damage and healing +94"],"acquisition":"Crafted by Blacksmithing.","whyUseful":"Level-60 pre-raid candidate from the cited Protection list; use with a shield for tanking. This is not a universal best-in-slot claim.","sourceUrl":"https://www.wowhead.com/forever/item=22383/sageblade","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-protection-gear"],"phase":"pre-raid"},
+      {"id":"paladin-retribution-forest-defenders-axe","itemId":"279260","name":"Forest Defender's Axe","category":"weapon","slot":"Two-Hand","requiredLevel":60,"availabilityLevel":60,"itemLevel":65,"recommendationBracket":"60 · pre-raid","specializations":["retribution"],"attributes":["162–244 damage · speed 3.30 · 61.52 DPS","Strength +18","Stamina +27","Spell damage and healing +28"],"acquisition":"Crafted by Blacksmithing.","whyUseful":"Level-60 pre-raid candidate from the cited Retribution list; compare its speed and DPS with your build rather than treating it as best in slot.","sourceUrl":"https://www.wowhead.com/forever/item=279260/forest-defenders-axe","sourceIds":["wowhead-forever-paladin-items","timesaver-paladin-retribution-gear"],"phase":"pre-raid"}
+    ]
   }
 }

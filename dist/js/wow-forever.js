@@ -1028,6 +1028,7 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         shamanGuide: item.id === 'shaman' ? data.shamanGuide : undefined,
         shamanLeveling: item.id === 'shaman' ? data.shamanLeveling : undefined,
         shamanEquipment: item.id === 'shaman' ? data.shamanEquipment : undefined,
+        paladinEquipment: item.id === 'paladin' ? data.paladinEquipment : undefined,
         raceCombinations: item.id === 'shaman' ? data.raceCombinations : undefined,
         sources: data.sources,
         specializationGuides: item.specializationGuides,

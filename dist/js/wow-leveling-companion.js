@@ -932,6 +932,17 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       sourceIds: gearGuide.sourceIds
     };
   }
+  if (state.tab === 'gear' && classRecord.id === 'paladin' && guideData.paladinEquipment) {
+    const gearGuide = buildPaladinGearGuide(state, guideData);
+    return {
+      heading: `${specName} · Weapons & Gear · Level ${state.level}`,
+      gearGuide,
+      level: state.level,
+      notices: [],
+      sections: [],
+      sourceIds: gearGuide.sourceIds
+    };
+  }
   if (state.tab === 'leveling' && classRecord.id === 'shaman') {
     const levelingData = buildShamanLevelingData(state, guideData);
     return {
@@ -1524,6 +1535,29 @@ function buildMageGearGuide(state, guideData) {
     armorAdvice: source.armorGuidance || '',
     availabilityMessage: items.length ? '' : `No verified ${specialization?.name || state.specializationId} Mage items match ${faction} yet.`,
     sourceIds: [...new Set(items.flatMap(item => item.sourceIds || []))]
+  };
+}
+
+function buildPaladinGearGuide(state, guideData) {
+  const source = guideData.paladinEquipment || {};
+  const faction = state.faction === 'Horde' ? 'Horde' : 'Alliance';
+  const items = (source.items || []).filter(item => item.specializations?.includes(state.specializationId)
+    && (!item.faction || item.faction === faction));
+  const specialization = guideData.classRecord?.specializations?.find(item => item.id === state.specializationId);
+  const advice = source.specializationGuidance?.[state.specializationId] || {};
+  return {
+    ...source,
+    items,
+    classLabel: 'Paladin',
+    specializationId: state.specializationId,
+    faction,
+    weaponType: advice.weaponType || '',
+    weaponAdvice: advice.weaponAdvice || '',
+    importantAttributes: advice.importantAttributes || '',
+    armorAdvice: source.armorGuidance || '',
+    survivabilityAdvice: advice.survivabilityAdvice || '',
+    availabilityMessage: items.length ? '' : `No verified ${specialization?.name || state.specializationId} Paladin equipment records are stored yet.`,
+    sourceIds: [...new Set([...items.flatMap(item => item.sourceIds || []), ...(source.sources || [])])]
   };
 }
 
