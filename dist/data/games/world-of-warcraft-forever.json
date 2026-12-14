@@ -6079,12 +6079,14 @@
   "paladinCombat": {
     "sourceIds": ["wowhead-paladin-holy-rotation", "wowhead-paladin-protection-rotation", "outpost-paladin-retribution-rotation", "talentsforever-client-data", "wowforever-client-icons"],
     "abilityIcons": {
-      "Holy Light": "spell_holy_holybolt", "Holy Shock": "spell_holy_searinglight",
+      "Flash of Light": "spell_holy_heal", "Holy Light": "spell_holy_holybolt", "Holy Shock": "spell_holy_searinglight",
       "Seal of Fury": "spell_holy_sealoffury", "Holy Strike": "classicon_paladin",
       "Consecration": "spell_holy_innerfire", "Holy Shield": "spell_holy_blessingofprotection", "Righteous Fury": "spell_holy_righteousfury",
       "Lay on Hands": "spell_holy_layonhands", "Divine Shield": "spell_holy_divineintervention",
       "Exorcism": "spell_holy_excorcism_02", "Purify": "spell_holy_purify", "Cleanse": "spell_holy_purify",
-      "Blessing of Protection": "spell_holy_blessingofprotection"
+      "Blessing of Protection": "spell_holy_blessingofprotection",
+      "Judgement": "ability_paladin_judgementblue", "Hammer of Justice": "inv_hammer_04",
+      "Hammer of Wrath": "inv_hammer_04", "Holy Wrath": "spell_holy_ashestoashes"
     },
     "specializations": {
       "holy": {

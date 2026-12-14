@@ -1357,8 +1357,12 @@ function buildPaladinCombatGuide(state, guideData) {
     }).filter(item => item.level != null).sort((a,b) => a.level-b.level || (a.rank||0)-(b.rank||0));
     const active = records.filter(item => item.level <= state.level).at(-1);
     const future = records[0];
-    const iconToken = icons[abilityName] || '';
-    const iconPath = iconToken ? `assets/images/wow-forever/icons/${iconToken}.jpg` : '';
+    const activeRecord = active?.record || future?.record;
+    // Spellbook icon metadata is shared by every class; keep curated Paladin
+    // tokens as a fallback for older records that contain no icon metadata.
+    const iconToken = activeRecord?.iconToken || future?.record?.iconToken || icons[abilityName] || '';
+    const iconPath = activeRecord?.icon || (iconToken && guideData.combatCatalog?.gameIconCatalog?.[iconToken])
+      || (iconToken ? `assets/images/wow-forever/icons/${iconToken}.jpg` : '');
     const talentGated = talentNames.has(abilityName);
     return { name: abilityName, availability: talentGated ? 'conditional' : active ? 'available' : future ? 'upcoming' : 'unverified', unlockLevel: active?.level ?? future?.level ?? null, spellRank: active?.rank ?? null, icon: iconPath, description: active?.record.description || '', mana: active?.record.details?.flat()?.find(value => /mana/i.test(value)) || '' };
   };

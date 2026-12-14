@@ -5986,6 +5986,20 @@ test('Paladin class foundation uses shared hero, specializations, level controls
     const restored = companionModule.loadCompanionState('paladin', {}, paladin.specializations, { getItem: key => persisted.get(key) || null });
     for (const [key, value] of Object.entries({ ...state, faction: 'Alliance', selectedTalentId: '' })) assert.equal(restored[key], value);
   }
+  const mappedAbilityNames = ['Flash of Light', 'Judgement', 'Hammer of Justice', 'Hammer of Wrath', 'Holy Wrath'];
+  for (const abilityName of mappedAbilityNames) {
+    const token = wowPack.paladinCombat.abilityIcons[abilityName];
+    const iconPath = wowArtwork.gameIconCatalog[token];
+    assert.ok(iconPath, `${abilityName} has a catalogued local icon`);
+    assert.ok((await readFile(resolve(root, 'dist', iconPath))).length > 0, `${abilityName} icon exists locally`);
+    const specializationId = abilityName === 'Flash of Light' ? 'holy' : 'retribution';
+    const saved = new Map();
+    companionModule.saveCompanionState({ classId: 'paladin', level: 60, specializationId, tab: 'combat' }, { setItem: (key, value) => saved.set(key, value) });
+    const html = companionModule.renderLevelingCompanion({ classId: 'paladin', currentLevel: 60, selectedSpecialization: specializationId,
+      guideData: { classRecord: paladin, paladinCombat: wowPack.paladinCombat, combatCatalog: wowClientData, talentClass: paladinTalentClass },
+      storage: { getItem: key => saved.get(key) || null } });
+    assert.ok(html.includes(`src="${iconPath}"`), `${abilityName} renders its authentic local icon`);
+  }
   const overview = companionModule.getCompanionPanel({ classId: 'paladin', level: 35, specializationId: 'holy', tab: 'overview' }, {
     classRecord: paladin, raceCombinations: wowPack.raceCombinations
   });
