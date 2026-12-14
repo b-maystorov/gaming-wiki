@@ -6012,6 +6012,43 @@ test('Paladin class foundation uses shared hero, specializations, level controls
   assert.equal(talentPanel.treeData.validation.total, 0, 'unverified routes are never fabricated to fill the level budget');
 });
 
+test('Paladin combat filters trainer and talent abilities by level and specialization', async () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const wowModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const classRecord = wowPack.classes.find(record => record.id === 'paladin');
+  const talentClass = wowClientData.classes.find(record => record.id === 'paladin');
+  const guideData = { classRecord, paladinCombat: wowPack.paladinCombat, talentClass, combatCatalog: wowClientData };
+  const engine = { builds: wowGuidedData.builds, catalog: wowClientData, resolve: wowModule.resolveWowGuidedBuild };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const getGuide = (specializationId, level) => companion.getCompanionPanel({ classId: 'paladin', specializationId, level, faction: 'Alliance', tab: 'combat' }, guideData, engine).paladinCombatGuide;
+  const guidesAtTen = {};
+  for (const specializationId of ['holy', 'protection', 'retribution']) {
+    const guide = guidesAtTen[specializationId] = getGuide(specializationId, 10);
+    assert.ok(guide.upcoming.length, `${specializationId} has sourced future abilities`);
+    for (const step of guide.sections.flatMap(section => section.steps)) assert.equal(step.abilityData.availability, 'available');
+    for (const ability of guide.upcoming) {
+      assert.ok(['upcoming', 'not-in-build'].includes(ability.availability));
+      if (ability.availability === 'upcoming') assert.ok(ability.unlockLevel > 10, `${ability.name} is not shown before its verified unlock`);
+      assert.ok(ability.description, `${ability.name} has an explanation from spellbook or talent records`);
+      if (ability.unlockType === 'trainer') assert.ok(ability.unlockLevel > 10, `${ability.name} uses its trainer level`);
+    }
+    const saved = new Map();
+    companion.saveCompanionState({ classId: 'paladin', level: 10, specializationId, tab: 'combat' }, { setItem: (key, value) => saved.set(key, value) });
+    const html = companion.renderLevelingCompanion({ classId: 'paladin', currentLevel: 10, selectedSpecialization: specializationId, guideData, progressionEngine: engine, escapeHtml: escape, storage: { getItem: key => saved.get(key) || null } });
+    assert.match(html, /<summary>Upcoming abilities<\/summary>/);
+    assert.match(html, /<img src="assets\/images\/wow-forever\/icons\//, `${specializationId} upcoming abilities render local spell icons`);
+    assert.match(html, /<small>/, `${specializationId} upcoming abilities render a short explanation`);
+  }
+  assert.notDeepEqual(guidesAtTen.holy.upcoming.map(item => item.name), guidesAtTen.protection.upcoming.map(item => item.name), 'switching specialization selects its own upcoming abilities');
+  for (const specializationId of ['holy', 'protection', 'retribution']) {
+    const guideAtSixty = getGuide(specializationId, 60);
+    for (const ability of guideAtSixty.upcoming) {
+      if (ability.availability === 'upcoming') assert.ok(ability.unlockLevel > 60, `${ability.name} remains upcoming only beyond current level`);
+    }
+    assert.ok(guideAtSixty.sections.flatMap(section => section.steps).every(step => step.abilityData.availability === 'available'));
+  }
+});
+
 test('Paladin specialization cards support keyboard activation and synchronize the shared selector', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
   const paladin = wowPack.classes.find(item => item.id === 'paladin');
