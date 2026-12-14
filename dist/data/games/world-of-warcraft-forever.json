@@ -6700,5 +6700,40 @@
       "timesaver-paladin-retribution-gear"
     ]
   }
-}
+},
+  "paladinDungeonGuide": {
+    "verificationDate": "2026-12-14",
+    "sourceIds": [
+      "icy-dungeons-index",
+      "forever-new-dungeons",
+      "wowhead-paladin-holy-rotation",
+      "wowhead-paladin-protection-rotation",
+      "outpost-paladin-retribution-rotation",
+      "wowhead-forever-paladin-items"
+    ],
+    "specializationPreparation": {
+      "holy": {
+        "label": "Healer preparation",
+        "advice": "Agree on blessings and aura before the pull. Heal by damage taken: Flash of Light is the quick, efficient single-target heal; Holy Light is slower and larger. Use Holy Shock for urgent healing or to trigger Light’s Vigil group healing when those abilities are available. In small groups, Seal of Wisdom supports mana recovery; avoid overhealing and use melee recovery only when it is safe. Use Cleanse or Blessing of Protection when the recorded effect fits the situation.",
+        "sourceIds": [
+          "wowhead-paladin-holy-rotation"
+        ]
+      },
+      "protection": {
+        "label": "Tank preparation",
+        "advice": "Equip a one-hand weapon and shield. Before tanking, activate Righteous Fury and maintain Seal of Fury; its Judgement provides the Forever taunt. Build threat on the group’s focus target, and use Consecration only when mana allows. Use Holy Shield only if it is available in your build; keep Cleanse and Blessing of Protection ready for party support.",
+        "sourceIds": [
+          "wowhead-paladin-protection-rotation"
+        ]
+      },
+      "retribution": {
+        "label": "Melee DPS preparation",
+        "advice": "Follow the tank’s target, maintain the Seal selected for your build, and use Judgement and Holy Strike when available. Reserve Hammer of Wrath for targets below 20% health and Exorcism for Undead or Demons when those spells are available. Use blessings, auras, Cleanse or emergency protection when useful to the group; limit Consecration when mana is low.",
+        "sourceIds": [
+          "outpost-paladin-retribution-rotation"
+        ]
+      }
+    },
+    "coverageNote": "Dungeon level ranges come from the shared WoW: Forever index. Locations, faction quests and Paladin equipment are shown only when linked records provide them; missing details are identified in the cards."
+  }
 }

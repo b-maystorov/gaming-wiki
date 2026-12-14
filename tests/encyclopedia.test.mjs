@@ -4381,6 +4381,73 @@ test('Mage dungeon guide uses shared cards, level and faction filtering, verifie
   assert.match(wowPageSource, /mageEquipment: data\.mageEquipment,[\s\S]{0,100}dungeonPreparation,/);
 });
 
+test('Paladin dungeon guide reuses shared cards with level/spec filtering and persistent independent checklist state', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const paladin = wowPack.classes.find(item => item.id === 'paladin');
+  const guideData = {
+    classRecord: paladin,
+    dungeonIndex: wowPack.warriorLeveling.dungeons,
+    paladinDungeonGuide: wowPack.paladinDungeonGuide,
+    paladinDungeonEquipment: wowPack.paladinEquipment,
+    dungeonPreparation: dungeonPrepData,
+    dungeons: [...wowPack.dungeons, ...dungeonPrepData.dungeons],
+    sources: wowPack.sources
+  };
+  const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+  for (const specializationId of ['holy', 'protection', 'retribution']) for (const level of [15, 30, 50, 60]) {
+    const state = { level, specializationId, faction: 'Alliance', tab: 'dungeons' };
+    const projection = module.buildPaladinDungeonPreparation(state, guideData);
+    const panel = module.getCompanionPanel(state, guideData);
+    assert.equal(panel.warriorDungeons.className, 'Paladin');
+    assert.equal(panel.warriorDungeons.specializationId, specializationId);
+    assert.ok(projection.available.every(dungeon => level >= dungeon.minLevel && level <= dungeon.maxLevel));
+    assert.ok(projection.comingUp.every(dungeon => dungeon.minLevel > level));
+    assert.ok(projection.available.length || projection.comingUp.length);
+    assert.ok(projection.preparation.advice.length > 40);
+    for (const dungeon of [...projection.available, ...projection.comingUp]) {
+      assert.ok(dungeon.equipment.every(item => item.specializations.includes(specializationId)));
+      assert.ok(dungeon.equipment.every(item => item.sourceUrl && item.sourceIds.length), 'linked Paladin items preserve verifiable source records');
+      assert.ok(dungeon.equipment.every(item => item.acquisitionType !== 'boss-drop' || item.boss));
+    }
+    storage.setItem('bm-wow-leveling-companion-v1:paladin', JSON.stringify(state));
+    const rendered = module.renderLevelingCompanion({ classId: 'paladin', currentLevel: level, selectedSpecialization: specializationId, guideData, storage });
+    assert.match(rendered, /class="wow-warrior-dungeons" data-warrior-dungeons/);
+    assert.match(rendered, /class="wow-warrior-dungeon-grid"/);
+    assert.match(rendered, /class="wow-warrior-dungeon-card/);
+    assert.match(rendered, /class="wow-warrior-dungeon-details"/);
+    assert.match(rendered, /data-dungeon-task="[^\"]+:run"/);
+    assert.match(rendered, new RegExp(`${specializationId[0].toUpperCase()}${specializationId.slice(1)} preparation`));
+    assert.doesNotMatch(rendered, /Warrior Loot|No Warrior-relevant drops/);
+  }
+
+  const holy15 = module.buildPaladinDungeonPreparation({ level: 15, specializationId: 'holy', faction: 'Alliance' }, guideData);
+  assert.ok(holy15.comingUp.some(dungeon => dungeon.name === 'Deadmines'), 'level filtering puts later dungeons in upcoming');
+  const holy20 = module.buildPaladinDungeonPreparation({ level: 20, specializationId: 'holy', faction: 'Alliance' }, guideData);
+  assert.ok(holy20.available.find(dungeon => dungeon.name === 'Deadmines')?.equipment.some(item => item.name === 'Monastic Hammer'));
+  storage.setItem('bm-wow-leveling-companion-v1:paladin', JSON.stringify({ level: 20, faction: 'Alliance', tab: 'dungeons', specializationId: 'holy' }));
+  assert.match(module.renderLevelingCompanion({ classId: 'paladin', currentLevel: 20, selectedSpecialization: 'holy', guideData, storage }), /Compare in Weapons &amp; Gear/);
+  const protection15 = module.buildPaladinDungeonPreparation({ level: 15, specializationId: 'protection', faction: 'Alliance' }, guideData);
+  assert.ok(protection15.available.find(dungeon => dungeon.name === 'Hall of Thanes')?.equipment.some(item => item.name === "Durgen's Crescent Axe"));
+  const hordeHoly = module.buildPaladinDungeonPreparation({ level: 15, specializationId: 'holy', faction: 'Horde' }, guideData);
+  assert.ok(hordeHoly.available.find(dungeon => dungeon.name === 'Ragefire Chasm')?.equipment.some(item => item.name === 'Trogg Scepter'));
+
+  const selected = module.changeCompanionSpecialization({ level: 37, specializationId: 'holy', faction: 'Alliance' }, 'retribution', paladin.specializations);
+  assert.equal(selected.level, 37);
+  assert.equal(selected.specializationId, 'retribution');
+  assert.equal(module.getCompanionPanel({ ...selected, tab: 'dungeons' }, guideData).warriorDungeons.preparation.label, 'Melee DPS preparation');
+
+  const savedProgress = { 'hall-of-thanes:run': true, 'hall-of-thanes:gear': true };
+  assert.equal(module.savePaladinDungeonProgress(savedProgress, storage), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadPaladinDungeonProgress(storage))), savedProgress);
+  assert.equal(storage.values.has(module.WARRIOR_DUNGEON_PROGRESS_STORAGE_KEY), false);
+  storage.setItem('bm-wow-leveling-companion-v1:paladin', JSON.stringify({ level: 15, faction: 'Alliance', tab: 'dungeons', specializationId: 'protection' }));
+  const restored = module.renderLevelingCompanion({ classId: 'paladin', currentLevel: 15, selectedSpecialization: 'protection', guideData, storage });
+  assert.match(restored, /data-dungeon-task="hall-of-thanes:run" checked/);
+  assert.match(restored, /Target Paladin equipment obtained/);
+});
+
 test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, faction, specialization and level gates', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(item => item.id === 'shaman');
