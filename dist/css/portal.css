@@ -2360,6 +2360,8 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-warrior-checklist-content { padding:.15rem .6rem .5rem; }
 .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-warrior-checklist-group ul { gap:.5rem; }
 .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-warrior-checklist-item label { min-height:44px; padding:.7rem; }
+.wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-warrior-checklist-item.wow-shaman-checklist-item label { grid-template-columns:1.35rem minmax(0,1fr); align-items:start; }
+.wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-shaman-checklist-copy { min-width:0; word-break:normal; overflow-wrap:normal; }
 .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-warrior-checklist-item input { width:1.2rem; height:1.2rem; }
 .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-warrior-checklist-item strong { font-size:1rem; line-height:1.45; }
 .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-warrior-checklist-item small { font-size:1rem; line-height:1.5; }

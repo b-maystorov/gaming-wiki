@@ -4043,6 +4043,47 @@ test('Warrior checklist progress is separate, persistent, manually checked, and 
   assert.match(render(10), /value="dungeon"/);
 });
 
+test('shared checklist task labels use a full-width text column for Warrior, Shaman, Mage and Paladin', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const detailedChecklistClasses = new Set(['shaman', 'mage', 'paladin']);
+  const guideData = {
+    warriorLeveling: wowPack.warriorLeveling,
+    shamanLeveling: wowPack.shamanLeveling,
+    mageLeveling: wowPack.mageLeveling,
+    paladinLeveling: wowPack.paladinLeveling,
+    paladinEquipment: wowPack.paladinEquipment,
+    sources: wowPack.sources,
+    dungeons: wowPack.dungeons
+  };
+
+  for (const classId of ['warrior', 'shaman', 'mage', 'paladin']) {
+    const classRecord = wowPack.classes.find(record => record.id === classId);
+    const specializationId = classRecord.specializations[0].id;
+    const html = module.renderLevelingCompanion({
+      classId, currentLevel: 15, selectedSpecialization: specializationId,
+      guideData: { ...guideData, classRecord, specializationGuides: classRecord.specializationGuides },
+      storage: { getItem: key => key.endsWith(`:${classId}`) ? JSON.stringify({ level: 15, faction: 'Alliance', specializationId, tab: 'leveling' }) : null }
+    });
+    assert.match(html, /data-checklist-section="available" open/);
+    assert.match(html, /data-checklist-section="upcoming"/);
+    assert.match(html, /data-checklist-section="completed"/);
+    if (detailedChecklistClasses.has(classId)) {
+      assert.match(html, /<label><input type="checkbox"[^>]*><span class="wow-warrior-checklist-copy">/,
+        `${classId} task text follows the checkbox directly, with no empty icon column`);
+    } else {
+      assert.match(html, /<label><input type="checkbox"[^>]*><span class="wow-warrior-checklist-icon"[^>]*><\/span><span class="wow-warrior-checklist-copy">/,
+        'Warrior retains its intentional icon column');
+    }
+  }
+
+  assert.match(portalStyles, /\.wow-warrior-checklist-item\.wow-shaman-checklist-item label\s*\{[^}]*grid-template-columns:1\.35rem minmax\(0,1fr\)[^}]*align-items:start/,
+    'shared detailed checklist items reserve one column for the checkbox and give the rest to task text');
+  assert.match(portalStyles, /\.wow-shaman-checklist-copy\s*\{[^}]*word-break:normal[^}]*overflow-wrap:normal/,
+    'ordinary task text wraps at word boundaries');
+  assert.match(portalStyles, /\.wow-warrior-checklist-group\s*\{[^}]*min-width:0/,
+    'expandable checklist groups can shrink to their parent card without fixed heights');
+});
+
 test('Warrior class quests filter by faction, specialization and level while preserving checklist IDs', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const warrior = wowPack.classes.find(item => item.id === 'warrior');
