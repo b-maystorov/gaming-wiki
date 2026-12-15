@@ -1034,6 +1034,10 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-gold-card summary { display:flex; align-items:center; min-height:44px; padding:.45rem 0; color:#e0c991; font-size:.95rem; cursor:pointer; }
 .wow-gold-card summary:focus-visible { outline:2px solid #a8d5fa; outline-offset:3px; border-radius:3px; }
 .wow-gold-card details p,.wow-gold-rate { margin:.5rem 0; color:#c1cdd2; font-size:.95rem; line-height:1.55; }
+.wow-gold-checklist { display:grid; gap:.3rem; margin:.65rem 0 .25rem; padding:.55rem .7rem; border:1px solid #354b5c; color:#cbd6dc; }
+.wow-gold-checklist legend { padding:0 .25rem; color:#e0c991; font-size:.9rem; }
+.wow-gold-checklist label { display:flex; align-items:flex-start; gap:.45rem; font-size:.9rem; line-height:1.45; }
+.wow-gold-checklist input { flex:none; margin-top:.22rem; accent-color:#c79c6e; }
 .wow-gold-empty { display:inline-block; margin:.1rem 0 0; padding:.4rem .65rem; border-left:2px solid #756447; color:#aebbc2; background:#101a23; font-size:.84rem; line-height:1.4; }
 .wow-gold-other ul { margin:.3rem 0 0; padding-left:1.2rem; }
 .wow-gold-other li { margin:.3rem 0; color:#c8d2d7; font-size:.9rem; }

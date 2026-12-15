@@ -4713,7 +4713,8 @@ test('gold farming responds to level, specialization and faction and preserves s
   assert.match(render(47, 'arms', 'Alliance'), /Levels 41–59 suggestions/);
   assert.match(render(60, 'protection', 'Horde'), /Level 60 suggestions/);
   const emptyClass = module.renderLevelingCompanion({ classId: 'paladin', currentLevel: 10, selectedSpecialization: 'holy', guideData: { classRecord: wowPack.classes.find(item => item.id === 'paladin') }, storage: { getItem: key => key.endsWith(':paladin') ? JSON.stringify({ level: 10, faction: 'Alliance', specializationId: 'holy', tab: 'gold-farming' }) : null } });
-  assert.match(emptyClass, /No matching methods for this level, faction, and specialization/);
+  assert.match(emptyClass, /Paladin gold guidance recommends saving/);
+  assert.match(emptyClass, /Copper and Rough Stone route/);
 });
 
 test('Shaman gold farming filters current and upcoming recommendations by level and faction', () => {
@@ -4771,7 +4772,8 @@ test('Shaman gold farming filters current and upcoming recommendations by level 
   assert.equal(sourceModule.WOW_GOLD_SHAMAN_GUIDANCE.elemental.sourceUrl, 'https://www.ratchetreserve.com/guides/shaman-gold-farming');
   assert.ok(shamanMethods.some(method => method.faction === 'Alliance'));
   const empty = module.renderLevelingCompanion({ classId: 'paladin', currentLevel: 10, selectedSpecialization: 'holy', guideData: { classRecord: wowPack.classes.find(item => item.id === 'paladin') }, storage: { getItem: key => key.endsWith(':paladin') ? JSON.stringify({ level: 10, faction: 'Alliance', specializationId: 'holy', tab: 'gold-farming' }) : null } });
-  assert.match(empty, /No matching methods for this level, faction, and specialization/);
+  assert.match(empty, /Holy · earn through healer groups/);
+  assert.match(empty, /Copper and Rough Stone route/);
 });
 
 test('Mage gold farming uses shared cards and filters recommendations on first render', () => {
@@ -4830,6 +4832,58 @@ test('Mage gold farming uses shared cards and filters recommendations on first r
   assert.match(desktopLayout, /repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'Mage uses the shared two-column card grid');
   assert.match(portalStyles, /@media\s*\(max-width:\s*900px\)\s*\{\s*\.wow-gold-grid\s*\{\s*grid-template-columns:1fr/, 'shared grid collapses to one column on smaller screens');
   assert.match(portalStyles, /\.wow-gold-card summary\s*\{[^}]*cursor:pointer/, 'native details summary remains an interactive disclosure');
+});
+
+test('Paladin gold farming filters levels, switches specializations and reuses saved farming checklists', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const sourceModule = h.modules.get(resolve(root, 'dist/data/games/wow-forever-gold-farming.js')).namespace;
+  const paladin = wowPack.classes.find(item => item.id === 'paladin');
+  const storedValues = new Map();
+  const storage = {
+    getItem: key => storedValues.get(key) ?? null,
+    setItem: (key, value) => storedValues.set(key, String(value))
+  };
+  const render = (level, specializationId, faction = 'Alliance') => module.renderLevelingCompanion({
+    classId: 'paladin', currentLevel: level, selectedSpecialization: specializationId,
+    guideData: { classRecord: paladin },
+    storage: { getItem: key => key.endsWith(':paladin') ? JSON.stringify({ level, faction, specializationId, tab: 'gold-farming' }) : storage.getItem(key), setItem: storage.setItem }
+  });
+
+  for (const [level, band] of [[15, /Levels 1–20 suggestions/], [30, /Levels 21–40 suggestions/], [50, /Levels 41–59 suggestions/], [60, /Level 60 suggestions/]]) {
+    const html = render(level, 'holy');
+    assert.match(html, band);
+    assert.match(html, new RegExp(`data-gold-level="${level}"`));
+    assert.match(html, /class="wow-gold-card/);
+    assert.match(html, /Practical instructions and risks/);
+    assert.match(html, /Farming checklist/);
+    assert.match(html, /Review Paladin profession pairings/);
+  }
+
+  assert.match(render(60, 'holy'), /Holy · earn through healer groups/);
+  assert.match(render(60, 'protection'), /Protection · tank groups/);
+  assert.match(render(60, 'retribution'), /Retribution · quest-route gathering/);
+  assert.match(render(60, 'retribution'), /Zul’Farrak five-boss loop/);
+  assert.doesNotMatch(render(59, 'retribution'), /data-gold-method="paladin-zul-farrak-boss-loop"/);
+  assert.match(render(60, 'protection'), /Stockades Protection farm/);
+  assert.doesNotMatch(render(60, 'protection', 'Horde'), /Stockades Protection farm/);
+  assert.match(render(30, 'holy'), /Undead drops along quest routes/);
+  assert.doesNotMatch(render(41, 'holy'), /Undead drops along quest routes/);
+  assert.doesNotMatch(render(60, 'holy'), /55–65 gold\/hour/, 'a spec without a supported measured route gets no copied return');
+  assert.match(render(60, 'retribution'), /55–65 gold\/hour/);
+  assert.match(render(60, 'protection'), /Creator-reported; not a promise or typical result/);
+
+  const methods = sourceModule.WOW_GOLD_FARMING_METHODS.filter(method => method.classes.includes('paladin'));
+  assert.ok(methods.length >= 10, 'Paladin has shared gathering records and sourced class-specific routes');
+  assert.ok(methods.every(method => method.sourceUrl && method.verifiedDate && method.status), 'all Paladin-visible shared and class-specific methods retain source metadata');
+  assert.ok(methods.some(method => method.id === 'mining-copper-starter-routes'), 'shared gathering data is reused instead of duplicated');
+  assert.equal(sourceModule.WOW_GOLD_PALADIN_GUIDANCE.holy.sourceUrl, 'https://ahledger.com/guides/gold/paladin');
+  assert.equal(sourceModule.WOW_GOLD_PALADIN_LEVEL_SUGGESTIONS.length, 4);
+
+  const taskId = 'gold:paladin-zul-farrak-boss-loop:prepare';
+  assert.equal(module.saveWarriorChecklistProgress([taskId], storage, 'paladin'), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'paladin'))), [taskId]);
+  assert.match(render(60, 'protection'), new RegExp(`data-leveling-checklist-task="${taskId}" checked`), 'saved Paladin progress is present after a specialization switch');
+  assert.match(portalStyles, /\.wow-gold-checklist\s*\{/);
 });
 
 test('leveling companion renders complete source-backed builds and safely handles blocked storage', () => {

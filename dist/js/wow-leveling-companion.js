@@ -1,4 +1,4 @@
-import { WOW_GOLD_FARMING_METHODS, WOW_GOLD_LEVEL_SUGGESTIONS, WOW_GOLD_OTHER_TIPS, WOW_GOLD_SHAMAN_GUIDANCE, WOW_GOLD_MAGE_GUIDANCE } from '../data/games/wow-forever-gold-farming.js';
+import { WOW_GOLD_FARMING_METHODS, WOW_GOLD_LEVEL_SUGGESTIONS, WOW_GOLD_OTHER_TIPS, WOW_GOLD_SHAMAN_GUIDANCE, WOW_GOLD_MAGE_GUIDANCE, WOW_GOLD_PALADIN_GUIDANCE, WOW_GOLD_PALADIN_LEVEL_SUGGESTIONS } from '../data/games/wow-forever-gold-farming.js';
 
 const COMPANION_TABS = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
 const CLASS_GUIDE_TABS = new Set(['combat', 'dungeons']);
@@ -2119,7 +2119,7 @@ function renderPanel(state, guideData, escapeHtml, progressionEngine = {}, stora
   const levelingPanel = panel.warriorLeveling ? renderWarriorLevelingGuide(panel.warriorLeveling, escapeHtml, checklistProgress, checklistFilter) : '';
   const dungeonsPanel = panel.warriorDungeons ? renderWarriorDungeonPreparation(panel.warriorDungeons, dungeonProgress, escapeHtml) : '';
   const professionsPanel = panel.warriorProfessionGuide ? renderWarriorProfessionGuide(panel.warriorProfessionGuide, professionChoice, escapeHtml) : '';
-  const goldFarmingPanel = panel.goldFarming ? renderGoldFarmingGuide(panel.goldFarming, escapeHtml) : '';
+  const goldFarmingPanel = panel.goldFarming ? renderGoldFarmingGuide(panel.goldFarming, escapeHtml, checklistProgress) : '';
   const shamanOverviewPanel = panel.shamanOverview ? renderShamanOverview(panel.shamanOverview, escapeHtml) : '';
   const overviewContent = panel.overviewHighlights
     ? `<div class="wow-warrior-overview"><div class="wow-warrior-overview-context">${sections}</div>${renderOverviewHighlights(panel.overviewHighlights, escapeHtml)}</div>`
@@ -2148,9 +2148,10 @@ function renderShamanOverview(data, escapeHtml) {
   return `<section class="wow-shaman-overview"><div class="wow-shaman-overview-card"><p class="wow-companion-kicker">${escapeHtml(specialization.role)} · Level ${data.level}</p><h4>${escapeHtml(specialization.name)}</h4><p>${escapeHtml(specialization.focus)}</p><p><strong>Talent points available:</strong> ${data.availableTalentPoints}. This is a point budget, not a recommended allocation.</p></div><div class="wow-shaman-overview-card"><h4>Totems, Mana and group play</h4><p>${escapeHtml(data.classMechanics || 'Shaman class mechanics are not yet documented.')}</p></div><div class="wow-shaman-overview-card"><h4>Playable races by faction</h4><dl>${factions || '<div><dd>Faction combinations are not yet documented.</dd></div>'}</dl></div></section>`;
 }
 
-function renderGoldFarmingGuide(selection, escapeHtml) {
+function renderGoldFarmingGuide(selection, escapeHtml, checklistProgress = []) {
   const { level, faction, specializationId, classId } = selection;
-  const categorySections = classId === 'shaman' || classId === 'mage'
+  const usesClassGuideSections = ['shaman', 'mage', 'paladin'].includes(classId);
+  const categorySections = usesClassGuideSections
     ? [
       { title: 'Recommended for your current level', categories: ['Farming Spots', 'Class-Specific Strategies'] },
       { title: classId === 'mage' ? 'Profession-based farming' : 'Gathering professions', categories: ['Gathering Professions'] },
@@ -2164,33 +2165,37 @@ function renderGoldFarmingGuide(selection, escapeHtml) {
   const records = WOW_GOLD_FARMING_METHODS.filter(method => matchesSelection(method)
     && (!Number.isFinite(method.minLevel) || method.minLevel <= level)
     && (!Number.isFinite(method.maxLevel) || method.maxLevel >= level));
-  const upcomingRecords = classId === 'shaman' || classId === 'mage' ? WOW_GOLD_FARMING_METHODS.filter(method => matchesSelection(method)
+  const upcomingRecords = usesClassGuideSections ? WOW_GOLD_FARMING_METHODS.filter(method => matchesSelection(method)
     && (classId !== 'mage' || method.classes.length === 1)
     && Number.isFinite(method.minLevel) && method.minLevel > level).sort((left, right) => left.minLevel - right.minLevel).slice(0, 4) : [];
   const shamanGuidance = classId === 'shaman' ? WOW_GOLD_SHAMAN_GUIDANCE[specializationId] : null;
   const mageGuidance = classId === 'mage' ? WOW_GOLD_MAGE_GUIDANCE[specializationId] : null;
+  const paladinGuidance = classId === 'paladin' ? WOW_GOLD_PALADIN_GUIDANCE[specializationId] : null;
   const cards = categorySections.map(section => {
     const categoryRecords = records.filter(method => section.categories.includes(method.category));
-    if ((classId === 'shaman' || classId === 'mage') && !categoryRecords.length) return '';
+    if (usesClassGuideSections && !categoryRecords.length) return '';
     return `<section class="wow-gold-category${classId === 'shaman' ? ' wow-shaman-gold-category' : ''}"><h4>${section.title}</h4>${categoryRecords.length ? `<div class="wow-gold-grid">${categoryRecords.map(method => {
       const rate = method.goldPerHour ? `<p class="wow-gold-rate"><strong>${classId === 'shaman' ? 'Creator-reported result (not verified as typical):' : 'Observed haul:'}</strong> ${escapeHtml(method.goldPerHour.amount)} · ${escapeHtml(method.goldPerHour.context)}. ${classId === 'shaman' ? 'Actual returns vary; this is not guaranteed income.' : 'Creator-reported; not a promise or typical result.'}</p>` : '';
-      const specNames = method.specializations.length ? method.specializations.map(id => ({ arms: 'Arms', fury: 'Fury', protection: 'Protection', elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration', arcane: 'Arcane', fire: 'Fire', frost: 'Frost' })[id] || id).join(', ') : 'All specializations';
+      const specNames = method.specializations.length ? method.specializations.map(id => ({ arms: 'Arms', fury: 'Fury', protection: 'Protection', holy: 'Holy', retribution: 'Retribution', elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration', arcane: 'Arcane', fire: 'Fire', frost: 'Frost' })[id] || id).join(', ') : 'All specializations';
       const levelLabel = method.levelLabel || `Levels ${method.minLevel}–${method.maxLevel}`;
       const specAdvice = method.specializationAdvice?.[specializationId];
-      const adviceLabel = ({ elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration', arcane: 'Arcane', fire: 'Fire', frost: 'Frost' })[specializationId] || specNames;
+      const adviceLabel = ({ holy: 'Holy', protection: 'Protection', retribution: 'Retribution', elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration', arcane: 'Arcane', fire: 'Fire', frost: 'Frost' })[specializationId] || specNames;
       const lootValue = method.groupLoot ? `<p class="wow-gold-rate"><strong>Recorded group loot:</strong> ${escapeHtml(method.groupLoot.value)}. ${escapeHtml(method.groupLoot.context)}</p>` : '';
       const professionLink = method.professionGuideLink ? '<p><a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="professions">Compare Shaman profession pairings →</a></p>' : '';
-      return `<article class="wow-gold-card${classId === 'shaman' && method.goldPerHour ? ' is-creator-reported' : ''}"${classId === 'shaman' ? ` data-gold-method="${escapeHtml(method.id)}" data-gold-reliability="${escapeHtml(method.status || 'unverified')}"` : ''}><header><h5>${escapeHtml(method.name)}</h5><span class="wow-gold-level">${escapeHtml(levelLabel)}</span></header><dl><div class="wow-gold-location"><dt>Location</dt><dd>${escapeHtml(method.zone || 'No verified zone')}${method.location ? ` · ${escapeHtml(method.location)}` : ''}</dd></div>${method.target ? `<div><dt>Enemies / resources</dt><dd>${escapeHtml(method.target)}</dd></div>` : ''}<div><dt>Collect</dt><dd>${escapeHtml(method.collect)}</dd></div><div><dt>Requirements</dt><dd>${escapeHtml(method.requirement || 'None recorded')}</dd></div><div><dt>How it earns</dt><dd>${escapeHtml(method.earn)}</dd></div><div><dt>Group / specs</dt><dd>${escapeHtml(method.suitability)} · ${escapeHtml(specNames)}</dd></div></dl>${rate}${lootValue}<details><summary>Practical instructions and risks</summary>${method.route ? `<p><strong>Reach it:</strong> ${escapeHtml(method.route)}</p>` : ''}<p>${escapeHtml(method.instructions)}</p>${specAdvice ? `<p><strong>${escapeHtml(adviceLabel)} approach:</strong> ${escapeHtml(specAdvice)}</p>` : ''}${method.risks ? `<p><strong>Risks:</strong> ${escapeHtml(method.risks)}</p>` : ''}</details>${professionLink}</article>`;
+      const goldChecklist = classId === 'paladin' ? `<fieldset class="wow-gold-checklist"><legend>Farming checklist</legend>${[['prepare', 'Clear bag space and check repairs'], ['route', 'Check route, requirements and safe pulls'], ['sell', 'Sort loot and check current sale value']].map(([task, label]) => { const taskId = `gold:${method.id}:${task}`; return `<label><input type="checkbox" data-warrior-checklist-task data-leveling-checklist-task="${escapeHtml(taskId)}"${checklistProgress.includes(taskId) ? ' checked' : ''}> ${label}</label>`; }).join('')}</fieldset>` : '';
+      return `<article class="wow-gold-card${(classId === 'shaman' || classId === 'paladin') && method.goldPerHour ? ' is-creator-reported' : ''}"${usesClassGuideSections ? ` data-gold-method="${escapeHtml(method.id)}" data-gold-reliability="${escapeHtml(method.status || 'unverified')}"` : ''}><header><h5>${escapeHtml(method.name)}</h5><span class="wow-gold-level">${escapeHtml(levelLabel)}</span></header><dl><div class="wow-gold-location"><dt>Location</dt><dd>${escapeHtml(method.zone || 'No verified zone')}${method.location ? ` · ${escapeHtml(method.location)}` : ''}</dd></div>${method.target ? `<div><dt>Enemies / resources</dt><dd>${escapeHtml(method.target)}</dd></div>` : ''}<div><dt>Collect</dt><dd>${escapeHtml(method.collect)}</dd></div><div><dt>Requirements</dt><dd>${escapeHtml(method.requirement || 'None recorded')}</dd></div><div><dt>How it earns</dt><dd>${escapeHtml(method.earn)}</dd></div><div><dt>Group / specs</dt><dd>${escapeHtml(method.suitability)} · ${escapeHtml(specNames)}</dd></div></dl>${rate}${lootValue}<details><summary>Practical instructions and risks</summary>${method.route ? `<p><strong>Reach it:</strong> ${escapeHtml(method.route)}</p>` : ''}<p>${escapeHtml(method.instructions)}</p>${specAdvice ? `<p><strong>${escapeHtml(adviceLabel)} approach:</strong> ${escapeHtml(specAdvice)}</p>` : ''}${method.risks ? `<p><strong>Risks:</strong> ${escapeHtml(method.risks)}</p>` : ''}${goldChecklist}</details>${professionLink}</article>`;
     }).join('')}</div>` : `<p class="wow-gold-empty">${classId === 'shaman' ? 'Not yet documented for Shaman with these selections.' : 'No matching methods for this level, faction, and specialization.'}</p>`}</section>`;
   }).join('');
-  const suggestion = WOW_GOLD_LEVEL_SUGGESTIONS.find(item => level >= item.min && level <= item.max);
+  const suggestions = classId === 'paladin' ? WOW_GOLD_PALADIN_LEVEL_SUGGESTIONS : WOW_GOLD_LEVEL_SUGGESTIONS;
+  const suggestion = suggestions.find(item => level >= item.min && level <= item.max);
   const otherTips = WOW_GOLD_OTHER_TIPS.map(item => `<li>${escapeHtml(item)}</li>`).join('');
   const bandLabel = suggestion.min === 60 ? 'Level 60' : `Levels ${suggestion.min}–${suggestion.max}`;
   const upcoming = upcomingRecords.length ? `<section class="wow-gold-upcoming"><h4>Coming up</h4><ul>${upcomingRecords.map(method => `<li><strong>Level ${escapeHtml(method.minLevel)} · ${escapeHtml(method.name)}</strong> — ${escapeHtml(method.zone)}. ${escapeHtml(method.levelLabel || `Available through level ${method.maxLevel ?? 60}`)}</li>`).join('')}</ul></section>` : '';
   const specializationPanel = shamanGuidance
     ? `<section class="wow-gold-shaman-focus"><h4>${escapeHtml(shamanGuidance.title)}</h4><p>${escapeHtml(shamanGuidance.text)}</p><a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="professions">Open Shaman profession pairings →</a></section>`
-    : mageGuidance ? `<section class="wow-gold-shaman-focus wow-gold-mage-focus"><h4>${escapeHtml(mageGuidance.title)}</h4><p>${escapeHtml(mageGuidance.text)}</p></section>` : '';
-  const visibleCards = (classId === 'shaman' || classId === 'mage') && !records.length
+    : mageGuidance ? `<section class="wow-gold-shaman-focus wow-gold-mage-focus"><h4>${escapeHtml(mageGuidance.title)}</h4><p>${escapeHtml(mageGuidance.text)}</p></section>`
+      : paladinGuidance ? `<section class="wow-gold-shaman-focus"><h4>${escapeHtml(paladinGuidance.title)}</h4><p>${escapeHtml(paladinGuidance.text)}</p><a href="#game/world-of-warcraft/classes/paladin" data-companion-tab="professions">Review Paladin profession pairings →</a> · <a href="${escapeHtml(paladinGuidance.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a></section>` : '';
+  const visibleCards = usesClassGuideSections && !records.length
     ? `<p class="wow-gold-empty" role="status">No documented farming methods match this level, faction and specialization.</p>`
     : cards;
   return `<div class="wow-gold-farming${classId === 'shaman' ? ' wow-shaman-gold-farming' : ''}" data-gold-level="${level}" data-gold-spec="${escapeHtml(specializationId)}" data-gold-faction="${escapeHtml(faction)}"><p class="wow-gold-disclosure">Suggestions use the guide’s current level, specialization and faction. Market prices and demand vary by ruleset, faction and date. Rates appear only when a source reports a measured result.</p><section class="wow-gold-band"><h4>${bandLabel} suggestions</h4><p>${escapeHtml(suggestion.text)}</p></section>${visibleCards}${specializationPanel}${upcoming}<section class="wow-gold-other"><h4>Other Ways to Make Gold</h4><ul>${otherTips}</ul></section></div>`;
