@@ -3520,6 +3520,79 @@ test('Mage Professions opens on first click and shares sourced comparisons, leve
   assert.match(wowPageSource, /mageProfessions: data\.mageProfessions/);
 });
 
+test('Paladin Professions renders sourced specialization pairings, level bands, crafted gear and shared comparison controls', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const paladin = wowPack.classes.find(item => item.id === 'paladin');
+  const reference = wowPack.paladinProfessions;
+  const knownSources = new Set(wowPack.sources.map(source => source.id));
+  const guideData = {
+    classRecord: paladin,
+    paladinProfessions: reference,
+    paladinEquipment: wowPack.paladinEquipment,
+    sources: wowPack.sources
+  };
+  assert.deepEqual(reference.combinations.map(pair => pair.id), [
+    'mining-blacksmithing', 'blacksmithing-alchemy', 'herbalism-mining', 'engineering-mining'
+  ]);
+  for (const pair of reference.combinations) {
+    assert.equal(pair.details.length, 4, `${pair.name} compares leveling, craft/gather fit, consumables or gear, and gold trade-offs`);
+    assert.ok(pair.sourceIds.length && pair.sourceIds.every(id => knownSources.has(id)), `${pair.name} retains attribution`);
+  }
+  assert.ok(reference.craftExamples.every(item => item.sourceIds.length && item.sourceIds.every(id => knownSources.has(id))));
+
+  const bandCases = [
+    [15, '1-20'], [30, '21-40'], [50, '41-59'], [60, '60']
+  ];
+  for (const specializationId of ['holy', 'protection', 'retribution']) for (const [level, band] of bandCases) {
+    const state = { classId: 'paladin', level, specializationId, faction: 'Alliance', tab: 'professions' };
+    const panel = module.getCompanionPanel(state, guideData);
+    const professionGuide = panel.warriorProfessionGuide;
+    assert.ok(professionGuide, `${specializationId} opens the shared Professions panel`);
+    assert.equal(professionGuide.recommendation, 'mining-blacksmithing');
+    assert.equal(professionGuide.level, level);
+    assert.equal(professionGuide.specializationId, specializationId);
+    assert.match(professionGuide.activity, new RegExp(band === '60' ? 'At level 60' : 'leveling|level', 'i'));
+    assert.ok(professionGuide.recipes.every(recipe => recipe.specializations.includes(specializationId)), 'crafted examples follow selected specialization');
+    for (const recipe of professionGuide.recipes) assert.ok(recipe.relatedEquipment, `${recipe.name} links to its existing Paladin gear record`);
+    const html = module.renderLevelingCompanion({
+      classId: 'paladin', currentLevel: level, selectedSpecialization: specializationId, guideData,
+      storage: { getItem: key => key.endsWith(':paladin') ? JSON.stringify(state) : null }
+    });
+    assert.match(html, new RegExp(`${paladin.specializations.find(spec => spec.id === specializationId).name} · Professions · Level ${level}`));
+    assert.match(html, /data-warrior-professions[^>]*data-specialization=/);
+    assert.match(html, /class="wow-warrior-profession-card/);
+    assert.match(html, /data-profession-pair="mining-blacksmithing"/);
+    assert.match(html, /aria-pressed="true" aria-label="Select Mining \+ Blacksmithing/);
+    assert.match(html, /Gathering, crafting, specialization and gold details/);
+    assert.match(html, /<h4>Profession rank requirements<\/h4>/);
+    assert.match(html, /Artisan<small>Cap 300<\/small>/);
+    assert.match(html, /The reviewed Forever overview confirms these camp effects/);
+    assert.match(html, /Paladin craft and equipment records/);
+    assert.match(html, new RegExp(reference.specializationGuidance[specializationId].title));
+    if (specializationId === 'protection') assert.match(html, /Recipe materials are not recorded/i, 'Sageblade material requirements remain explicitly unknown');
+    else assert.match(html, /Heavy Thorium Bar/);
+    if (level === 15) assert.match(html, /class="wow-warrior-profession-recipe is-upcoming"/, 'higher-level recipes remain listed as upcoming');
+    if (level === 60) assert.match(html, /class="wow-warrior-profession-recipe is-available"/, 'level-60 recipes update to currently available');
+    assert.doesNotMatch(html, /Warrior craft and equipment records/);
+  }
+
+  const holy60 = module.getCompanionPanel({ classId: 'paladin', level: 60, specializationId: 'holy', faction: 'Alliance', tab: 'professions' }, guideData).warriorProfessionGuide;
+  assert.deepEqual(holy60.recipes.map(recipe => recipe.name), ['Evergreen Shield']);
+  const protection59 = module.getCompanionPanel({ classId: 'paladin', level: 59, specializationId: 'protection', faction: 'Alliance', tab: 'professions' }, guideData).warriorProfessionGuide;
+  assert.deepEqual(protection59.recipes.map(recipe => recipe.name), ['Sageblade', 'Evergreen Shield']);
+  const retribution60 = module.getCompanionPanel({ classId: 'paladin', level: 60, specializationId: 'retribution', faction: 'Alliance', tab: 'professions' }, guideData).warriorProfessionGuide;
+  assert.deepEqual(retribution60.recipes.map(recipe => recipe.name), ['Forest Defender’s Axe']);
+
+  const switched = module.changeCompanionSpecialization({ classId: 'paladin', level: 37, specializationId: 'holy', faction: 'Horde', tab: 'professions' }, 'protection', paladin.specializations);
+  assert.equal(switched.level, 37);
+  assert.equal(switched.specializationId, 'protection');
+  assert.equal(switched.faction, 'Horde');
+  assert.equal(module.getCompanionPanel(switched, guideData).warriorProfessionGuide.specialization, 'Protection');
+
+  assert.match(appSource, /paladinProfessions: wowData\.paladinProfessions/);
+  assert.match(wowPageSource, /paladinProfessions: data\.paladinProfessions/);
+});
+
 test('Shaman profession recommendations follow specialization and levels 15, 30, 45 and 60', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(item => item.id === 'shaman');

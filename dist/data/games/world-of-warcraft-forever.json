@@ -275,6 +275,28 @@
       "status": "Forever client-based profession gathering/crafting relationships and secondary profession slot rules."
     },
     {
+      "id": "wowhead-forever-professions",
+      "title": "Professions Overview in WoW: Forever",
+      "url": "https://www.wowhead.com/forever/guide/professions/overview",
+      "publisher": "Wowhead",
+      "updatedDate": "2026-12-14",
+      "accessed": "2026-12-15",
+      "gameVersion": "World of Warcraft: Forever 1.60.1",
+      "confidence": "medium",
+      "status": "Forever-specific profession rank thresholds, skill and character-level gates, camping benefits, and general profession information."
+    },
+    {
+      "id": "timesaver-paladin-professions",
+      "title": "Best Professions for Paladin in WoW Forever",
+      "url": "https://timesaver.gg/guides/wow-forever/paladin/professions",
+      "publisher": "Timesaver",
+      "updatedDate": "2026-12-12",
+      "accessed": "2026-12-15",
+      "gameVersion": "World of Warcraft: Forever 1.60.1",
+      "confidence": "medium",
+      "status": "Forever-specific Paladin profession pair recommendations and listed crafted gear checked after hotfixes. Exact character-level gates, recipe materials and acquisition methods are included only when separately recorded."
+    },
+    {
       "id": "forever-client-blacksmithing-recipe",
       "title": "WoW Forever client recipe data · Heavy Copper Maul",
       "url": "https://bindonforever.com/spell/7408",
@@ -6735,5 +6757,187 @@
       }
     },
     "coverageNote": "Dungeon level ranges come from the shared WoW: Forever index. Locations, faction quests and Paladin equipment are shown only when linked records provide them; missing details are identified in the cards."
+  },
+  "paladinProfessions": {
+    "verificationDate": "2026-12-15",
+    "sourceIds": [
+      "timesaver-paladin-professions",
+      "wowhead-forever-professions",
+      "icy-forever-professions",
+      "foreverdb-professions",
+      "wowhead-forever-paladin-items"
+    ],
+    "recommendationDisclosure": "The Paladin profession guide recommends Blacksmithing for all three specializations and Mining as its material partner while leveling. At level 60, it also lists Blacksmithing + Alchemy for consumables. These are source recommendations, not guaranteed upgrades or gold returns; market prices vary.",
+    "rankGateDisclosure": "The current WoW: Forever overview lists Journeyman at 50 skill and level 10, Expert at 125 skill and level 20, and Artisan at 225 skill and level 35. Training requires the appropriate profession trainer. Profession skill is separate from character level; confirm the individual trainer and recipe gates in game.",
+    "specializationGuidance": {
+      "holy": {
+        "title": "Holy · healing gear and Mana preparation",
+        "text": "The source recommends Blacksmithing for every Paladin. Its existing Evergreen Shield record applies to Holy and Protection; at level 60, Blacksmithing + Alchemy is a sourced option for Holy consumables. The guide does not establish a Holy-only profession bonus.",
+        "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
+      },
+      "protection": {
+        "title": "Protection · armor, shield and tank consumables",
+        "text": "Mining + Blacksmithing supports the source-listed crafted shield and main-hand weapon. At level 60, Blacksmithing + Alchemy is an alternative if you prefer Alchemy consumables and buy mining materials. No Protection-only profession bonus is verified.",
+        "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
+      },
+      "retribution": {
+        "title": "Retribution · melee weapon and damage preparation",
+        "text": "Mining + Blacksmithing supports the source-listed two-handed Forest Defender’s Axe. Engineering + Mining is listed as a PvP-oriented option, but the reviewed guide asks players to check device effects and use requirements in game. No Retribution-only profession bonus is verified.",
+        "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
+      }
+    },
+    "recommendations": {
+      "holy": [
+        {"throughLevel": 20, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 40, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 59, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 60, "combinationId": "mining-blacksmithing"}
+      ],
+      "protection": [
+        {"throughLevel": 20, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 40, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 59, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 60, "combinationId": "mining-blacksmithing"}
+      ],
+      "retribution": [
+        {"throughLevel": 20, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 40, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 59, "combinationId": "mining-blacksmithing"},
+        {"throughLevel": 60, "combinationId": "mining-blacksmithing"}
+      ]
+    },
+    "activityNotes": {
+      "1-20": "Train Mining and Blacksmithing early if you want to craft while leveling. Mining gathers ore and stone for Blacksmithing; compare crafted gear with quest and dungeon rewards, and sell surplus materials if useful. Reach Journeyman at the verified level and skill gates shown below; profession skill does not rise just from character levels.",
+      "21-40": "Keep gathering along your route and train the next profession rank when both the character-level and skill requirements are met. Expert is listed from character level 20; Artisan from level 35. Recipe availability and skill-up thresholds vary, so use the in-game profession record instead of assuming every craft is available.",
+      "41-59": "Continue toward Artisan skill 300 and compare crafted plate, shields or weapons with current equipment before spending materials. The verified Paladin item records include a Blacksmithing Sageblade at required level 59; the Forest Defender’s Axe and Evergreen Shield are level-60 items, so keep them as upcoming goals.",
+      "60": "At level 60, compare Blacksmithing + Mining for crafted gear and its ore supply, or Blacksmithing + Alchemy for sourced specialization-relevant consumables and transmutes. Three existing Blacksmithing records are linked below. Their item requirements and stats come from the linked item data; recipe material quantities and some plan acquisition routes remain unrecorded."
+    },
+    "rankGates": [
+      {"rank": "Apprentice", "skillCap": 75, "skillRequired": 1, "craftingCharacterLevel": 1, "gatheringCharacterLevel": 1},
+      {"rank": "Journeyman", "skillCap": 150, "skillRequired": 50, "craftingCharacterLevel": 10, "gatheringCharacterLevel": 10},
+      {"rank": "Expert", "skillCap": 225, "skillRequired": 125, "craftingCharacterLevel": 20, "gatheringCharacterLevel": 20},
+      {"rank": "Artisan", "skillCap": 300, "skillRequired": 225, "craftingCharacterLevel": 35, "gatheringCharacterLevel": 35}
+    ],
+    "combinations": [
+      {
+        "id": "mining-blacksmithing",
+        "name": "Mining + Blacksmithing",
+        "symbol": "⚒",
+        "label": "Source-recommended leveling and gear path",
+        "benefit": "The cited Paladin guide recommends Blacksmithing across Holy, Protection and Retribution, with Mining supplying ore and bars for its armor, shields and weapons.",
+        "details": [
+          ["Gathering and crafting", "Mining gathers metal and stone; Blacksmithing turns gathered or purchased materials into weapons and armor. This combines one gathering profession with one crafting profession."],
+          ["Leveling and equipment", "The source recommends Mining + Blacksmithing for levels 1–60. Compare each crafted item with available quest and dungeon gear; no early recipe is claimed here without a matching verified Paladin item record."],
+          ["Level-60 examples", "The local Paladin item records link the level-59 Sageblade, level-60 Evergreen Shield, and level-60 Forest Defender’s Axe to Blacksmithing. The linked items retain their recorded specialization eligibility and stats."],
+          ["Gold and trade-off", "Mining materials and crafted goods can be listed for sale, but proceeds depend on current realm prices and demand. Raising both skills takes gathering and crafting time; material quantities are not fully recorded for these items."]
+        ],
+        "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items", "wowhead-forever-professions"]
+      },
+      {
+        "id": "blacksmithing-alchemy",
+        "name": "Blacksmithing + Alchemy",
+        "symbol": "⚗",
+        "label": "Level-60 crafted gear and consumable option",
+        "benefit": "The Paladin profession guide lists Blacksmithing + Alchemy as a level-60 raid option for self-supplied flasks and elixirs alongside Blacksmithing crafts.",
+        "details": [
+          ["Gathering and crafting", "Both are crafting professions. You give up Mining and must obtain ore, Heavy Thorium Bars and other Blacksmithing materials from another source."],
+          ["Leveling and equipment", "Blacksmithing remains the gear profession. Alchemy can make the cited Paladin consumable categories, but this guide does not claim their costs or recipe acquisition unless a specific record verifies them."],
+          ["Specialization uses", "The source lists Mana-focused consumables for Holy, health and Strength options for Protection, and damage consumables for Retribution. Individual effects and skill thresholds are not reproduced here without a corresponding verified item record."],
+          ["Gold and trade-off", "Consumables or transmutes may be sold if there is demand; no price or profit is guaranteed. Buying mined bars shifts the material cost rather than removing it."]
+        ],
+        "sourceIds": ["timesaver-paladin-professions"]
+      },
+      {
+        "id": "herbalism-mining",
+        "name": "Herbalism + Mining",
+        "symbol": "⛏",
+        "label": "Two gathering professions and material sales",
+        "benefit": "The Paladin profession guide recommends this pair for gold while leveling: gather herbs, ore and stone to sell or save without recipe training.",
+        "details": [
+          ["Gathering and crafting", "Both professions gather world materials; neither crafts equipment or consumables. This avoids recipe and production costs but cannot turn materials into goods yourself."],
+          ["Leveling and equipment", "Gather while following quest routes and use gathered materials or sale proceeds to fund upgrades. No direct Paladin equipment bonus is documented for this pair."],
+          ["Consumables", "Herbs can be sold or supplied to an Alchemist. This pair does not make potions, elixirs or flasks without replacing a profession."],
+          ["Gold and trade-off", "Ore, stone and herbs can be sold, but market prices and demand vary. Mining and Herbalism tracking can compete for minimap attention."]
+        ],
+        "sourceIds": ["timesaver-paladin-professions", "foreverdb-professions"]
+      },
+      {
+        "id": "engineering-mining",
+        "name": "Mining + Engineering",
+        "symbol": "⚙",
+        "label": "Gathered materials and optional PvP utility",
+        "benefit": "The Paladin profession guide lists Engineering + Mining as a PvP-oriented choice; Mining supplies ore and stone for Engineering crafts.",
+        "details": [
+          ["Gathering and crafting", "Mining gathers materials; Engineering crafts devices. It trades Blacksmithing’s verified Paladin gear links for utility items."],
+          ["Leveling and equipment", "The source lists Engineering devices and their profession skills, but explicitly advises checking each current in-game effect and use requirement. This guide does not claim a Paladin combat bonus."],
+          ["Consumables and utility", "Engineering includes device and explosive recipes in Forever. Individual effects are left out where the reviewed Paladin source does not verify them."],
+          ["Gold and trade-off", "Ore or crafted devices may sell when demanded; no reliable market value is recorded. Confirm recipe learn source, skill and use restrictions in game."]
+        ],
+        "sourceIds": ["timesaver-paladin-professions", "foreverdb-professions"]
+      }
+    ],
+    "campBenefits": [
+      {"symbol": "⚗", "profession": "Alchemy", "name": "Camp benefit", "skillRequired": "not recorded", "benefit": "Mana regeneration"},
+      {"symbol": "⚒", "profession": "Blacksmithing", "name": "Camp benefit", "skillRequired": "not recorded", "benefit": "Increased Strength"},
+      {"symbol": "⛏", "profession": "Mining", "name": "Camp benefit", "skillRequired": "not recorded", "benefit": "Increased melee Attack Power"},
+      {"symbol": "⚙", "profession": "Engineering", "name": "Camp utility", "skillRequired": "not recorded", "benefit": "Provides a vendor"}
+    ],
+    "secondaryProfessions": [
+      {"symbol": "✚", "name": "First Aid", "benefit": "Bandages provide a between-pull recovery option; the Paladin guide recommends it as a secondary skill that uses no primary profession slot."},
+      {"symbol": "♨", "name": "Cooking", "benefit": "Cooking supplies food; the Paladin guide lists specialization-matched foods for Holy, Protection and Retribution."},
+      {"symbol": "⌁", "name": "Fishing", "benefit": "Fishing gathers ingredients for Cooking and uses no primary profession slot."}
+    ],
+    "craftExamples": [
+      {
+        "id": "paladin-craft-sageblade",
+        "name": "Sageblade",
+        "profession": "Blacksmithing",
+        "characterLevelRequired": 59,
+        "professionSkillRequired": 300,
+        "acquisition": "Crafted by Blacksmithing; the cited Paladin profession guide says the plan is a rare drop.",
+        "recipeAcquisition": "Rare-drop plan; a drop source is not identified in the reviewed record.",
+        "materials": [],
+        "gearItemId": "paladin-protection-sageblade",
+        "specializations": ["protection"],
+        "verificationStatus": "The item, Blacksmithing skill and rare-plan classification are source-listed; recipe materials and drop source are not recorded.",
+        "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
+      },
+      {
+        "id": "paladin-craft-evergreen-shield",
+        "name": "Evergreen Shield",
+        "profession": "Blacksmithing",
+        "characterLevelRequired": 60,
+        "professionSkillRequired": 300,
+        "acquisition": "Crafted by Blacksmithing.",
+        "recipeAcquisition": "Blacksmithing craft; the exact plan acquisition method is not recorded here.",
+        "materials": [
+          {"name": "Heavy Thorium Bar", "source": "Listed for this craft; Mining 300 is required to smelt it. Quantity is not listed."},
+          {"name": "Legionite Bar", "source": "Listed for this craft; an Alchemy transmute makes it. Quantity is not listed."},
+          {"name": "Malleable Essence of Nature", "source": "Listed as an additional ingredient. Quantity is not listed."}
+        ],
+        "gearItemId": "paladin-protection-evergreen-shield",
+        "specializations": ["holy", "protection"],
+        "verificationStatus": "The item, specialization eligibility and Blacksmithing skill are source-listed; recipe material quantities and plan source are not recorded.",
+        "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
+      },
+      {
+        "id": "paladin-craft-forest-defenders-axe",
+        "name": "Forest Defender’s Axe",
+        "profession": "Blacksmithing",
+        "characterLevelRequired": 60,
+        "professionSkillRequired": 300,
+        "acquisition": "Crafted by Blacksmithing.",
+        "recipeAcquisition": "Blacksmithing craft; the exact plan acquisition method is not recorded here.",
+        "materials": [
+          {"name": "Heavy Thorium Bar", "source": "Listed for this craft; Mining 300 is required to smelt it. Quantity is not listed."},
+          {"name": "Legionite Bar", "source": "Listed for this craft; an Alchemy transmute makes it. Quantity is not listed."},
+          {"name": "Malleable Essence of Nature", "source": "Listed as an additional ingredient. Quantity is not listed."}
+        ],
+        "gearItemId": "paladin-retribution-forest-defenders-axe",
+        "specializations": ["retribution"],
+        "verificationStatus": "The item, specialization eligibility and Blacksmithing skill are source-listed; recipe material quantities and plan source are not recorded.",
+        "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
+      }
+    ]
   }
 }

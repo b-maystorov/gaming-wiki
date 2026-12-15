@@ -998,6 +998,8 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         dungeonPreparation,
         paladinDungeonGuide: data.paladinDungeonGuide,
         paladinDungeonEquipment: data.paladinEquipment,
+        paladinEquipment: data.paladinEquipment,
+        paladinProfessions: data.paladinProfessions,
         paladinLeveling: data.paladinLeveling,
         paladinCombat: data.paladinCombat,
         combatCatalog: catalog,

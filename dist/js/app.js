@@ -1774,6 +1774,18 @@ function showRoute() {
         guideData: {
           classRecord: route.classRecord,
           talentClass: wowClientData?.classes?.find(record => record.id === classId),
+          sources: wowData.sources,
+          warriorLeveling: wowData.warriorLeveling,
+          paladinLeveling: wowData.paladinLeveling,
+          paladinCombat: wowData.paladinCombat,
+          paladinEquipment: wowData.paladinEquipment,
+          paladinProfessions: wowData.paladinProfessions,
+          paladinDungeonGuide: wowData.paladinDungeonGuide,
+          paladinDungeonEquipment: wowData.paladinEquipment,
+          dungeonIndex: wowData.warriorLeveling?.dungeons || [],
+          dungeons: [...(wowData.dungeons || []), ...(wowDungeonPrep?.dungeons || [])],
+          dungeonPreparation: wowDungeonPrep,
+          combatCatalog: wowClientData,
           raceCombinations: wowData.raceCombinations
         },
         progressionEngine: {
