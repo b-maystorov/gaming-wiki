@@ -3811,6 +3811,63 @@ test('Mage Stats use source-backed leveling bands and level-60 priorities in the
   assert.match(render(15, 'arcane'), /Arcane · Stats &amp; Attributes · Level 15/);
 });
 
+test('Paladin Stats use sourced specialization guidance, level bands and shared icons', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const paladin = wowPack.classes.find(item => item.id === 'paladin');
+  const guideData = { classRecord: paladin, sources: wowPack.sources };
+  const render = (level, specializationId) => module.renderLevelingCompanion({
+    classId: 'paladin', currentLevel: level, selectedSpecialization: specializationId,
+    guideData,
+    storage: { getItem: key => key.endsWith(':paladin') ? JSON.stringify({ level, faction: 'Alliance', specializationId, tab: 'stats' }) : null }
+  });
+  const sourceIds = new Set(wowPack.sources.map(source => source.id));
+  const statsGuide = paladin.statsGuide;
+  assert.ok(statsGuide, 'Paladin Stats data is attached without replacing other class or Paladin guide sections');
+  assert.ok(statsGuide.sourceIds.every(id => sourceIds.has(id)));
+  for (const specializationId of ['holy', 'protection', 'retribution']) {
+    const priority = statsGuide.priorities[specializationId];
+    assert.ok(priority.leveling && priority.level60, `${specializationId} has separate leveling and level-60 profiles`);
+    assert.ok(priority.leveling.sourceIds.every(id => sourceIds.has(id)));
+    assert.ok(priority.level60.sourceIds.every(id => sourceIds.has(id)));
+  }
+  const profileLabels = {
+    holy: 'Leveling recommendations',
+    protection: 'Leveling priorities',
+    retribution: 'Leveling priorities'
+  };
+  for (const [level, band] of [[15, '1–20'], [30, '21–40'], [50, '41–59']]) {
+    for (const specializationId of ['holy', 'protection', 'retribution']) {
+      const html = render(level, specializationId);
+      const name = specializationId[0].toUpperCase() + specializationId.slice(1);
+      assert.match(html, new RegExp(`data-stats-specialization="${specializationId}" data-stats-level="${level}"`));
+      assert.ok(html.includes(`${name} · ${profileLabels[specializationId]} (${band})`), `${specializationId} shows its ${band} advice`);
+      assert.match(html, /Paladin attributes/);
+      assert.match(html, /What should I upgrade next\?/);
+    }
+  }
+  assert.match(render(15, 'holy'), /Healing in dungeons/);
+  assert.match(render(15, 'holy'), /Questing/);
+  assert.match(render(50, 'protection'), /no verified leveling weights/i);
+  assert.match(render(50, 'retribution'), /no separate stat weights are verified/i);
+  assert.match(render(60, 'holy'), /Holy · Level 60 healing starting order/);
+  assert.match(render(60, 'protection'), /Protection · Level 60 balanced tank starting order/);
+  assert.match(render(60, 'retribution'), /Retribution · Level 60 melee damage starting order/);
+  assert.match(render(60, 'protection'), /Spell Power/);
+  assert.match(render(60, 'retribution'), /Expertise for the target/);
+  assert.match(render(60, 'holy'), /MP5 is another sustained-Mana option/);
+  assert.doesNotMatch(render(60, 'retribution'), /17%|8%|6\.5%/, 'the guide does not display uncontextualized numerical thresholds');
+
+  for (const stat of statsGuide.attributes) {
+    assert.ok(stat.summary && stat.when && stat.sourceIds?.length, `${stat.name} has an explanation and source attribution`);
+    assert.ok(stat.sourceIds.every(id => sourceIds.has(id)), `${stat.name} source IDs resolve`);
+    for (const specializationId of ['holy', 'protection', 'retribution']) assert.ok(stat.whenBySpecialization?.[specializationId], `${stat.name} explains its ${specializationId} relevance`);
+  }
+  const icons = render(60, 'protection');
+  for (const stat of statsGuide.attributes) assert.match(icons, new RegExp(`class="wow-stat-symbol is-${stat.id}"`), `${stat.id} reuses a shared icon`);
+  assert.equal((icons.match(/class="wow-stat-symbol is-missing"/g) || []).length, 0);
+  assert.match(render(35, 'holy'), /data-stats-specialization="holy" data-stats-level="35"/, 'the guide rerenders for the selected level and specialization');
+});
+
 test('Warrior profession guidance uses loaded Forever records and explains when that data is missing', () => {
   const companionModule = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const warrior = wowPack.classes.find(item => item.id === 'warrior');

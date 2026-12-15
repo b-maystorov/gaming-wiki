@@ -1106,7 +1106,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
   }
   if (state.tab === 'stats' && classRecord.statsGuide) {
     const priorityRecord = classRecord.statsGuide.priorities?.[state.specializationId];
-    const profile = ['shaman', 'mage'].includes(classRecord.id)
+    const profile = ['shaman', 'mage', 'paladin'].includes(classRecord.id)
       ? (() => {
         const selected = priorityRecord?.[state.level >= 60 ? 'level60' : 'leveling'];
         if (!selected || state.level >= 60) return selected;

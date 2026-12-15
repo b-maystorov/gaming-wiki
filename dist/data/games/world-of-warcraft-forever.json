@@ -1615,6 +1615,274 @@
             "milestones": "Faction weapon quest begins at 20; Repentance at 30."
           }
         ]
+      },
+      "statsGuide": {
+        "className": "Paladin",
+        "sourceIds": [
+          "foreverdb-stats",
+          "timesaver-paladin-holy-stats",
+          "timesaver-paladin-protection-stats",
+          "timesaver-paladin-retribution-stats"
+        ],
+        "attributes": [
+          {
+            "id": "healing-power",
+            "name": "Healing Power",
+            "summary": "Increases the amount restored by healing spells according to each spell’s coefficient.",
+            "when": "A direct healing stat for Holy when healing a party; compare full items and the cast pattern you use.",
+            "whenBySpecialization": {
+              "holy": "The Holy guide places Healing Power first for level-60 healing. While questing, it is less useful than stats that help you defeat enemies.",
+              "protection": "Useful only when you need more healing from your own spells; the Protection source gives threat and survival stats priority.",
+              "retribution": "Not a primary melee stat; compare it only when the item also improves your weapon, damage or survival needs."
+            },
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "spell-power",
+            "name": "Spell Power",
+            "summary": "Improves damaging and healing spells according to their spell coefficients.",
+            "when": "Paladin Holy damage also contributes to Protection threat; its value depends on role and the spells used.",
+            "whenBySpecialization": {
+              "holy": "Useful for spell-focused questing and offensive Holy builds; the healing guide prioritizes Healing Power for level-60 healing.",
+              "protection": "The Protection guide identifies Holy spell damage as a major threat source, so Spell Power helps establish threat while you retain enough survival.",
+              "retribution": "Several Retribution abilities deal Holy damage, so Spell Power can complement melee stats; the guide still places weapon damage and Strength ahead during leveling."
+            },
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "intellect",
+            "name": "Intellect",
+            "summary": "Increases maximum Mana; Forever Paladin records also associate it with spell critical chance.",
+            "when": "Useful when a larger Mana pool or spell critical chance supports the role; it is not a universal top priority for every Paladin.",
+            "whenBySpecialization": {
+              "holy": "A leading Holy healing stat after Healing Power in the level-60 guide; a larger pool helps sustain healing.",
+              "protection": "Adds Mana, but the Protection balanced order places survival and threat stats ahead of it.",
+              "retribution": "Supports Mana, and can also add spell damage with the relevant Champion of the Light talent investment; that interaction depends on the build."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "mp5",
+            "name": "Mana per 5 (MP5)",
+            "summary": "Restores a steady amount of Mana every five seconds, including while casting.",
+            "when": "Can support sustained casting; compare it with Intellect and other regeneration options rather than assuming a universal order.",
+            "whenBySpecialization": {
+              "holy": "Relevant during longer healing encounters. The Holy sources differ in whether MP5 or Spirit is listed ahead, so this guide treats both as Mana-support options rather than assigning a fixed order.",
+              "protection": "May help with sustained Mana demands, but the Protection balanced stat order does not place it among its leading stats.",
+              "retribution": "Can help reduce Mana downtime, but the Retribution sources do not place it in the main level-60 damage order."
+            },
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "spirit",
+            "name": "Spirit",
+            "summary": "Supports Health and Mana regeneration; the amount and in-combat behavior depend on game rules and effects.",
+            "when": "Can help with recovery between casts and encounters; compare it with MP5 and Intellect for your actual Mana needs.",
+            "whenBySpecialization": {
+              "holy": "The Holy level-60 guide includes Spirit after its leading healing stats; sustained-casting sources also discuss MP5, with no numerical weights used here.",
+              "protection": "A secondary recovery consideration rather than a leading balanced tank priority in the cited guide.",
+              "retribution": "A recovery option; the Retribution leveling guide discusses Spirit regeneration with a relevant talent, so that value is build-dependent."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "strength",
+            "name": "Strength",
+            "summary": "Increases Paladin melee Attack Power and contributes to shield block value in Forever.",
+            "when": "A core melee stat, especially when weapon attacks are a large part of your damage.",
+            "whenBySpecialization": {
+              "holy": "Useful for killing enemies between healing groups; it is not the leading stat for dedicated healing.",
+              "protection": "Adds melee damage and some block value, but spell threat and survival are central in the Protection guide’s balanced priorities.",
+              "retribution": "A main leveling and damage stat; compare it alongside weapon DPS and target-appropriate hit rather than treating Attack Power as equivalent per point."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "attack-power",
+            "name": "Attack Power",
+            "summary": "Improves melee damage; Strength gives Paladins more Attack Power per point in the Forever class data.",
+            "when": "Compare it with Strength and weapon DPS on the complete item.",
+            "whenBySpecialization": {
+              "holy": "A questing damage option, not a healing stat.",
+              "protection": "Can support melee threat but is less central than the sourced Holy threat and survival options.",
+              "retribution": "Supports physical attacks, but the Retribution guide prefers Strength over raw Attack Power in its level-60 order."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "weapon-damage",
+            "name": "Weapon DPS",
+            "summary": "Raises damage from weapon-based attacks and Paladin effects that scale with weapon damage.",
+            "when": "A current weapon upgrade can matter more than small secondary-stat changes; compare full weapon damage and stats.",
+            "whenBySpecialization": {
+              "holy": "Useful for questing damage; healing weapon choices should also be compared for healing and Mana stats.",
+              "protection": "Weapon damage contributes to melee threat; keep it in context with Holy threat and tank survival.",
+              "retribution": "A key leveling and damage consideration. The Forever guide notes that Holy Strike, Seal effects and auto attacks interact with weapon damage."
+            },
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "hit-chance",
+            "name": "Hit Chance",
+            "summary": "Reduces the chance for applicable attacks to miss; the useful amount depends on target level and attack type.",
+            "when": "More relevant against higher-level targets; do not use a raid-boss reference as a universal leveling target.",
+            "whenBySpecialization": {
+              "holy": "Heals do not miss according to the Holy guide. Hit is relevant only when choosing offensive gear for damage spells or attacks.",
+              "protection": "Melee Hit can improve threat reliability against high-level targets; the amount useful depends on the target and your other gear.",
+              "retribution": "Melee Hit supports reliable attacks and seal effects against higher-level enemies; use the target-specific guide context at level 60."
+            },
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "expertise",
+            "name": "Expertise",
+            "summary": "Reduces the chance that melee attacks are dodged or parried.",
+            "when": "A melee stat whose value depends on the target and whether it can dodge or parry your attacks.",
+            "whenBySpecialization": {
+              "holy": "Not a healing stat; consider it only for a melee damage setup.",
+              "protection": "Can improve melee threat, but the Protection guide treats it below the first survival and threat priorities.",
+              "retribution": "Supports landed melee attacks against higher-level targets; do not treat a boss reference as a leveling requirement."
+            },
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "critical-strike",
+            "name": "Critical Strike",
+            "summary": "Increases the chance for applicable attacks or spells to critically strike.",
+            "when": "Its benefit depends on the specialization, spell or attack, and any relevant talent effects.",
+            "whenBySpecialization": {
+              "holy": "A level-60 healing stat in the sourced guide; Holy talents can connect critical heals with Mana or cast benefits when those talents are selected.",
+              "protection": "Can improve damage threat but does not directly improve survival in the cited stat guide.",
+              "retribution": "A damage stat after hit considerations in the level-60 guide; critical effects can also interact with the selected build."
+            },
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "armor",
+            "name": "Armor",
+            "summary": "Reduces damage from physical attacks, subject to the game’s armor rules.",
+            "when": "A direct physical-survival stat for tanking and dangerous solo pulls.",
+            "whenBySpecialization": {
+              "holy": "Helpful when incoming physical damage is a concern; do not trade away needed healing stats without a reason.",
+              "protection": "A leading defensive consideration in the balanced and defensive level-60 tank guidance.",
+              "retribution": "Useful survival when solo or taking unavoidable damage; it is not a primary damage stat."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "stamina",
+            "name": "Stamina",
+            "summary": "Increases maximum Health and helps a Paladin survive incoming damage.",
+            "when": "A practical survival stat; the needed amount depends on content, group support and gear.",
+            "whenBySpecialization": {
+              "holy": "Useful when a healer is taking damage or leveling solo; no universal survival target is established here.",
+              "protection": "The Protection guide starts its balanced and defensive level-60 orders with Stamina.",
+              "retribution": "Useful during leveling and when survival is limiting; balance it against damage and weapon upgrades."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "defense",
+            "name": "Defense",
+            "summary": "Improves several avoidance and mitigation chances and lowers the chance of being critically hit.",
+            "when": "Most relevant when tanking enemies whose level makes defensive stats matter; no numerical threshold is displayed here.",
+            "whenBySpecialization": {
+              "holy": "A tanking stat rather than a healing priority.",
+              "protection": "A key defensive stat for tanking; compare it with Stamina, Armor and the threat needs of the encounter.",
+              "retribution": "A defensive option for content where incoming attacks are a problem, not a main damage priority."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "id": "block-value",
+            "name": "Block Value",
+            "summary": "Increases the damage prevented when a shield block succeeds.",
+            "when": "Requires a shield and is relevant to shield-based tanking rather than every Paladin setup.",
+            "whenBySpecialization": {
+              "holy": "Situational defense when using a shield; not a healing stat.",
+              "protection": "Supports shield-based mitigation and is a situational tank stat alongside block chance and other defenses.",
+              "retribution": "Usually secondary to weapon damage for melee damage; it matters only when using a shield."
+            },
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          }
+        ],
+        "priorities": {
+          "holy": {
+            "leveling": {
+              "label": "Holy · Leveling recommendations (1–59)",
+              "ranked": false,
+              "legend": "Activity-based options · no verified band-specific weights",
+              "groups": [
+                {"label": "Healing in dungeons", "items": ["Healing Power", "Intellect", "Critical Strike", "MP5 / Spirit as available"], "ranked": false},
+                {"label": "Questing", "items": ["Strength", "Weapon DPS", "Spell Power", "Stamina for survival"], "ranked": false}
+              ],
+              "note": "The Forever-specific Holy guide gives activity-based leveling advice rather than separate stat weights for levels 1–20, 21–40 and 41–59. Choose the options for your current role and available gear; these are not one combined ranking.",
+              "sourceIds": ["timesaver-paladin-holy-stats"]
+            },
+            "level60": {
+              "label": "Holy · Level 60 healing starting order",
+              "items": ["Healing Power", "Intellect", "Critical Strike", "Spirit"],
+              "note": "Starting order from the Forever-specific Holy guide, not numerical stat weights. MP5 is another sustained-Mana option; the sources do not establish one universal ordering for every encounter.",
+              "sourceIds": ["timesaver-paladin-holy-stats"]
+            }
+          },
+          "protection": {
+            "leveling": {
+              "label": "Protection · Leveling priorities (1–59)",
+              "ranked": false,
+              "legend": "Role-based options · no verified leveling weights",
+              "items": ["Stamina and Armor for survival", "Spell Power and melee reliability for threat", "Use Defense, block and avoidance when tanking content that calls for them"],
+              "note": "The Forever-specific Protection stat guide publishes level-60 tank priorities, not separate numeric or ranked orders for levels 1–20, 21–40 and 41–59. Balance survival with enough threat for the group and current content.",
+              "sourceIds": ["timesaver-paladin-protection-stats"]
+            },
+            "level60": {
+              "label": "Protection · Level 60 balanced tank starting order",
+              "items": ["Stamina", "Spell Power", "Melee Hit for the target", "Defense for the target", "Armor", "Expertise as applicable"],
+              "note": "The Forever-specific guide recommends a balanced start between threat and survival. Hit, Defense and Expertise needs depend on target and encounter; this guide omits numerical caps and stat weights.",
+              "sourceIds": ["timesaver-paladin-protection-stats"]
+            }
+          },
+          "retribution": {
+            "leveling": {
+              "label": "Retribution · Leveling priorities (1–59)",
+              "items": ["Weapon DPS", "Strength", "Stamina for survival", "Intellect when useful to your build", "Spell Power and other damage stats"],
+              "ranked": false,
+              "legend": "Leveling guide options · no band-specific weights",
+              "note": "The Forever-specific guide places Strength and weapon damage first while leveling. Intellect can also contribute spell damage when the build invests in Champion of the Light; that interaction is build-dependent. No separate stat weights are verified for levels 1–20, 21–40 or 41–59.",
+              "sourceIds": ["timesaver-paladin-retribution-stats"]
+            },
+            "level60": {
+              "label": "Retribution · Level 60 melee damage starting order",
+              "items": ["Melee Hit for the target", "Expertise for the target", "Critical Strike", "Haste", "Weapon DPS", "Strength", "Spell Power and Intellect as supported by the build"],
+              "note": "Forever-specific starting priorities; target level, talents and itemization change the value of Hit and Expertise. No numerical caps or stat weights are displayed.",
+              "sourceIds": ["timesaver-paladin-retribution-stats"]
+            }
+          }
+        },
+        "explanations": [
+          {
+            "title": "Choose stats for the job you are doing",
+            "text": "Holy gear for dungeon healing, Protection tank gear and Retribution melee gear solve different problems. During leveling, the available upgrade and current activity matter; the level-60 profiles are starting points for their listed roles, not universal item rules.",
+            "sourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "title": "Mana stats are not interchangeable",
+            "text": "Intellect increases the Mana pool, Spirit supports regeneration, and MP5 restores Mana while casting. Holy sources differ on the relative order of MP5 and Spirit, so compare both with your healing duration and current items instead of treating one as a universal winner.",
+            "sourceIds": ["foreverdb-stats", "timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
+          },
+          {
+            "title": "Protection balances threat and survival",
+            "text": "Stamina, Armor, Defense and shield defenses help a tank survive. Spell Power supports Holy-damage threat for Protection, so a tank set needs enough threat to hold enemies while remaining safe for the healer. The guide provides qualitative priorities here, not numerical weights.",
+            "sourceIds": ["timesaver-paladin-protection-stats"]
+          },
+          {
+            "title": "Retribution uses both weapon and Holy damage",
+            "text": "Weapon DPS and Strength support melee damage; Forever Paladin abilities also scale with weapon and spell damage. Hit and Expertise are target-sensitive melee stats, so do not apply a level-60 boss reference to ordinary leveling enemies.",
+            "sourceIds": ["timesaver-paladin-retribution-stats"]
+          }
+        ],
+        "upgradeAdvice": "Use the selected specialization profile. For levels 1–20, 21–40 and 41–59, the cited guides do not publish separate Paladin stat weights; compare role-appropriate complete items and keep enough survival and Mana for the content. At level 60, use the displayed specialization starting order and target context. No numerical stat weights or caps are applied.",
+        "upgradeSourceIds": ["timesaver-paladin-holy-stats", "timesaver-paladin-protection-stats", "timesaver-paladin-retribution-stats"]
       }
     },
     {
