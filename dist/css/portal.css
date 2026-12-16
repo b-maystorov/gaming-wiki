@@ -1309,7 +1309,9 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-stat-priority-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
 .wow-stat-priority-group { min-width:0; }
 .wow-stat-priority-group ol { display:grid; gap:.35rem; margin:0; padding:0; list-style:none; }
-.wow-stat-priority-group li { display:grid; grid-template-columns:1.65rem minmax(6rem,.8fr) minmax(3.5rem,1fr); align-items:center; gap:.45rem; min-height:2.25rem; padding:.35rem .5rem; border:1px solid #2b4358; border-radius:4px; color:#e2e9ef; background:linear-gradient(100deg,#142638,#101e2b); font-size:.75rem; }
+.wow-stat-priority-group ol > li { display:grid; grid-template-columns:1.65rem minmax(6rem,.8fr) minmax(3.5rem,1fr); align-items:center; gap:.45rem; min-height:2.25rem; margin:0; padding:.35rem .5rem; border:1px solid #2b4358; border-radius:4px; color:#e2e9ef; background:linear-gradient(100deg,#142638,#101e2b); font-size:.75rem; }
+.wow-stat-priority-group ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.35rem; margin:0; padding:0; list-style:none; }
+.wow-stat-priority-group ul > li { min-width:0; margin:0; padding:.4rem .55rem; border:1px solid #2b4358; border-radius:4px; color:#e2e9ef; background:linear-gradient(100deg,#142638,#101e2b); font-size:.92rem; line-height:1.45; overflow-wrap:normal; word-break:normal; }
 .wow-stat-priority-rank { display:grid; place-items:center; width:1.4rem; height:1.4rem; border:1px solid #806b4b; border-radius:50%; color:#f0d4a0; background:#3a3022; font-size:.62rem; font-weight:750; font-variant-numeric:tabular-nums; }
 .wow-stat-priority-label { min-width:0; font-weight:650; }
 .wow-stat-order-bar { display:block; width:100%; height:.34rem; overflow:hidden; border-radius:99px; background:#26384a; box-shadow:inset 0 1px 2px #0008; }
@@ -1908,7 +1910,7 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-shaman-companion .wow-stat-section-heading > span { font-size:.9rem; }
 .wow-shaman-companion .wow-stat-priority-group h4 { font-size:1rem; }
 .wow-shaman-companion .wow-stat-priority-note,.wow-shaman-companion .wow-stat-threshold-note { font-size:1rem; line-height:1.55; }
-.wow-shaman-companion .wow-stat-priority-group li { grid-template-columns:2rem minmax(7rem,.8fr) minmax(4rem,1fr); min-height:3rem; font-size:1rem; }
+.wow-shaman-companion .wow-stat-priority-group ol > li { grid-template-columns:2rem minmax(7rem,.8fr) minmax(4rem,1fr); min-height:3rem; font-size:1rem; }
 .wow-shaman-companion .wow-stat-priority-label { font-size:1.08rem; font-weight:700; }
 .wow-shaman-companion .wow-stat-priority-rank { width:1.7rem; height:1.7rem; font-size:.9rem; }
 .wow-shaman-companion .wow-stat-row { min-height:3.6rem; }
@@ -2071,7 +2073,7 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-shaman-companion :is(.wow-shaman-gear-details > summary,.wow-shaman-totem-card summary,.wow-warrior-class-quest-details summary,.wow-warrior-leveling-details > summary):focus-visible { outline:2px solid #a8d5fa; outline-offset:2px; border-radius:3px; }
 @media(max-width:760px) {
   .wow-shaman-companion .wow-stat-priority-groups,.wow-shaman-companion .wow-stat-rows,.wow-shaman-companion .wow-shaman-profession-ranks,.wow-shaman-companion .wow-shaman-profession-details dl { grid-template-columns:1fr; }
-  .wow-shaman-companion .wow-stat-priority-group li { grid-template-columns:2rem minmax(7rem,1fr) minmax(3rem,.8fr); }
+  .wow-shaman-companion .wow-stat-priority-group ol > li { grid-template-columns:2rem minmax(7rem,1fr) minmax(3rem,.8fr); }
   .wow-shaman-companion .wow-warrior-profession-combinations { grid-template-columns:1fr; }
 }
 .wow-leveling-companion .wow-shaman-combat { display:grid; width:100%; min-width:0; gap:1.1rem; color:#e3eaf0; font:400 1.05rem/1.55 system-ui,sans-serif; }

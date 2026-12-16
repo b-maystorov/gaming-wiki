@@ -3898,6 +3898,37 @@ test('shared Stats rows keep icons, labels and descriptions in readable responsi
     'ordinary stat labels wrap at word boundaries');
 });
 
+test('unranked Stats recommendations do not receive the ranked three-column row grid', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const paladin = wowPack.classes.find(record => record.id === 'paladin');
+  const render = (specializationId, level) => module.renderLevelingCompanion({
+    classId: 'paladin', currentLevel: level, selectedSpecialization: specializationId,
+    guideData: { classRecord: paladin },
+    storage: { getItem: key => key.endsWith(':paladin')
+      ? JSON.stringify({ level, faction: 'Alliance', specializationId, tab: 'stats' }) : null }
+  });
+  const holy = render('holy', 15);
+  assert.match(holy, /<section class="wow-stat-priority-group"><h4>Healing in dungeons<\/h4><ul><li>Healing Power<\/li><li>Intellect<\/li>/,
+    'Holy leveling recommendations are the renderer’s plain unranked list items');
+  assert.match(holy, /<section class="wow-stat-priority-group"><h4>Questing<\/h4><ul><li>Strength<\/li><li>Weapon DPS<\/li>/,
+    'the second Holy recommendation card uses the same unranked list structure');
+  assert.doesNotMatch(holy, /<ul><li><span class="wow-stat-priority-rank"/,
+    'unranked options do not receive ranked-row markup');
+  for (const [specializationId, level, label] of [
+    ['protection', 35, 'Leveling priorities'], ['retribution', 60, 'Level 60 melee damage starting order']
+  ]) {
+    assert.match(render(specializationId, level), new RegExp(`${specializationId === 'retribution' ? 'Retribution' : 'Protection'} · ${label}`),
+      `${specializationId} keeps its own recommendation heading and selected level`);
+  }
+
+  assert.match(portalStyles, /\.wow-stat-priority-group ol > li \{[^}]*grid-template-columns:1\.65rem minmax\(6rem,\.8fr\) minmax\(3\.5rem,1fr\)/,
+    'only ranked ordered-list entries receive the rank, label and order-bar grid');
+  assert.doesNotMatch(portalStyles, /\.wow-stat-priority-group li \{[^}]*grid-template-columns:/,
+    'no broad list-item selector can force unranked labels into the rank column');
+  assert.match(portalStyles, /\.wow-stat-priority-group ul > li \{[^}]*overflow-wrap:normal; word-break:normal/,
+    'unranked recommendation options use a readable wrapping card rule');
+});
+
 test('the class guide requests the current versioned shared stylesheet', async () => {
   const document = await readFile(resolve(root, 'dist/index.html'), 'utf8');
   assert.match(document, /<link rel="stylesheet" href="css\/portal\.css\?v=stats-layout-20261216">/,
