@@ -3890,10 +3890,18 @@ test('shared Stats rows keep icons, labels and descriptions in readable responsi
 
   assert.match(portalStyles, /\.wow-stat-row \{[^}]*grid-template-columns:2\.35rem minmax\(7\.5rem,max-content\) minmax\(0,1fr\)/,
     'the stat-name track keeps its intrinsic width instead of shrinking as a small fractional column');
+  assert.match(portalStyles, /\.wow-stat-row strong \{[^}]*min-width:max-content;[^}]*white-space:nowrap; word-break:normal; overflow-wrap:normal/,
+    'stat labels retain their intrinsic width and cannot break into narrow character columns');
   assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-stat-row \{ grid-template-columns:2\.35rem minmax\(0,1fr\)/,
     'narrow layouts stack the stat name and description next to the icon');
   assert.match(portalStyles, /\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-stat-row strong,\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-stat-row > span:last-child \{[^}]*word-break:normal; overflow-wrap:normal/,
     'ordinary stat labels wrap at word boundaries');
+});
+
+test('the class guide requests the current versioned shared stylesheet', async () => {
+  const document = await readFile(resolve(root, 'dist/index.html'), 'utf8');
+  assert.match(document, /<link rel="stylesheet" href="css\/portal\.css\?v=stats-layout-20261216">/,
+    'the Stats layout fix has a fresh stylesheet URL instead of reusing a potentially cached URL');
 });
 
 test('Warrior profession guidance uses loaded Forever records and explains when that data is missing', () => {
