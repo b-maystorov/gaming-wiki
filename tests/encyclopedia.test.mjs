@@ -2276,7 +2276,8 @@ test('Shaman guide UI renders every tab for all specializations and requested le
   assert.match(portalStyles, /\.wow-shaman-companion \.wow-companion-tree-name \{ font-size:\.68rem; line-height:1\.3; \}/);
   assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-shaman-companion \.wow-warrior-profession-combinations \{ grid-template-columns:1fr; \}/);
   assert.match(portalStyles, /\.wow-shaman-companion :is\([\s\S]*?\.wow-warrior-leveling-details > summary\):focus-visible/, 'Shaman expandable sections have visible keyboard focus');
-  assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-shaman-companion \.wow-stat-row \{ grid-template-columns:2rem minmax\(0,1fr\);/);
+  assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-stat-row \{ grid-template-columns:2\.35rem minmax\(0,1fr\);/,
+    'every shared guide, including Shaman, uses the responsive Stats row layout');
   assert.match(portalStyles, /\.wow-shaman-guide \.wow-companion-tabs \[role="tab"\]\[aria-selected="true"\]/, 'active tabs are visible');
   assert.match(portalStyles, /\.wow-class-guide \.wow-companion-level-stepper button \{ min-height:40px; padding:\.4rem \.75rem; border:1px solid #68563d; border-radius:4px; color:#e7d3ad; background:linear-gradient\(180deg,#1c2b39,#142231\);/, 'Shaman and Warrior use the same level button styling');
 });
@@ -3866,6 +3867,33 @@ test('Paladin Stats use sourced specialization guidance, level bands and shared 
   for (const stat of statsGuide.attributes) assert.match(icons, new RegExp(`class="wow-stat-symbol is-${stat.id}"`), `${stat.id} reuses a shared icon`);
   assert.equal((icons.match(/class="wow-stat-symbol is-missing"/g) || []).length, 0);
   assert.match(render(35, 'holy'), /data-stats-specialization="holy" data-stats-level="35"/, 'the guide rerenders for the selected level and specialization');
+});
+
+test('shared Stats rows keep icons, labels and descriptions in readable responsive columns', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const classes = ['warrior', 'shaman', 'mage', 'paladin'];
+  const levels = [15, 35, 60];
+  for (const classId of classes) {
+    const classRecord = wowPack.classes.find(record => record.id === classId);
+    for (const specialization of classRecord.specializations) for (const level of levels) {
+      const html = module.renderLevelingCompanion({
+        classId, currentLevel: level, selectedSpecialization: specialization.id,
+        guideData: { classRecord },
+        storage: { getItem: key => key.endsWith(`:${classId}`)
+          ? JSON.stringify({ level, faction: 'Alliance', specializationId: specialization.id, tab: 'stats' }) : null }
+      });
+      assert.match(html, new RegExp(`data-stats-specialization="${specialization.id}" data-stats-level="${level}"`), `${classId} ${specialization.id} level ${level} renders the selected profile`);
+      assert.match(html, /<li class="wow-stat-row" data-stat-id="[^"]+"><span class="wow-stat-symbol is-[^"]+"[^>]*><svg[\s\S]*?<\/svg><\/span><strong>[^<]+<\/strong><span><span>[^<]+<\/span>/,
+        `${classId} ${specialization.id} level ${level} keeps icon, stat name and description in their shared row structure`);
+    }
+  }
+
+  assert.match(portalStyles, /\.wow-stat-row \{[^}]*grid-template-columns:2\.35rem minmax\(7\.5rem,max-content\) minmax\(0,1fr\)/,
+    'the stat-name track keeps its intrinsic width instead of shrinking as a small fractional column');
+  assert.match(portalStyles, /@media\(max-width:760px\) \{[\s\S]*?\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-stat-row \{ grid-template-columns:2\.35rem minmax\(0,1fr\)/,
+    'narrow layouts stack the stat name and description next to the icon');
+  assert.match(portalStyles, /\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-stat-row strong,\.wow-class-guide \.wow-leveling-companion\[data-guide-design-standard="universal"\] \.wow-stat-row > span:last-child \{[^}]*word-break:normal; overflow-wrap:normal/,
+    'ordinary stat labels wrap at word boundaries');
 });
 
 test('Warrior profession guidance uses loaded Forever records and explains when that data is missing', () => {

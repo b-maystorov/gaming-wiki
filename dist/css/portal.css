@@ -1315,7 +1315,7 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-stat-order-bar { display:block; width:100%; height:.34rem; overflow:hidden; border-radius:99px; background:#26384a; box-shadow:inset 0 1px 2px #0008; }
 .wow-stat-order-bar > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#80613b,#c5a16a); box-shadow:0 0 7px #c29b6140; }
 .wow-stat-rows { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem .55rem; margin:0; padding:0; list-style:none; }
-.wow-stat-row { display:grid; grid-template-columns:2.35rem minmax(6.5rem,.35fr) minmax(0,1fr); align-items:center; gap:.55rem; min-width:0; min-height:3.25rem; padding:.4rem .55rem; border:1px solid #2a4155; border-radius:4px; background:linear-gradient(110deg,#112131,#0d1925); }
+.wow-stat-row { display:grid; grid-template-columns:2.35rem minmax(7.5rem,max-content) minmax(0,1fr); align-items:center; gap:.55rem; min-width:0; min-height:3.25rem; padding:.4rem .55rem; border:1px solid #2a4155; border-radius:4px; background:linear-gradient(110deg,#112131,#0d1925); }
 .wow-stat-symbol { display:grid; place-items:center; width:2.15rem; height:2.15rem; border:1px solid #40546a; border-radius:5px; color:#c8ad7d; background:#172636; }
 .wow-stat-symbol svg { display:block; width:1.35rem; height:1.35rem; }
 .wow-stat-symbol.is-strength { color:#d7b36e; border-color:#69573c; background:#29271f; }
@@ -2072,10 +2072,6 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 @media(max-width:760px) {
   .wow-shaman-companion .wow-stat-priority-groups,.wow-shaman-companion .wow-stat-rows,.wow-shaman-companion .wow-shaman-profession-ranks,.wow-shaman-companion .wow-shaman-profession-details dl { grid-template-columns:1fr; }
   .wow-shaman-companion .wow-stat-priority-group li { grid-template-columns:2rem minmax(7rem,1fr) minmax(3rem,.8fr); }
-  .wow-shaman-companion .wow-stat-row { grid-template-columns:2rem minmax(0,1fr); gap:.35rem .55rem; }
-  .wow-shaman-companion .wow-stat-row strong,.wow-shaman-companion .wow-stat-row > span:last-child { grid-column:2; }
-  .wow-shaman-companion .wow-stat-row strong { align-self:end; }
-  .wow-shaman-companion .wow-stat-row > span:last-child { align-self:start; }
   .wow-shaman-companion .wow-warrior-profession-combinations { grid-template-columns:1fr; }
 }
 .wow-leveling-companion .wow-shaman-combat { display:grid; width:100%; min-width:0; gap:1.1rem; color:#e3eaf0; font:400 1.05rem/1.55 system-ui,sans-serif; }
@@ -2298,6 +2294,11 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-class-guide .wow-warrior-profession-details dt { margin:0 0 .2rem; color:#d6bd93; font-size:.9rem; font-weight:700; }
 .wow-class-guide .wow-warrior-profession-details dd { margin:0; color:#d2dde6; font-size:.96rem; line-height:1.55; overflow-wrap:anywhere; }
 @media(max-width:760px) {
+  .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-stat-row { grid-template-columns:2.35rem minmax(0,1fr); align-items:start; gap:.25rem .55rem; }
+  .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-stat-row .wow-stat-symbol { grid-column:1; grid-row:1 / span 2; align-self:start; }
+  .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-stat-row strong,.wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-stat-row > span:last-child { grid-column:2; min-width:0; word-break:normal; overflow-wrap:normal; }
+  .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-stat-row strong { grid-row:1; align-self:end; }
+  .wow-class-guide .wow-leveling-companion[data-guide-design-standard="universal"] .wow-stat-row > span:last-child { grid-row:2; align-self:start; }
   .wow-class-guide .wow-warrior-gear-group { grid-template-columns:minmax(0,1fr); }
   .wow-class-guide .wow-guide-metadata,.wow-class-guide .wow-warrior-profession-details dl { grid-template-columns:minmax(0,1fr); }
   .wow-class-guide .wow-guide-metadata > div { grid-template-columns:minmax(6rem,.38fr) minmax(0,1fr); }
