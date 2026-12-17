@@ -3940,8 +3940,8 @@ test('unranked Stats recommendations do not receive the ranked three-column row 
 
 test('the class guide requests the current versioned shared stylesheet', async () => {
   const document = await readFile(resolve(root, 'dist/index.html'), 'utf8');
-  assert.match(document, /<link rel="stylesheet" href="css\/portal\.css\?v=stats-layout-20261216">/,
-    'the Stats layout fix has a fresh stylesheet URL instead of reusing a potentially cached URL');
+  assert.match(document, /<link rel="stylesheet" href="css\/portal\.css\?v=hunter-talent-icons-20261217">/,
+    'shared talent-tree icon styles use the current stylesheet URL');
 });
 
 test('Warrior profession guidance uses loaded Forever records and explains when that data is missing', () => {

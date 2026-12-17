@@ -1437,7 +1437,8 @@ a.wow-database-card:hover { border-color: #62b5ff; color: #edf4fc; background: #
 .wow-leveling-companion .wow-companion-tree.tree-protection.is-secondary { background:linear-gradient(145deg,#102328,#0a171d); }
 .wow-leveling-companion .wow-companion-tree > header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:2.7rem; padding:.55rem .7rem; border-bottom:1px solid #2b4054; }
 .wow-leveling-companion .wow-companion-tree.is-primary > header { border-bottom-color:#705631; background:linear-gradient(90deg,#d9aa5918,transparent); }
-.wow-leveling-companion .wow-companion-tree > header h4 { margin:0; color:#e7edf4; font-size:.78rem; }
+.wow-leveling-companion .wow-companion-tree > header h4 { display:flex; align-items:center; gap:.45rem; margin:0; color:#e7edf4; font-size:.78rem; }
+.wow-leveling-companion .wow-companion-tree > header h4 img { display:block; width:1.75rem; height:1.75rem; flex:none; border:1px solid #53677d; border-radius:4px; object-fit:cover; }
 .wow-leveling-companion .wow-companion-tree > header span { color:#d8bd94; font-size:.67rem; font-variant-numeric:tabular-nums; }
 .wow-leveling-companion .wow-companion-tree-scroll { overflow:visible; padding:.65rem; }
 .wow-leveling-companion .wow-companion-tree-grid { position:relative; display:grid; grid-template-columns:repeat(var(--talent-columns),minmax(0,1fr)); grid-template-rows:repeat(var(--talent-rows),minmax(82px,auto)); gap:.35rem; width:100%; }
