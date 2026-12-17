@@ -47,7 +47,7 @@ function companionStorageKey(classId, specializationId = '') {
 }
 
 function tabsForClass(classId) {
-  return COMPANION_TABS.filter(tab => !CLASS_GUIDE_TABS.has(tab) || ['warrior', 'shaman', 'mage', 'paladin'].includes(classId));
+  return COMPANION_TABS.filter(tab => !CLASS_GUIDE_TABS.has(tab) || ['warrior', 'shaman', 'mage', 'paladin', 'hunter'].includes(classId));
 }
 
 function checklistStorageKey(classId = 'warrior') {
@@ -1023,6 +1023,10 @@ function getAutomaticTalentData(state, guideData, progressionEngine) {
 export function getCompanionPanel(state, guideData = {}, progressionEngine = {}) {
   const { classRecord, specialization, guide, guideMatchesSpec, specializationGuideContent } = selectedData(guideData, state);
   const specName = specialization?.name || 'Specialization';
+  if (classRecord.id === 'hunter' && !['overview', 'talents'].includes(state.tab)) {
+    const label = COMPANION_TAB_LABELS[state.tab] || state.tab;
+    return { heading: `${specName} · ${label} · Level ${state.level}`, sections: [], notices: [`Hunter ${label.toLowerCase()} guide data is coming soon.`] };
+  }
   if (classRecord.id === 'shaman' && state.tab === 'overview') {
     const races = Object.entries(guideData.raceCombinations || {}).map(([faction, entries]) => ({
       faction,
@@ -2505,11 +2509,11 @@ export function renderLevelingCompanion({ classId, currentLevel = 1, selectedSpe
   const options = specializations.map(spec => `<option value="${escapeHtml(spec.id)}"${spec.id === state.specializationId ? ' selected' : ''}>${escapeHtml(spec.name)} · ${escapeHtml(spec.role)}</option>`).join('');
   const tabs = tabsForClass(classId).map(tab => `<button type="button" role="tab" id="${prefix}-companion-tab-${tab}" aria-controls="${prefix}-companion-panel" aria-selected="${state.tab === tab}" tabindex="${state.tab === tab ? '0' : '-1'}" data-companion-tab="${tab}">${COMPANION_TAB_LABELS[tab]}</button>`).join('');
   const title = `${classRecord.name || classId} Guide`;
-  const specializationControl = ['warrior', 'shaman', 'mage', 'paladin'].includes(classId)
+  const specializationControl = ['warrior', 'shaman', 'mage', 'paladin', 'hunter'].includes(classId)
     ? `<select id="${prefix}-companion-spec" data-companion-spec hidden aria-hidden="true" tabindex="-1">${options}</select>`
     : `<label for="${prefix}-companion-spec">Specialization</label><select id="${prefix}-companion-spec" data-companion-spec>${options}</select>`;
   const levelSlider = `<input id="${prefix}-companion-level" type="range" min="1" max="60" step="1" value="${state.level}" aria-label="Current level" aria-valuetext="Level ${state.level}" data-companion-level-input>`;
-  const levelControl = ['warrior', 'shaman', 'mage', 'paladin'].includes(classId)
+  const levelControl = ['warrior', 'shaman', 'mage', 'paladin', 'hunter'].includes(classId)
     ? `<div class="wow-companion-level-stepper"><button type="button" data-companion-level-step="-1"${state.level <= 1 ? ' disabled' : ''}>← Previous</button>${levelSlider}<button type="button" data-companion-level-step="1"${state.level >= 60 ? ' disabled' : ''}>Next →</button></div>`
     : levelSlider;
   const checklistProgress = ['warrior', 'shaman', 'mage', 'paladin'].includes(classId) ? loadWarriorChecklistProgress(storage, classId) : [];
