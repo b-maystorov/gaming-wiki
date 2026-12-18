@@ -3780,6 +3780,91 @@ test('Paladin Professions renders sourced specialization pairings, level bands, 
   assert.match(wowPageSource, /paladinProfessions: data\.paladinProfessions/);
 });
 
+test('Hunter Professions uses shared cards, verified pairings and recipes, and updates by level and specialization', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const hunter = wowPack.classes.find(item => item.id === 'hunter');
+  const reference = wowPack.hunterProfessions;
+  const knownSources = new Set(wowPack.sources.map(source => source.id));
+  const guideData = { classRecord: hunter, hunterProfessions: reference, sources: wowPack.sources };
+  assert.ok(reference, 'Hunter profession records are loaded');
+  assert.deepEqual(reference.recommendations['beast-mastery'], reference.recommendations.marksmanship);
+  assert.deepEqual(reference.recommendations['beast-mastery'], reference.recommendations.survival,
+    'the source recommends the same Hunter pairings and does not establish spec-specific bonuses');
+  for (const pair of reference.combinations) {
+    assert.equal(pair.details.length, 4, `${pair.name} compares gathering/crafting, leveling or gear, utility, and trade-offs`);
+    assert.ok(pair.sourceIds.length && pair.sourceIds.every(id => knownSources.has(id)), `${pair.name} attribution resolves`);
+  }
+  for (const recipe of reference.craftExamples) {
+    assert.ok(recipe.sourceIds.length && recipe.sourceIds.every(id => knownSources.has(id)), `${recipe.name} attribution resolves`);
+    assert.equal(recipe.characterLevelRequired, null, `${recipe.name} does not invent a character-level gate`);
+  }
+  assert.ok(reference.craftExamples.some(recipe => recipe.name.startsWith('Crafted Light Shot')));
+  assert.ok(reference.craftExamples.some(recipe => recipe.name.startsWith('Swiftfeather Arrow')));
+  assert.ok(reference.craftExamples.some(recipe => recipe.name === 'Rough Boomstick'));
+  assert.match(reference.craftStatus, /No profession-crafted pet food recipe/);
+  for (const specialization of Object.values(reference.specializationGuidance)) {
+    assert.ok(specialization.sourceIds.every(id => knownSources.has(id)));
+  }
+  for (const task of reference.checklistTasks) assert.ok(task.sourceIds.every(id => knownSources.has(id)));
+
+  const bandCases = [[15, '1-20'], [30, '21-40'], [50, '41-59'], [60, '60']];
+  for (const specialization of hunter.specializations) for (const [level, band] of bandCases) {
+    const state = { classId: 'hunter', level, specializationId: specialization.id, faction: 'Alliance', tab: 'professions' };
+    const panel = module.getCompanionPanel(state, guideData);
+    const guide = panel.warriorProfessionGuide;
+    assert.ok(guide, `${specialization.id} opens the shared Professions panel`);
+    assert.equal(guide.recommendation, level < 60 ? 'skinning-leatherworking' : 'mining-engineering');
+    assert.equal(guide.activity, reference.activityNotes[band]);
+    assert.equal(guide.specializationGuidance, reference.specializationGuidance[specialization.id]);
+    assert.equal(guide.level, level);
+    assert.ok(guide.recipes.every(recipe => recipe.specializations.includes(specialization.id)));
+
+    const storage = { getItem: key => key === 'bm-wow-leveling-companion-v1:hunter' ? JSON.stringify(state) : null };
+    const html = module.renderLevelingCompanion({
+      classId: 'hunter', currentLevel: level, selectedSpecialization: specialization.id, guideData, storage
+    });
+    assert.match(html, new RegExp(`${specialization.name} · Professions · Level ${level}`));
+    assert.match(html, /data-warrior-professions[^>]*data-specialization=/, 'uses the shared profession renderer markup');
+    assert.match(html, /class="wow-warrior-profession-card/);
+    assert.match(html, /data-profession-pair="skinning-leatherworking"/);
+    assert.match(html, /Hunter leveling, supplies and trade-off details/);
+    assert.match(html, /<h4>Profession rank requirements<\/h4>/);
+    assert.match(html, /Artisan<small>Cap 300<\/small>/);
+    assert.match(html, /Hunter craft and equipment records/);
+    assert.match(html, /data-profession-recipe="hunter-craft-rough-boomstick"/);
+    assert.match(html, /Copper Tube/);
+    assert.match(html, /Character-level requirement not verified/);
+    assert.match(html, /data-hunter-profession-checklist/);
+    assert.match(html, /data-leveling-checklist-task="hunter-professions-stock-ammo"/);
+    assert.doesNotMatch(html, /Warrior camp benefits|Shaman camp benefits|Mage craft and equipment records/);
+  }
+
+  const changedAt60 = module.getCompanionPanel({ classId: 'hunter', level: 60, specializationId: 'survival', tab: 'professions' }, guideData).warriorProfessionGuide;
+  assert.equal(changedAt60.recommendation, 'mining-engineering', 'the level-60 recommendation replaces the leveling pair');
+  const changedAt59 = module.getCompanionPanel({ classId: 'hunter', level: 59, specializationId: 'survival', tab: 'professions' }, guideData).warriorProfessionGuide;
+  assert.equal(changedAt59.recommendation, 'skinning-leatherworking', 'the leveling pair remains selected below 60');
+
+  const switched = module.changeCompanionSpecialization({ classId: 'hunter', level: 37, specializationId: 'beast-mastery', faction: 'Horde', tab: 'professions' }, 'survival', hunter.specializations);
+  assert.equal(switched.level, 37, 'specialization switching preserves character level');
+  assert.equal(switched.specializationId, 'survival');
+  assert.equal(switched.faction, 'Horde');
+  assert.equal(module.getCompanionPanel(switched, guideData).warriorProfessionGuide.specialization, 'Survival');
+
+  const checklistStorage = new Map();
+  const storage = { getItem: key => checklistStorage.get(key) ?? null, setItem: (key, value) => checklistStorage.set(key, value) };
+  assert.equal(module.saveWarriorChecklistProgress(['hunter-professions-stock-ammo'], storage, 'hunter'), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'hunter'))), ['hunter-professions-stock-ammo']);
+  const savedState = { classId: 'hunter', level: 37, specializationId: 'survival', faction: 'Horde', tab: 'professions' };
+  const savedHtml = module.renderLevelingCompanion({ classId: 'hunter', currentLevel: 37, selectedSpecialization: 'survival', guideData,
+    storage: { getItem: key => key === 'bm-wow-leveling-companion-v1:hunter' ? JSON.stringify(savedState) : checklistStorage.get(key) ?? null }
+  });
+  assert.match(savedHtml, /data-leveling-checklist-task="hunter-professions-stock-ammo" checked/,
+    'the existing Hunter checklist storage preserves a completed profession task');
+
+  assert.match(appSource, /hunterProfessions: wowData\.hunterProfessions/);
+  assert.match(wowPageSource, /hunterProfessions: data\.hunterProfessions/);
+});
+
 test('Shaman profession recommendations follow specialization and levels 15, 30, 45 and 60', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(item => item.id === 'shaman');
@@ -6812,7 +6897,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     survival: 'Traps, utility and combat versatility'
   };
   const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
-  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, hunterLeveling: wowPack.hunterLeveling, hunterDungeonGuide: wowPack.hunterDungeonGuide, warriorLeveling: wowPack.warriorLeveling, dungeonIndex: wowPack.warriorLeveling.dungeons, dungeonPreparation: dungeonPrepData, dungeons: [...wowPack.dungeons, ...dungeonPrepData.dungeons], hunterEquipment: wowPack.hunterEquipment, combatCatalog: wowClientData };
+  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, hunterLeveling: wowPack.hunterLeveling, hunterDungeonGuide: wowPack.hunterDungeonGuide, hunterProfessions: wowPack.hunterProfessions, warriorLeveling: wowPack.warriorLeveling, dungeonIndex: wowPack.warriorLeveling.dungeons, dungeonPreparation: dungeonPrepData, dungeons: [...wowPack.dungeons, ...dungeonPrepData.dungeons], hunterEquipment: wowPack.hunterEquipment, combatCatalog: wowClientData };
   for (const [level, specializationId] of [[1, 'beast-mastery'], [15, 'marksmanship'], [35, 'survival'], [60, 'beast-mastery']]) {
     const html = module.renderWowPage(route, wowPack, String, wowArtwork,
       { currentLevel: level, classId: 'hunter', specializationId }, {}, wowClientData, wowGuidedData);
@@ -6846,6 +6931,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     else if (tab === 'gear') assert.match(html, /data-warrior-gear-guide/);
     else if (tab === 'leveling') assert.match(html, /data-leveling-class="hunter"/);
     else if (tab === 'dungeons') assert.match(html, /data-warrior-dungeons/);
+    else if (tab === 'professions') assert.match(html, /data-warrior-professions/);
     else if (!['overview', 'talents'].includes(tab)) assert.match(html, /guide data is coming soon/);
   }
 

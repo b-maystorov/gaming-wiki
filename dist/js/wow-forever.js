@@ -1009,6 +1009,7 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         hunterCombat: data.hunterCombat,
         hunterLeveling: data.hunterLeveling,
         hunterDungeonGuide: data.hunterDungeonGuide,
+        hunterProfessions: data.hunterProfessions,
         warriorLeveling: data.warriorLeveling,
         dungeonIndex: data.warriorLeveling?.dungeons || [],
         dungeonPreparation,

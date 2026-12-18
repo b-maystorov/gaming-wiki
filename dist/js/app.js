@@ -1813,7 +1813,8 @@ function showRoute() {
           classRecord: route.classRecord,
           guide: route.classRecord.starterGuide,
           sources: wowData.sources,
-          talentClass: wowClientData?.classes?.find(record => record.id === classId)
+          talentClass: wowClientData?.classes?.find(record => record.id === classId),
+          hunterProfessions: wowData.hunterProfessions
         },
         progressionEngine: {
           builds: wowGuidedData?.builds || [],

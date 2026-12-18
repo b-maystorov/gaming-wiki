@@ -286,6 +286,48 @@
       "status": "Forever-specific profession rank thresholds, skill and character-level gates, camping benefits, and general profession information."
     },
     {
+      "id": "wowhead-forever-profession-pairings",
+      "title": "WoW: Forever Profession Pairings by Class",
+      "url": "https://www.wowhead.com/forever/guide/wow-forever-profession-pairings-by-class-35082",
+      "publisher": "Wowhead · user-submitted guide",
+      "updatedDate": "2026-10-20",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever 1.60.1",
+      "confidence": "medium",
+      "status": "Forever-specific Hunter pairing recommendation: Leatherworking + Skinning while leveling and Engineering + Mining at endgame. The source does not differentiate Hunter specializations."
+    },
+    {
+      "id": "wowhead-forever-engineering-recipes",
+      "title": "Engineering Overview: Trainers, New Recipes, Specializations & Locations",
+      "url": "https://www.wowhead.com/forever/guide/professions/engineering-overview-trainer-locations-recipes",
+      "publisher": "Wowhead",
+      "updatedDate": "2026-11-26",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever 1.60.1",
+      "confidence": "medium",
+      "status": "Forever-specific Engineering recipe names, skill requirements, acquisition types and listed materials, including Hunter ammunition and ranged weapons."
+    },
+    {
+      "id": "icy-forever-leatherworking",
+      "title": "World of Warcraft: Forever Leatherworking Guide",
+      "url": "https://www.icy-veins.com/wow-forever/leatherworking",
+      "publisher": "Icy Veins",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Leatherworking product categories, Hunter-useful quivers and ammunition pouches, ranged attack-speed effect, leather/mail wear progression, and Skinning pairing."
+    },
+    {
+      "id": "icy-hunter-survival-consumables",
+      "title": "World of Warcraft: Forever Survival Hunter Consumables",
+      "url": "https://www.icy-veins.com/wow-forever/survival-hunter-melee-dps-pve-consumables-consumables",
+      "publisher": "Icy Veins",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever Hunter endgame consumables reference used for ammunition preparation context; it does not establish specialization-exclusive profession effects."
+    },
+    {
       "id": "timesaver-paladin-professions",
       "title": "Best Professions for Paladin in WoW Forever",
       "url": "https://timesaver.gg/guides/wow-forever/paladin/professions",
@@ -7359,6 +7401,60 @@
         "verificationStatus": "The item, specialization eligibility and Blacksmithing skill are source-listed; recipe material quantities and plan source are not recorded.",
         "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
       }
+    ]
+  },
+  "hunterProfessions": {
+    "verificationDate": "2026-12-18",
+    "sourceIds": ["wowhead-forever-profession-pairings", "icy-forever-professions", "wowhead-forever-engineering-recipes", "icy-forever-leatherworking", "foreverdb-professions", "wowhead-forever-hunter-pets", "icy-hunter-survival-consumables"],
+    "recommendationDisclosure": "The Forever-specific Hunter pairing source recommends Skinning + Leatherworking through leveling and Mining + Engineering at level 60. It does not distinguish Beast Mastery, Marksmanship or Survival; the displayed specialization notes explain how the same options serve each playstyle. Pairings are recommendations, not required bonuses. Gathering and crafting skill are separate from character level, and market returns vary.",
+    "rankGateDisclosure": "Profession skill and character level are independent gates. Rank requirements use the Forever-specific profession overview; individual recipe pages may have additional skill, character, material or schematic requirements. Verify the exact recipe in the profession window before investing.",
+    "specializationGuidance": {
+      "beast-mastery": {"title":"Beast Mastery · pet-ready supplies", "text":"Skinning + Leatherworking is the sourced leveling pairing: Skinning gathers leather for armor, and Leatherworking can craft leather gear before mail becomes wearable at level 40. At level 60, Mining + Engineering supports ammunition and ranged-weapon options. These are general Hunter profession benefits, not pet damage bonuses. The reviewed profession sources do not verify a primary-profession craft for pet food or a Beast Mastery-only recipe.", "sourceIds":["wowhead-forever-profession-pairings", "icy-forever-leatherworking", "wowhead-forever-hunter-pets", "wowhead-forever-engineering-recipes"]},
+      "marksmanship": {"title":"Marksmanship · ranged supplies", "text":"The sourced leveling option is Skinning + Leatherworking for gathered materials, armor and ammunition storage. Mining + Engineering is the level-60 Hunter pairing and can craft guns, scopes and ammunition. These options support ranged play but are not Marksmanship-only effects; no spec-specific profession bonus is verified.", "sourceIds":["wowhead-forever-profession-pairings", "icy-forever-leatherworking", "wowhead-forever-engineering-recipes"]},
+      "survival": {"title":"Survival · flexible equipment and ammunition", "text":"The Forever pairing source gives Hunters the same Skinning + Leatherworking leveling option and Mining + Engineering endgame option. Leatherworking supports armor and ammunition bags; Engineering supports ammunition and ranged weapons, which remain useful when Survival uses ranged attacks. The sources do not verify a Survival-only recipe or profession bonus.", "sourceIds":["wowhead-forever-profession-pairings", "icy-forever-leatherworking", "wowhead-forever-engineering-recipes", "icy-hunter-survival-consumables"]}
+    },
+    "recommendations": {
+      "beast-mastery": [{"throughLevel":59,"combinationId":"skinning-leatherworking"},{"throughLevel":60,"combinationId":"mining-engineering"}],
+      "marksmanship": [{"throughLevel":59,"combinationId":"skinning-leatherworking"},{"throughLevel":60,"combinationId":"mining-engineering"}],
+      "survival": [{"throughLevel":59,"combinationId":"skinning-leatherworking"},{"throughLevel":60,"combinationId":"mining-engineering"}]
+    },
+    "activityNotes": {
+      "1-20":"Choose whether to skin beasts for Leatherworking materials or gather for a different plan; do not let profession collection disrupt safer pulls. Apprentice skill cap is 75. Journeyman takes 50 profession skill and has a level-10 crafting gate; gathering has no character-level gate at this rank. Character level does not raise profession skill by itself.",
+      "21-40":"Keep profession skill moving with relevant recipes or materials and learn the next rank when eligible. Leatherworking can make Hunter-useful leather armor; compare each piece with current drops. The level-40 Hunter mail eligibility change makes armor requirements important. Use arrows with bows/crossbows and bullets with guns; the Engineering recipe list includes Crafted Heavy Shot at skill 85 and bullets are gun ammunition.",
+      "41-59":"Leatherworking can now support mail as well as leather armor for Hunters. Continue gathering or crafting only when the upgrade and material cost are useful. Engineering recipes include higher-skill ammunition and ranged weapons, but unlocks depend on profession skill and recipe access, not character level alone.",
+      "60":"The Forever Hunter pairing guide recommends Mining + Engineering at endgame. Engineering lists Hunter guns, scopes and ammunition; compare their profession skill, schematic or trainer access, and material cost with gear already owned. Keep Leatherworking + Skinning if its armor, kits or gathering utility suits your character; switching professions discards learned skill and recipes. No gold-per-hour or guaranteed sale value is verified."
+    },
+    "rankGates": [
+      {"rank":"Apprentice","skillCap":75,"skillRequired":null,"craftingCharacterLevel":null,"gatheringCharacterLevel":null},
+      {"rank":"Journeyman","skillCap":150,"skillRequired":50,"craftingCharacterLevel":10,"gatheringCharacterLevel":null},
+      {"rank":"Expert","skillCap":225,"skillRequired":125,"craftingCharacterLevel":20,"gatheringCharacterLevel":10},
+      {"rank":"Artisan","skillCap":300,"skillRequired":200,"craftingCharacterLevel":35,"gatheringCharacterLevel":25}
+    ],
+    "combinations": [
+      {"id":"skinning-leatherworking","name":"Skinning + Leatherworking","symbol":"◈","label":"Hunter leveling recommendation","benefit":"Skinning gathers leather and hides from beasts for Leatherworking. The Forever Hunter pairing guide recommends this combination while leveling; Leatherworking makes leather and mail armor, armor kits, quivers and ammunition pouches.","details":[["Gathering vs. crafting","Skin beasts encountered during ordinary play to supply Leatherworking, or sell/save gathered hides instead. Crafting requires profession skill, recipes and materials; it is not automatically cheaper than a quest or dungeon upgrade."],["Leveling equipment","Leatherworking makes leather and mail armor. Hunters can use leather earlier and mail from level 40; check every item's level and armor requirements before crafting."],["Ammunition and utility","Leatherworking makes Light Leather Quivers for arrows and Small Leather Ammo Pouches for bullets; the Forever guide says these increase ranged attack speed. Exact recipe skill, character-level gates and materials are not asserted here."],["Gold and trade-off","Skinning can turn beasts you already defeat into materials; hides or crafted goods may sell depending on demand. This pair uses both primary profession slots and needs recipe/material investment; no fixed income is supported."]],"sourceIds":["wowhead-forever-profession-pairings","icy-forever-leatherworking","icy-forever-professions","foreverdb-professions"]},
+      {"id":"mining-engineering","name":"Mining + Engineering","symbol":"⚙","label":"Hunter level-60 recommendation","benefit":"Mining gathers ore and stone for Engineering. Forever Engineering lists Hunter-useful ranged weapons, scopes and ammunition, making this a sourced level-60 pairing for all Hunter specializations.","details":[["Gathering vs. crafting","Mine materials for Engineering or sell gathered ore and stone. Crafting turns materials into specific tools and supplies but requires recipes, profession skill and material investment."],["Ranged equipment","Engineering can craft guns and scopes. Compare any finished weapon or scope with current equipment; the existence of a craft is not a best-in-slot claim."],["Ammunition","Engineering makes bullets and arrows. Match ammunition to the ranged weapon and check each recipe's skill, schematic/trainer source and material list."],["Gold and trade-off","Ore, stone, ammunition and crafted goods may have buyers, but demand and price vary. Two linked professions need time to level and do not guarantee a profit."]],"sourceIds":["wowhead-forever-profession-pairings","wowhead-forever-engineering-recipes","icy-forever-professions","foreverdb-professions"]},
+      {"id":"herbalism-alchemy","name":"Herbalism + Alchemy","symbol":"⚗","label":"Consumables and gathering option","benefit":"Herbalism gathers herbs for Alchemy, which makes potions, elixirs and other consumables. This is a general profession pairing, not a Hunter-specific recommendation.","details":[["Gathering vs. crafting","Gather herbs during travel or purchase them from other players; Alchemy turns recipes and reagents into consumables."],["Leveling and preparation","Consumables can support recovery and preparation, but no Hunter-specific potion recipe, unlock or effect is asserted in these records."],["Pet needs","Pet food must match a pet family's diet according to the pet guide. No primary-profession recipe for Hunter pet food was verified here."],["Gold and trade-off","Herbs and finished consumables may sell depending on market demand. Recipe access and reagents add cost; no returns are promised."]],"sourceIds":["icy-forever-professions","foreverdb-professions","wowhead-forever-hunter-pets"]},
+      {"id":"mining-skinning","name":"Mining + Skinning","symbol":"⛏","label":"Two gathering professions · materials and gold","benefit":"Gather ore, stone, leather and hides without maintaining a crafting profession. This is a general gathering option when immediate material collection matters more than self-made gear.","details":[["Gathering vs. crafting","Collect materials from nodes and beasts rather than spending time on recipes and crafting skill."],["Leveling","Gather near your route when safe and convenient; gathering skill is separate from character level and higher materials require profession skill."],["Equipment and consumables","This pair does not craft Hunter equipment, ammunition or consumables. Sell or save materials for another character or a later profession choice."],["Gold and trade-off","Materials may sell, but realm demand and prices vary. There is no verified gold-per-hour figure, and replacing a primary profession removes its learned skill and recipes."]],"sourceIds":["icy-forever-professions","foreverdb-professions","wowhead-forever-profession-pairings"]}
+    ],
+    "secondaryProfessions": [
+      {"symbol":"♨","name":"Cooking","benefit":"Cooking uses meat and fish for food and consumables. The Forever profession guide lists food with resource recovery or buffs; recipe effects are not generalized here." ,"sourceIds":["icy-forever-professions"]},
+      {"symbol":"✚","name":"First Aid","benefit":"First Aid makes bandages and other healing supplies from cloth and reagents, providing a recovery option without using a primary profession slot.","sourceIds":["icy-forever-professions"]},
+      {"symbol":"⌁","name":"Fishing","benefit":"Fishing gathers fish that can supply Cooking and uses no primary profession slot. Exact recipes and returns depend on learned skills and market demand.","sourceIds":["icy-forever-professions"]}
+    ],
+    "craftStatus":"Engineering examples below have source-listed recipe names, profession skill, acquisition and ingredients. The reviewed sources confirm Leatherworking armor, armor kits, quivers and ammunition pouches as categories, but do not provide verified recipe gates and materials for a Hunter-specific item here. No profession-crafted pet food recipe or specialization-only profession bonus was verified.",
+    "craftExamples": [
+      {"id":"hunter-craft-light-shot","name":"Crafted Light Shot · 200 bullets","profession":"Engineering","characterLevelRequired":null,"professionSkillRequired":1,"acquisition":"Learned automatically with Engineering","recipeAcquisition":"Learned automatically","materials":[{"name":"Rough Blasting Powder","quantity":1,"source":"Engineering material listed for this recipe."},{"name":"Copper Bar","quantity":1,"source":"Engineering material listed for this recipe."}],"specializations":["beast-mastery","marksmanship","survival"],"verificationStatus":"Forever Engineering guide lists the recipe, output stack, skill and materials. Character-level gate is not listed.","sourceIds":["wowhead-forever-engineering-recipes"]},
+      {"id":"hunter-craft-rough-boomstick","name":"Rough Boomstick","profession":"Engineering","characterLevelRequired":null,"professionSkillRequired":80,"acquisition":"Crafted by Engineering","recipeAcquisition":"Trainer-taught recipe","materials":[{"name":"Copper Tube","quantity":1,"source":"Engineering material listed for this recipe."},{"name":"Handful of Copper Bolts","quantity":1,"source":"Engineering material listed for this recipe."},{"name":"Wooden Stock","quantity":1,"source":"Engineering material listed for this recipe."}],"specializations":["beast-mastery","marksmanship","survival"],"verificationStatus":"Forever Engineering guide lists this gun, trainer acquisition, skill and materials. Character-level gate is not listed.","sourceIds":["wowhead-forever-engineering-recipes"]},
+      {"id":"hunter-craft-heavy-shot","name":"Crafted Heavy Shot · 200 bullets","profession":"Engineering","characterLevelRequired":null,"professionSkillRequired":85,"acquisition":"Crafted by Engineering","recipeAcquisition":"Trainer-taught recipe","materials":[{"name":"Coarse Blasting Powder","quantity":1,"source":"Engineering material listed for this recipe."},{"name":"Copper Bar","quantity":1,"source":"Engineering material listed for this recipe."}],"specializations":["beast-mastery","marksmanship","survival"],"verificationStatus":"Forever Engineering guide lists the recipe, output stack, skill and materials. Character-level gate is not listed.","sourceIds":["wowhead-forever-engineering-recipes"]},
+      {"id":"hunter-craft-solid-shot","name":"Crafted Solid Shot · 200 bullets","profession":"Engineering","characterLevelRequired":null,"professionSkillRequired":125,"acquisition":"Crafted by Engineering","recipeAcquisition":"Trainer-taught recipe","materials":[{"name":"Heavy Blasting Powder","quantity":1,"source":"Engineering material listed for this recipe."},{"name":"Bronze Bar","quantity":1,"source":"Engineering material listed for this recipe."}],"specializations":["beast-mastery","marksmanship","survival"],"verificationStatus":"Forever Engineering guide lists the recipe, output stack, skill and materials. Character-level gate is not listed.","sourceIds":["wowhead-forever-engineering-recipes"]},
+      {"id":"hunter-craft-swiftfeather-arrow","name":"Swiftfeather Arrow · 200 arrows","profession":"Engineering","characterLevelRequired":null,"professionSkillRequired":300,"acquisition":"Crafted by Engineering","recipeAcquisition":"Schematic: Swiftfeather Arrow","materials":[{"name":"Heavy Thorium Bar","quantity":8,"source":"Engineering material listed for this recipe."},{"name":"Light Feather","quantity":5,"source":"Engineering material listed for this recipe."},{"name":"Elemental Air","quantity":1,"source":"Engineering material listed for this recipe."}],"specializations":["beast-mastery","marksmanship","survival"],"verificationStatus":"Forever Engineering guide lists the recipe, output stack, skill, schematic and materials. Character-level gate is not listed.","sourceIds":["wowhead-forever-engineering-recipes"]},
+      {"id":"hunter-craft-swiftstrike-shot","name":"Swiftstrike Shot · 200 bullets","profession":"Engineering","characterLevelRequired":null,"professionSkillRequired":300,"acquisition":"Crafted by Engineering","recipeAcquisition":"Schematic: Swiftstrike Shot","materials":[{"name":"Heavy Thorium Bar","quantity":8,"source":"Engineering material listed for this recipe."},{"name":"Dense Stone","quantity":8,"source":"Engineering material listed for this recipe."},{"name":"Elemental Earth","quantity":1,"source":"Engineering material listed for this recipe."}],"specializations":["beast-mastery","marksmanship","survival"],"verificationStatus":"Forever Engineering guide lists the recipe, output stack, skill, schematic and materials. Character-level gate is not listed.","sourceIds":["wowhead-forever-engineering-recipes"]}
+    ],
+    "checklistTasks": [
+      {"id":"hunter-professions-check-rank","label":"Check profession skill and rank access","text":"Profession skill and character level are separate; verify the next rank with a trainer.","sourceIds":["icy-forever-professions"]},
+      {"id":"hunter-professions-stock-ammo","label":"Match ammunition to the ranged weapon","text":"Carry arrows for a bow or crossbow and bullets for a gun; check stock before leaving town.","sourceIds":["wowhead-forever-engineering-recipes","talentsforever-hunter-ammunition"]},
+      {"id":"hunter-professions-compare-craft","label":"Compare a craft with current equipment","text":"Check character requirements, profession skill, recipe access and material cost before crafting.","sourceIds":["wowhead-forever-engineering-recipes","icy-forever-leatherworking"]},
+      {"id":"hunter-professions-pet-food","label":"Carry food accepted by the pet family","text":"Pet diet is family-specific; no profession-crafted Hunter pet food was verified in this guide.","sourceIds":["wowhead-forever-hunter-pets"]}
     ]
   },
   "hunterLeveling": {
