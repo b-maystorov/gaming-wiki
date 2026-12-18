@@ -1008,8 +1008,11 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         talentClass: catalog?.classes?.find(record => record.id === 'hunter'),
         hunterCombat: data.hunterCombat,
         hunterLeveling: data.hunterLeveling,
+        hunterDungeonGuide: data.hunterDungeonGuide,
         warriorLeveling: data.warriorLeveling,
-        dungeons: data.dungeons,
+        dungeonIndex: data.warriorLeveling?.dungeons || [],
+        dungeonPreparation,
+        dungeons: [...(data.dungeons || []), ...(dungeonPreparation?.dungeons || [])],
         hunterEquipment: data.hunterEquipment,
         combatCatalog: catalog
       } : item.id === 'paladin' ? {

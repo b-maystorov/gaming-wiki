@@ -4872,6 +4872,73 @@ test('Paladin dungeon guide reuses shared cards with level/spec filtering and pe
   assert.match(restored, /Target Paladin equipment obtained/);
 });
 
+test('Hunter dungeon guide reuses shared cards, filters by level/spec, links verified gear, and persists its checklist', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const hunter = wowPack.classes.find(item => item.id === 'hunter');
+  const guideData = {
+    classRecord: hunter,
+    hunterDungeonGuide: wowPack.hunterDungeonGuide,
+    hunterLeveling: wowPack.hunterLeveling,
+    hunterEquipment: wowPack.hunterEquipment,
+    dungeonIndex: wowPack.warriorLeveling.dungeons,
+    dungeonPreparation: dungeonPrepData,
+    dungeons: [...wowPack.dungeons, ...dungeonPrepData.dungeons],
+    sources: wowPack.sources
+  };
+  const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.deepEqual(hunter.specializations.map(spec => spec.id).sort(), ['beast-mastery', 'marksmanship', 'survival']);
+  for (const sourceId of wowPack.hunterDungeonGuide.sourceIds) assert.ok(wowPack.sources.some(source => source.id === sourceId), `${sourceId} has source metadata`);
+
+  for (const specializationId of ['beast-mastery', 'marksmanship', 'survival']) for (const level of [1, 15, 35, 60]) {
+    const state = { classId: 'hunter', level, specializationId, faction: 'Alliance', tab: 'dungeons' };
+    const projection = module.buildHunterDungeonPreparation(state, guideData);
+    const panel = module.getCompanionPanel(state, guideData);
+    assert.equal(panel.warriorDungeons.className, 'Hunter');
+    assert.equal(panel.warriorDungeons.specializationId, specializationId);
+    assert.ok(projection.available.every(dungeon => level >= dungeon.minLevel && level <= dungeon.maxLevel));
+    assert.ok(projection.comingUp.every(dungeon => dungeon.minLevel > level));
+    assert.ok(projection.available.length || projection.comingUp.length);
+    assert.ok(projection.preparation.advice.length > 40);
+    for (const dungeon of [...projection.available, ...projection.comingUp]) {
+      assert.ok(dungeon.equipment.every(item => item.specializations.includes(specializationId)));
+      assert.ok(dungeon.equipment.every(item => item.sourceUrl && item.sourceIds.length), 'linked Hunter gear retains item attribution');
+      assert.ok(dungeon.equipment.every(item => item.acquisitionType !== 'boss-drop' || item.boss));
+    }
+    storage.setItem('bm-wow-leveling-companion-v1:hunter', JSON.stringify(state));
+    const rendered = module.renderLevelingCompanion({ classId: 'hunter', currentLevel: level, selectedSpecialization: specializationId, guideData, escapeHtml: escape, storage });
+    assert.match(rendered, /class="wow-warrior-dungeons" data-warrior-dungeons/);
+    assert.match(rendered, /class="wow-warrior-dungeon-grid"/);
+    assert.match(rendered, /class="wow-warrior-dungeon-card/);
+    assert.match(rendered, /class="wow-warrior-dungeon-details"/);
+    assert.match(rendered, /data-dungeon-task="[^"]+:run"/);
+    assert.match(rendered, new RegExp(`${specializationId === 'beast-mastery' ? 'Beast Mastery' : specializationId[0].toUpperCase() + specializationId.slice(1)} preparation`));
+    assert.doesNotMatch(rendered, /Warrior Loot|No Warrior-relevant drops/);
+  }
+
+  const maraudon = module.buildHunterDungeonPreparation({ level: 50, specializationId: 'marksmanship', faction: 'Alliance' }, guideData).available.find(dungeon => dungeon.name === 'Maraudon');
+  assert.ok(maraudon?.equipment.some(item => item.name === 'Verdant Keeper’s Aim' && item.acquisitionType === 'quest-reward'));
+  assert.ok(maraudon.equipment.every(item => item.boss === ''), 'a quest reward is not presented as a boss drop');
+  const sunkenTemple = module.buildHunterDungeonPreparation({ level: 50, specializationId: 'beast-mastery', faction: 'Alliance' }, guideData).available.find(dungeon => dungeon.name === 'Sunken Temple');
+  assert.ok(sunkenTemple.quests.some(quest => quest.name.includes('The Green Drake')));
+  assert.ok(sunkenTemple.encounters.some(encounter => encounter.name === 'Morphaz'));
+  assert.equal(module.buildHunterDungeonPreparation({ level: 50, specializationId: 'survival', faction: 'Alliance' }, guideData).available.find(dungeon => dungeon.name === 'Maraudon').equipment[0].id, 'hunter-verdant-keepers-aim');
+  const switched = module.changeCompanionSpecialization({ classId: 'hunter', level: 35, specializationId: 'beast-mastery', faction: 'Alliance', tab: 'dungeons' }, 'survival', hunter.specializations);
+  assert.equal(switched.level, 35, 'specialization switching retains the selected level');
+  assert.equal(module.getCompanionPanel(switched, guideData).warriorDungeons.preparation.label, 'Utility and control preparation');
+
+  const progress = { 'maraudon:run': true, 'maraudon:gear': true };
+  assert.equal(module.saveHunterDungeonProgress(progress, storage), true);
+  assert.equal(JSON.stringify(module.loadHunterDungeonProgress(storage)), JSON.stringify(progress));
+  assert.equal(storage.values.has(module.PALADIN_DUNGEON_PROGRESS_STORAGE_KEY), false, 'Hunter dungeon progress is isolated');
+  storage.setItem('bm-wow-leveling-companion-v1:hunter', JSON.stringify({ level: 50, specializationId: 'marksmanship', faction: 'Alliance', tab: 'dungeons' }));
+  const restored = module.renderLevelingCompanion({ classId: 'hunter', currentLevel: 50, selectedSpecialization: 'marksmanship', guideData, escapeHtml: escape, storage });
+  assert.match(restored, /data-dungeon-task="maraudon:run" checked/);
+  assert.match(restored, /Target Hunter equipment obtained/);
+  assert.match(restored, /Compare in Weapons &amp; Gear/);
+  assert.match(restored, /Morphaz/);
+});
+
 test('Shaman dungeon equipment links preserve bosses, quest rewards, vendors, faction, specialization and level gates', () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shaman = wowPack.classes.find(item => item.id === 'shaman');
@@ -6745,7 +6812,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     survival: 'Traps, utility and combat versatility'
   };
   const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
-  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, hunterLeveling: wowPack.hunterLeveling, warriorLeveling: wowPack.warriorLeveling, dungeons: wowPack.dungeons, hunterEquipment: wowPack.hunterEquipment, combatCatalog: wowClientData };
+  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, hunterLeveling: wowPack.hunterLeveling, hunterDungeonGuide: wowPack.hunterDungeonGuide, warriorLeveling: wowPack.warriorLeveling, dungeonIndex: wowPack.warriorLeveling.dungeons, dungeonPreparation: dungeonPrepData, dungeons: [...wowPack.dungeons, ...dungeonPrepData.dungeons], hunterEquipment: wowPack.hunterEquipment, combatCatalog: wowClientData };
   for (const [level, specializationId] of [[1, 'beast-mastery'], [15, 'marksmanship'], [35, 'survival'], [60, 'beast-mastery']]) {
     const html = module.renderWowPage(route, wowPack, String, wowArtwork,
       { currentLevel: level, classId: 'hunter', specializationId }, {}, wowClientData, wowGuidedData);
@@ -6778,6 +6845,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     if (tab === 'combat') assert.match(html, /data-hunter-combat/);
     else if (tab === 'gear') assert.match(html, /data-warrior-gear-guide/);
     else if (tab === 'leveling') assert.match(html, /data-leveling-class="hunter"/);
+    else if (tab === 'dungeons') assert.match(html, /data-warrior-dungeons/);
     else if (!['overview', 'talents'].includes(tab)) assert.match(html, /guide data is coming soon/);
   }
 
