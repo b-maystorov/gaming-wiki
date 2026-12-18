@@ -1884,6 +1884,55 @@ test('Hunter Combat filters verified abilities by level and specialization and r
   assert.match(saved.get('bm-wow-leveling-companion-v1:hunter'), /"level":35[^]*"specializationId":"survival"/);
 });
 
+test('Hunter Leveling filters Forever zones, quests and guidance by level, faction and specialization', () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const classRecord = wowPack.classes.find(record => record.id === 'hunter');
+  const guideData = { classRecord, hunterLeveling: wowPack.hunterLeveling, warriorLeveling: wowPack.warriorLeveling, dungeons: wowPack.dungeons };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const expectedBands = [[15, 1, 20], [35, 21, 40], [50, 41, 59], [60, 60, 60]];
+  assert.deepEqual(classRecord.specializations.map(spec => spec.id).sort(), ['beast-mastery', 'marksmanship', 'survival']);
+  for (const [level, minLevel, maxLevel] of expectedBands) for (const specialization of classRecord.specializations) {
+    for (const faction of ['Alliance', 'Horde']) {
+      const state = { classId: 'hunter', level, specializationId: specialization.id, faction, tab: 'leveling' };
+      const panel = companion.getCompanionPanel(state, guideData);
+      assert.equal(panel.warriorLeveling.levelBand.minLevel, minLevel);
+      assert.equal(panel.warriorLeveling.levelBand.maxLevel, maxLevel);
+      assert.ok(panel.warriorLeveling.currentZones.every(zone => zone.faction === faction || ['Both', 'Contested'].includes(zone.faction)));
+      assert.ok(panel.warriorLeveling.currentZones.every(zone => level >= zone.minLevel && level <= zone.maxLevel));
+      assert.ok(panel.warriorLeveling.classQuests.every(quest => quest.factions.includes(faction)));
+      assert.ok(panel.warriorLeveling.levelBandGuidance.focus.length > 20, `${specialization.id} has sourced ${minLevel}–${maxLevel} guidance`);
+    }
+  }
+  const alliance = companion.getCompanionPanel({ classId: 'hunter', level: 15, specializationId: 'beast-mastery', faction: 'Alliance', tab: 'leveling' }, guideData).warriorLeveling;
+  const horde = companion.getCompanionPanel({ classId: 'hunter', level: 15, specializationId: 'beast-mastery', faction: 'Horde', tab: 'leveling' }, guideData).warriorLeveling;
+  assert.ok(alliance.classQuests[0].routeOptions.every(route => route.faction === 'Alliance' || route.faction === 'Both'));
+  assert.ok(horde.classQuests[0].routeOptions.every(route => route.faction === 'Horde' || route.faction === 'Both'));
+  const levelTenQuest = alliance.classQuests.find(quest => quest.requiredLevel === 10);
+  const levelFiftyQuest = alliance.classQuests.find(quest => quest.requiredLevel === 50);
+  assert.ok(levelTenQuest && levelFiftyQuest, 'both verified Hunter class quest chains are represented');
+  for (const quest of wowPack.hunterLeveling.classQuests) for (const sourceId of quest.sourceIds) {
+    assert.ok(wowPack.sources.some(source => source.id === sourceId), `${sourceId} has source metadata`);
+  }
+  const stateStorage = new Map();
+  const storage = { getItem: key => stateStorage.get(key) || null, setItem: (key, value) => stateStorage.set(key, String(value)) };
+  companion.saveWarriorChecklistProgress([levelTenQuest.checklistId], storage, 'hunter');
+  const checklistProgress = companion.loadWarriorChecklistProgress(storage, 'hunter');
+  assert.equal(JSON.stringify(checklistProgress), JSON.stringify([levelTenQuest.checklistId]), 'Hunter checklist progress persists independently');
+  assert.notEqual(stateStorage.get('bm-hunter-leveling-checklist-v1'), stateStorage.get('bm-paladin-leveling-checklist-v1'));
+  const switched = companion.updateCompanionState('hunter', { classId: 'hunter', level: 35, specializationId: 'beast-mastery', tab: 'leveling' }, { specializationId: 'survival' }, classRecord.specializations);
+  assert.equal(switched.level, 35, 'changing specialization preserves the selected level');
+  const companionStorage = { getItem: key => key === 'bm-wow-leveling-companion-v1:hunter'
+    ? JSON.stringify({ level: 15, specializationId: 'beast-mastery', tab: 'leveling', faction: 'Alliance' }) : storage.getItem(key), setItem: (key, value) => storage.setItem(key, value) };
+  const html = companion.renderLevelingCompanion({ classId: 'hunter', currentLevel: 15, selectedSpecialization: 'beast-mastery', guideData, escapeHtml: escape, storage: companionStorage });
+  assert.match(html, /data-leveling-class="hunter"/);
+  assert.match(html, /Taming the Beast/);
+  assert.match(html, /The Hunter’s Charm/);
+  assert.match(html, /Quest route, objectives and rewards/);
+  assert.match(html, /checked/, 'saved quest checklist state is rendered');
+  assert.match(html, /Pet, Mana and preparation/);
+  assert.match(html, /Automatic shot|Auto Shot/i);
+});
+
 test('Shaman guide has isolated specialization state, a level-aware overview, and honest missing-data tabs', async () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shamanGuideModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
@@ -6696,7 +6745,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     survival: 'Traps, utility and combat versatility'
   };
   const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
-  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, hunterEquipment: wowPack.hunterEquipment, combatCatalog: wowClientData };
+  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, hunterLeveling: wowPack.hunterLeveling, warriorLeveling: wowPack.warriorLeveling, dungeons: wowPack.dungeons, hunterEquipment: wowPack.hunterEquipment, combatCatalog: wowClientData };
   for (const [level, specializationId] of [[1, 'beast-mastery'], [15, 'marksmanship'], [35, 'survival'], [60, 'beast-mastery']]) {
     const html = module.renderWowPage(route, wowPack, String, wowArtwork,
       { currentLevel: level, classId: 'hunter', specializationId }, {}, wowClientData, wowGuidedData);
@@ -6719,7 +6768,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
   }
 
   for (const level of [1, 15, 35, 60]) for (const specialization of hunter.specializations) for (const tab of tabs) {
-    const storage = { getItem: key => key.endsWith(':hunter')
+    const storage = { getItem: key => key === 'bm-wow-leveling-companion-v1:hunter'
       ? JSON.stringify({ level, faction: 'Alliance', specializationId: specialization.id, tab }) : null };
     const html = companion.renderLevelingCompanion({
       classId: 'hunter', currentLevel: level, selectedSpecialization: specialization.id, guideData, storage
@@ -6728,6 +6777,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     assert.match(html, new RegExp(`data-companion-level-input[^>]*value="${level}"|value="${level}"[^>]*data-companion-level-input`));
     if (tab === 'combat') assert.match(html, /data-hunter-combat/);
     else if (tab === 'gear') assert.match(html, /data-warrior-gear-guide/);
+    else if (tab === 'leveling') assert.match(html, /data-leveling-class="hunter"/);
     else if (!['overview', 'talents'].includes(tab)) assert.match(html, /guide data is coming soon/);
   }
 

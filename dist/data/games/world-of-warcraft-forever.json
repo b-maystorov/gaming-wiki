@@ -404,6 +404,50 @@
       "accessed": "2026-11-05"
     },
     {
+      "id": "icy-hunter-beast-mastery-leveling",
+      "title": "World of Warcraft: Forever Beast Mastery Hunter Leveling Guide",
+      "url": "https://www.icy-veins.com/wow-forever/beast-mastery-hunter-leveling/",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-16",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Beast Mastery leveling guide updated through level 60; used for pet-centered and ranged leveling advice, not to copy talent allocations."
+    },
+    {
+      "id": "icy-hunter-marksmanship-leveling",
+      "title": "World of Warcraft: Forever Marksmanship Hunter Leveling Guide",
+      "url": "https://www.icy-veins.com/wow-forever/marksmanship-hunter-leveling",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-16",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Marksmanship leveling guide; used for ranged damage, pet threat and Mana advice, not to copy talent allocations."
+    },
+    {
+      "id": "icy-hunter-survival-leveling",
+      "title": "World of Warcraft: Forever Survival Hunter Leveling Guide",
+      "url": "https://www.icy-veins.com/wow-forever/survival-hunter-leveling",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-20",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Survival leveling guide; used for ranged and optional melee-weaving guidance, including its Mana and pet-threat tradeoffs, not to copy talent allocations."
+    },
+    {
+      "id": "icy-hunter-class-quests",
+      "title": "World of Warcraft: Forever Hunter Class Quests Guide",
+      "url": "https://www.icy-veins.com/wow-forever/hunter-class-quests",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-18",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific level-10 pet quest routes for playable races and the level-50 Hunter's Charm chain, including named quest steps and rewards."
+    },
+    {
       "id": "icy-rogue-leveling",
       "title": "Combat Rogue Leveling Guide",
       "url": "https://www.icy-veins.com/wow-forever/combat-rogue-leveling",
@@ -7315,6 +7359,52 @@
         "verificationStatus": "The item, specialization eligibility and Blacksmithing skill are source-listed; recipe material quantities and plan source are not recorded.",
         "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
       }
+    ]
+  },
+  "hunterLeveling": {
+    "gameVersion": "World of Warcraft: Forever",
+    "verificationDate": "2026-12-18",
+    "sourceIds": ["icy-hunter-beast-mastery-leveling", "icy-hunter-marksmanship-leveling", "icy-hunter-survival-leveling", "icy-hunter-class-quests", "wowhead-forever-hunter-pets"],
+    "zoneSourceIds": ["icy-forever-zone-levels"],
+    "zoneRecommendationNote": "Faction-matched zone cards and level ranges come from the shared Forever-specific zone directory. They are level-fit options, not a Hunter-specific quest route. The Hunter quest guides do not verify a single required zone order.",
+    "specializationGuidance": {
+      "beast-mastery": {"title":"Beast Mastery · pet-led ranged leveling","text":"Send the pet first and use ranged attacks while it engages. Feed it accepted food, watch its happiness and threat, and train useful pet skills when available. Keep Auto Shot active and spend Mana on abilities when their added value is useful.","sourceIds":["icy-hunter-beast-mastery-leveling","wowhead-forever-hunter-pets"]},
+      "marksmanship": {"title":"Marksmanship · ranged damage and pet threat","text":"Use the pet to engage before adding your ranged damage; Marksmanship’s stronger personal damage can pull threat away from it. Keep Auto Shot active, use the ranged abilities currently trained, and scale back Mana use or drink between pulls when needed.","sourceIds":["icy-hunter-marksmanship-leveling"]},
+      "survival": {"title":"Survival · ranged or melee-weaving leveling","text":"The Forever Survival guide supports both a ranged approach and optional melee weaving. Use melee abilities only when trained and when the extra Mana use and pet-threat tradeoff suit the pull; keep the pet engaged and use ranged attacks or kiting to regain distance.","sourceIds":["icy-hunter-survival-leveling"]}
+    },
+    "levelBands": [
+      {"minLevel":1,"maxLevel":20,"specializations":{
+        "beast-mastery":{"focus":"Before the level-10 pet quest, use Auto Shot and available ranged or melee tools while keeping safe distance where possible. Complete the race-specific pet quest as soon as its level requirement is met; afterward, let the pet engage before adding damage.","preparation":"Carry arrows for a bow/crossbow or bullets for a gun. Keep the pet fed and watch its happiness; spend Mana selectively and rest when needed.","sourceIds":["icy-hunter-beast-mastery-leveling","icy-hunter-class-quests","talentsforever-hunter-ammunition","wowhead-forever-hunter-pets"]},
+        "marksmanship":{"focus":"Until level 10, rely on ranged attacks and use melee tools if enemies close. After the pet quest, send the pet first and build ranged damage after it has started attacking to reduce threat pulls.","preparation":"Keep compatible ammunition stocked, maintain Auto Shot, and moderate Mana use across repeated pulls. Feed the pet after it becomes unhappy.","sourceIds":["icy-hunter-marksmanship-leveling","icy-hunter-class-quests","talentsforever-hunter-ammunition","wowhead-forever-hunter-pets"]},
+        "survival":{"focus":"The Forever Survival leveling guide describes early Hunter play as ranged attacks with kiting, then melee tools if a target reaches you. After the level-10 pet chain, let the pet engage; choose ranged or melee weaving based on the encounter.","preparation":"Melee weaving can spend more Mana and can pull threat from the pet. Keep ammunition matched to your ranged weapon and feed the pet when needed.","sourceIds":["icy-hunter-survival-leveling","icy-hunter-class-quests","talentsforever-hunter-ammunition","wowhead-forever-hunter-pets"]}
+      }},
+      {"minLevel":21,"maxLevel":40,"specializations":{
+        "beast-mastery":{"focus":"Continue a pet-led ranged approach. Keep the pet attacking the intended target and invest time in pet training when you have learned useful abilities; use ranged attacks while the pet builds threat.","preparation":"Refresh ammunition supplies when changing ranged weapon, keep the weapon current, and avoid spending Mana on every available ability when Auto Shot and the pet can finish a short-lived target.","sourceIds":["icy-hunter-beast-mastery-leveling","talentsforever-hunter-ammunition"]},
+        "marksmanship":{"focus":"Lean on ranged weapon attacks and trained ranged abilities. Start the pet before attacking, since the guide notes personal damage can outpace its threat; use available control or repositioning tools when enemies close.","preparation":"Manage Mana between back-to-back pulls and keep ammunition compatible with the ranged weapon. The sources do not establish numerical stat weights for this level band.","sourceIds":["icy-hunter-marksmanship-leveling","talentsforever-hunter-ammunition"]},
+        "survival":{"focus":"Choose ranged combat or add the melee-weaving tools you have actually trained. The guide describes weaving as a tradeoff: more engaged melee play can cost Mana and make it easier to pull threat from your pet.","preparation":"Keep a ranged weapon and compatible ammunition ready even when weaving. Feed and train the pet, and use control or kiting to return to range when appropriate.","sourceIds":["icy-hunter-survival-leveling","talentsforever-hunter-ammunition","wowhead-forever-hunter-pets"]}
+      }},
+      {"minLevel":41,"maxLevel":59,"specializations":{
+        "beast-mastery":{"focus":"Preserve the pet-led ranged pattern and use the pet abilities you have learned. Against tougher targets, watch pet health and threat rather than assuming a fixed pet damage amount.","preparation":"Upgrade the ranged weapon when a verified same-slot option is available, stock the matching ammunition, and use safe downtime to restore Mana and pet health.","sourceIds":["icy-hunter-beast-mastery-leveling","sixtysim-hunter-leveling-gear","wowhead-forever-hunter-pets"]},
+        "marksmanship":{"focus":"Use your trained ranged priorities while allowing the pet time to establish threat. Reduce optional casts when Mana is running low; the Forever guide emphasizes the Mana cost of repeated ability use.","preparation":"Keep ranged weapon and ammunition upgrades current. Watch threat and pet health during longer fights and recover between pulls when needed.","sourceIds":["icy-hunter-marksmanship-leveling","sixtysim-hunter-leveling-gear"]},
+        "survival":{"focus":"Use the Survival guide’s ranged or melee-weaving approach according to the pull. Melee weaving remains optional and carries Mana and pet-threat tradeoffs; use only abilities available at your current level.","preparation":"Keep ranged gear and ammunition ready for ranged windows, compare melee equipment when using melee attacks, and use traps or kiting tools only when learned.","sourceIds":["icy-hunter-survival-leveling","sixtysim-hunter-leveling-gear"]}
+      }},
+      {"minLevel":60,"maxLevel":60,"specializations":{
+        "beast-mastery":{"focus":"For continued questing or group content at the level cap, keep the pet trained, fed, and on the intended target. Use ranged priorities that are actually available; this guide makes no fixed pet-damage assumption.","preparation":"Check equipment, ammunition, repairs and pet health before longer activities. Mana and threat still depend on the abilities and encounter you choose.","sourceIds":["icy-hunter-beast-mastery-leveling","wowhead-forever-hunter-pets"]},
+        "marksmanship":{"focus":"Continue ranged damage while giving the pet time to establish threat. Use Mana-intensive abilities deliberately and keep pet health and target control in view.","preparation":"Review the Gear and Combat tabs for sourced level-60 records; no universal item ranking or numerical stat weight is asserted here.","sourceIds":["icy-hunter-marksmanship-leveling"]},
+        "survival":{"focus":"Choose the documented ranged or melee-weaving playstyle for the activity. Melee weaving can increase Mana use and threat on the pet, so switch back to ranged control when that tradeoff is unfavorable.","preparation":"Check the current weapon setup, matching ammunition, learned abilities, pet training and group expectations before starting.","sourceIds":["icy-hunter-survival-leveling"]}
+      }}
+    ],
+    "preparationTips":{"text":"Keep the ranged weapon upgraded when a verified option is available, match arrows or bullets to the weapon, and rest when Mana is low. Pet food must match the pet family; feed after it loses happiness and keep an eye on loyalty and training points. Let the pet begin a pull, watch its health and threat, and use only abilities learned at your current level.","sourceIds":["icy-hunter-beast-mastery-leveling","icy-hunter-marksmanship-leveling","icy-hunter-survival-leveling","talentsforever-hunter-ammunition","wowhead-forever-hunter-pets"]},
+    "classQuests":[
+      {"id":"hunter-pet-training","checklistId":"hunter-class-quest-pet-training","requiredLevel":10,"recommendedCompletionLevel":10,"title":"Hunter pet taming and training","factions":["Alliance","Horde"],"specializations":["beast-mastery","marksmanship","survival"],"startingNpc":"Hunter trainer; race-specific route","location":"Starting-zone trainer or the route’s Hunter trainer; Skyborne route begins in Valanaar on Zephras Isle","prerequisites":["Hunter","Level 10","Complete the three race-specific Taming the Beast errands and return to the trainer"],"objectives":"Follow the Hunter’s Path breadcrumb when offered, complete the three Taming the Beast errands for your race, then return to the trainer and finish the pet-training follow-up. The race-specific beasts are listed below.","rewards":["Permanent Tame Beast and the pet ability suite from the level-10 chain; the Forever pet guide identifies Feed Pet as a follow-up unlock."],"routeOptions":[
+        {"race":"Human","faction":"Alliance","npc":"Hunter trainer","location":"Stormwind or Goldshire; The Hunter’s Path breadcrumb may be available from other trainers","objective":"Complete the three Taming the Beast errands: Rockhide Boar, Gray Forest Wolf and Young Forest Bear."},
+        {"race":"Dwarf","faction":"Alliance","npc":"Hunter trainer","location":"Ironforge or Kharanos; the breadcrumb can be obtained from another trainer","objective":"Complete the three Taming the Beast errands: Large Crag Boar, Snow Leopard and Ice Claw Bear."},
+        {"race":"Night Elf","faction":"Alliance","npc":"Hunter trainer","location":"Dolanaar or Darnassus; the breadcrumb can be obtained from another trainer","objective":"Complete the three Taming the Beast errands: Webwood Lurker, Nightsaber and Forest Owl."},
+        {"race":"Skyborne","faction":"Both","npc":"Hunter trainer","location":"Valanaar, Zephras Isle","objective":"Complete the three Taming the Beast errands: Windsong Crawler, Ornery Galestrider and Vuldren Alpha."},
+        {"race":"Orc or Troll","faction":"Horde","npc":"Hunter trainer","location":"Orgrimmar or Razor Hill","objective":"Complete the three Taming the Beast errands: Dire Mottled Boar, Surf Crawler and Armored Scorpid."},
+        {"race":"Tauren","faction":"Horde","npc":"Hunter trainer","location":"Thunder Bluff or Bloodhoof Village","objective":"Complete the three Taming the Beast errands: Adult Plainstrider, Prairie Stalker and Swoop."}
+      ],"steps":[{"id":"tame-three-beasts","label":"Tame the three race-specific beasts","objective":"Complete each of the three Taming the Beast errands listed for your race."},{"id":"trainer-follow-up","label":"Return to the trainer","objective":"Finish the trainer follow-up that unlocks permanent pet taming and pet abilities; learn Feed Pet when offered."}],"groupRequirement":"No group requirement is listed in the cited class-quest guide.","sourceUrl":"https://www.icy-veins.com/wow-forever/hunter-class-quests","sourceIds":["icy-hunter-class-quests","wowhead-forever-hunter-pets"],"verificationDate":"2026-12-18","verificationStatus":"Forever-specific Icy Veins class quest guide supplies race routes and level; Wowhead Forever pet guide independently documents taming, feeding, happiness, loyalty and training. The guide does not list every individual spell-to-step reward mapping."},
+      {"id":"hunter-the-hunters-charm","checklistId":"hunter-class-quest-hunters-charm","requiredLevel":50,"recommendedCompletionLevel":50,"title":"The Hunter’s Charm · The Green Drake","factions":["Alliance","Horde"],"specializations":["beast-mastery","marksmanship","survival"],"startingNpc":"Hunter trainer in a major city → Ogtinc","location":"Azshara → Sunken Temple","prerequisites":["Hunter","Level 50","Complete Courser Antlers and Wavethrashing before The Green Drake"],"objectives":"Speak with Ogtinc in Azshara. Complete Courser Antlers by collecting Mosshoof Courser antlers, then Wavethrashing by collecting Wavethrasher scales along the coast. Complete The Green Drake in Sunken Temple by defeating Morphaz, then return to Ogtinc.","rewards":["Devilsaur Eye","Devilsaur Tooth","Hunting Spear"],"steps":[{"id":"courser-antlers","label":"Courser Antlers","objective":"Collect Mosshoof Courser antlers in Azshara for Ogtinc."},{"id":"wavethrashing","label":"Wavethrashing","objective":"Collect Wavethrasher scales along the Azshara coast for Ogtinc."},{"id":"green-drake","label":"The Green Drake","objective":"Complete Sunken Temple and defeat Morphaz, then return to Ogtinc."}],"groupRequirement":"The final quest requires a Sunken Temple run; the cited guide describes completing the full dungeon and does not specify a minimum group size.","dungeonNames":["Sunken Temple"],"sourceUrl":"https://www.icy-veins.com/wow-forever/hunter-class-quests","sourceIds":["icy-hunter-class-quests"],"verificationDate":"2026-12-18","verificationStatus":"Forever-specific Icy Veins class quest guide updated with this level-50 chain on 2026-11-18."}
     ]
   },
   "hunterEquipment": {
