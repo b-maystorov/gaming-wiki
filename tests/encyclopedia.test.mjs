@@ -5389,6 +5389,71 @@ test('Paladin gold farming filters levels, switches specializations and reuses s
   assert.match(portalStyles, /\.wow-gold-checklist\s*\{/);
 });
 
+test('Hunter Gold Farming reuses shared cards, filters by level, switches specialization and saves preparation tasks', () => {
+  const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const sourceModule = h.modules.get(resolve(root, 'dist/data/games/wow-forever-gold-farming.js')).namespace;
+  const hunter = wowPack.classes.find(item => item.id === 'hunter');
+  const storageValues = new Map();
+  const storage = {
+    getItem: key => storageValues.get(key) ?? null,
+    setItem: (key, value) => storageValues.set(key, String(value))
+  };
+  const render = (level, specializationId, faction = 'Alliance') => module.renderLevelingCompanion({
+    classId: 'hunter', currentLevel: level, selectedSpecialization: specializationId,
+    guideData: { classRecord: hunter },
+    storage: { getItem: key => key.endsWith(':hunter') ? JSON.stringify({ level, faction, specializationId, tab: 'gold-farming' }) : storage.getItem(key), setItem: storage.setItem }
+  });
+  const methods = sourceModule.WOW_GOLD_FARMING_METHODS.filter(method => method.classes.includes('hunter'));
+  const hyjal = methods.find(method => method.id === 'hunter-hyjal-skinning-session');
+  assert.ok(hyjal, 'the creator-reported level-60 Hunter skinning example is present');
+  assert.equal(hyjal.sourceUrl, 'https://www.youtube.com/watch?v=e_1EzEtCGb4');
+  assert.equal(hyjal.status, 'Creator-reported session · route and yields not independently verified');
+  assert.equal(hyjal.goldPerHour, undefined, 'the creator’s single-session return is not presented as an expected rate');
+  assert.ok(methods.every(method => method.sourceUrl && method.verifiedDate && method.status), 'Hunter farming records preserve source and reliability metadata');
+  assert.ok(methods.some(method => method.id === 'skinning-level-appropriate-beasts'), 'Hunter reuses the shared Skinning record');
+  assert.equal(sourceModule.WOW_GOLD_HUNTER_LEVEL_SUGGESTIONS.length, 4);
+  assert.deepEqual(Object.keys(sourceModule.WOW_GOLD_HUNTER_GUIDANCE), ['beast-mastery', 'marksmanship', 'survival']);
+
+  for (const [level, band, expectedFarm] of [
+    [15, /Levels 1–20 suggestions/, /Greymist Seer loot loop/],
+    [30, /Levels 21–40 suggestions/, /Elder Razormaw drops/],
+    [50, /Levels 41–59 suggestions/, /Southbreak Shore Surf Gliders/],
+    [60, /Level 60 suggestions/, /Mount Hyjal Hunter skinning session/]
+  ]) for (const specializationId of ['beast-mastery', 'marksmanship', 'survival']) {
+    const html = render(level, specializationId);
+    assert.match(html, band);
+    assert.match(html, expectedFarm, `${specializationId} level ${level} shows a suitable shared or sourced route`);
+    assert.match(html, new RegExp(`data-gold-level="${level}"`));
+    assert.match(html, new RegExp(`data-gold-spec="${specializationId}"`));
+    assert.match(html, /data-gold-method="/);
+    assert.match(html, /Practical instructions and risks/);
+    assert.match(html, /Farming checklist/);
+    assert.match(html, /Review Hunter profession pairings/);
+    assert.match(html, new RegExp(sourceModule.WOW_GOLD_HUNTER_GUIDANCE[specializationId].title));
+    assert.ok(html.includes(sourceModule.WOW_GOLD_HUNTER_GUIDANCE[specializationId].text), 'specialization advice changes with the selected spec');
+    assert.doesNotMatch(html, /(?:\d+(?:[.-]\d+)?\s*(?:gold|g)\s*(?:\/|per )\s*hour)/i,
+      'unverified Hunter gold-per-hour figures are suppressed');
+    if (level < 60) assert.doesNotMatch(html, /data-gold-method="hunter-hyjal-skinning-session"/, 'the Hyjal session stays out of lower-level recommendations');
+  }
+  assert.match(render(60, 'survival'), /Survival approach/);
+
+  const panel = module.getCompanionPanel({ classId: 'hunter', level: 37, specializationId: 'beast-mastery', faction: 'Horde', tab: 'gold-farming' }, { classRecord: hunter });
+  assert.equal(panel.goldFarming.classId, 'hunter');
+  assert.equal(panel.goldFarming.level, 37);
+  assert.equal(panel.goldFarming.faction, 'Horde');
+  const switched = module.changeCompanionSpecialization({ classId: 'hunter', level: 37, specializationId: 'beast-mastery', faction: 'Horde', tab: 'gold-farming' }, 'survival', hunter.specializations);
+  assert.equal(switched.level, 37, 'specialization switching preserves character level');
+  assert.equal(switched.specializationId, 'survival');
+  assert.match(render(37, switched.specializationId, 'Horde'), /Survival · choose the safer ranged or melee route/);
+
+  const taskId = 'gold:hunter-hyjal-skinning-session:prepare';
+  assert.equal(module.saveWarriorChecklistProgress([taskId], storage, 'hunter'), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(module.loadWarriorChecklistProgress(storage, 'hunter'))), [taskId]);
+  assert.match(render(60, 'beast-mastery'), new RegExp(`data-leveling-checklist-task="${taskId}" checked`),
+    'completed preparation state persists after level and specialization rerender');
+  assert.match(portalStyles, /\.wow-gold-checklist\s*\{/, 'Hunter checklists use the shared checklist styling');
+});
+
 test('leveling companion renders complete source-backed builds and safely handles blocked storage', () => {
   const companionModule = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const warrior = wowPack.classes.find(item => item.id === 'warrior');
@@ -6932,7 +6997,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     else if (tab === 'leveling') assert.match(html, /data-leveling-class="hunter"/);
     else if (tab === 'dungeons') assert.match(html, /data-warrior-dungeons/);
     else if (tab === 'professions') assert.match(html, /data-warrior-professions/);
-    else if (!['overview', 'talents'].includes(tab)) assert.match(html, /guide data is coming soon/);
+    else if (!['overview', 'talents', 'gold-farming'].includes(tab)) assert.match(html, /guide data is coming soon/);
   }
 
   const saved = new Map();
