@@ -876,6 +876,38 @@
       "status": "Forever-specific pet quest, feeding, happiness, loyalty, and training reference."
     },
     {
+      "id": "sixtysim-hunter-leveling-gear",
+      "title": "Hunter Leveling Gear: WoW Forever 1–60",
+      "url": "https://sixtysim.com/guides/hunter/leveling/gear/",
+      "publisher": "SixtySim",
+      "updatedDate": "2026-11-05",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific leveling equipment route; used for named ranged weapon examples, timing, mail training, and ammunition tiers. Its route represents a modeled leveling path, not mandatory or best-in-slot gear."
+    },
+    {
+      "id": "sixtysim-hunter-beast-mastery-gear",
+      "title": "Beast Mastery Hunter Pre-raid Gear — WoW Forever",
+      "url": "https://sixtysim.com/guides/hunter/beast-mastery/gear/",
+      "publisher": "SixtySim",
+      "updatedDate": "2026-12-18",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever client-data-based simulated gear guide; used to verify a pre-raid Hunter armor example and general ranged/melee-slot role, not a universal item ranking."
+    },
+    {
+      "id": "wowhead-forever-hunter-items",
+      "title": "WoW: Forever Hunter item records",
+      "url": "https://www.wowhead.com/forever/",
+      "publisher": "Wowhead",
+      "accessed": "2026-12-18",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever item pages checked for item names, slots, listed level requirements, attributes, and acquisition details. A missing requirement is recorded as unlisted rather than inferred."
+    },
+    {
       "id": "talentsforever-hunter-ammunition",
       "title": "Mana, bullets and a pouch — WoW Forever Hunter leveling",
       "url": "https://talentsforever.com/hunter/leveling/course/l/ammo/",
@@ -7283,6 +7315,36 @@
         "verificationStatus": "The item, specialization eligibility and Blacksmithing skill are source-listed; recipe material quantities and plan source are not recorded.",
         "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
       }
+    ]
+  },
+  "hunterEquipment": {
+    "verificationDate": "2026-12-18",
+    "sources": ["sixtysim-hunter-leveling-gear", "sixtysim-hunter-beast-mastery-gear", "wowhead-forever-hunter-items", "talentsforever-hunter-ammunition"],
+    "armorGuidance": "Hunters can wear leather before training mail at level 40; the Forever leveling reference switches its baseline to mail after training. Compare actual armor and attributes on each item rather than assuming every mail piece is an upgrade.",
+    "ammunitionGuidance": "Bows and crossbows use arrows; guns use bullets. The Forever leveling guide lists vendor ammunition tiers at levels 10, 25, 40 and 51, plus Thorium ammunition at 52; check the current vendor tier when you upgrade a ranged weapon. The sources do not support adding ammunition damage values here.",
+    "levelGuidance": [
+      {"from":1,"through":20,"text":"Prioritize replacing an outdated bow, crossbow or gun because the ranged weapon supplies your ranged shot weapon damage. Use arrows for bows/crossbows and bullets for guns; confirm the ammo type matches."},
+      {"from":21,"through":40,"text":"Keep checking ranged weapon quest and vendor upgrades. Melee weapons still contribute their listed stats even when a ranged build does not swing them; train mail at 40 before treating mail drops as wearable."},
+      {"from":41,"through":59,"text":"Compare same-slot upgrades and keep the ranged weapon current. Quest timing is a suggested route, not a guaranteed equip requirement; maintain compatible ammunition and trained armor proficiency."},
+      {"from":60,"through":60,"text":"Use the level-60 pre-raid list as a pool of dungeon, quest, crafted and other non-raid candidates. The examples here are not a best-in-slot ranking; item availability and group/quest access vary."}
+    ],
+    "specializationGuidance": {
+      "beast-mastery":{"weaponType":"Use a bow, crossbow or gun as the main ranged weapon; carry a melee weapon in its normal slot.","weaponAdvice":"Keep ranged weapon damage current for ranged shots. Compare melee-slot attributes for their character value; do not assume the weapon itself is actively swung in this ranged approach.","importantAttributes":"Ranged weapon damage · Agility · Attack Power · Stamina for survivability · Intellect for Mana capacity"},
+      "marksmanship":{"weaponType":"Use a bow, crossbow or gun as the main ranged weapon; carry a melee weapon in its normal slot.","weaponAdvice":"Ranged attacks make ranged weapon upgrades central. Treat a melee weapon as a stat-bearing slot unless your chosen playstyle calls for melee use.","importantAttributes":"Ranged weapon damage · Agility · Attack Power · critical strike where present · Stamina and Intellect for practical leveling sustain"},
+      "survival":{"weaponType":"Keep a ranged weapon and matching ammunition; a melee weapon is also relevant to melee/weaving approaches.","weaponAdvice":"Forever Survival sources describe melee and ranged approaches. If using a melee-weaving style, compare the actual melee weapon as well as ranged upgrades; no single weapon ranking is asserted here.","importantAttributes":"Agility · Attack Power · Stamina · ranged weapon damage, plus the stats on the melee weapon used by your chosen approach"}
+    },
+    "upgradeRationale":"The level brackets follow a Forever-specific modeled Hunter leveling route. Item requirement appears only when the linked Forever item record lists one; guide timing is explicitly separate. No stat weights or best-in-slot claim is made.",
+    "emptyState":"No verified Hunter item recommendation is recorded for this specialization or equipment category.",
+    "items":[
+      {"id":"hunter-fine-longbow","itemId":11304,"name":"Fine Longbow","category":"weapon","slot":"Ranged","requiredLevel":14,"availabilityLevel":14,"itemLevel":19,"recommendationBracket":"1–20","attributes":["+4 Attack Power"],"acquisition":"Purchased from listed weapon vendors in several zones, including Westfall, Wetlands, Loch Modan and The Barrens.","whyUseful":"A sourced early ranged upgrade example; compare it with your current ranged weapon rather than treating it as mandatory.","sourceUrl":"https://www.wowhead.com/forever/item=11304/fine-longbow","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-calibrated-blunderbuss","itemId":279894,"name":"Calibrated Blunderbuss","category":"weapon","slot":"Ranged","requiredLevel":null,"availabilityLevel":16,"itemLevel":18,"recommendationBracket":"1–20","faction":"Alliance","attributes":["+3 Stamina"],"acquisition":"Alliance choice reward from Old Ironforge Incursion in The Hall of Thanes; the WoWhead record lists the quest minimum as level 9, while the leveling route suggests the reward at level 16.","whyUseful":"A Forever-introduced gun quest reward example. Its item record does not list a character equip requirement; level 16 is guide timing only.","sourceUrl":"https://www.wowhead.com/forever/item=279894/calibrated-blunderbuss","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-raptors-end","itemId":3493,"name":"Raptor’s End","category":"weapon","slot":"Ranged","requiredLevel":null,"availabilityLevel":22,"itemLevel":30,"recommendationBracket":"21–40","attributes":["+2 Agility","+2 Stamina"],"acquisition":"Alliance quest reward from Ormer’s Revenge in Wetlands; the Forever leveling route suggests it from level 22.","whyUseful":"A named ranged quest reward in the sourced leveling progression; its item page does not list a character requirement.","sourceUrl":"https://www.wowhead.com/forever/item=3493/raptors-end","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-master-hunters-bow","itemId":17686,"name":"Master Hunter’s Bow","category":"weapon","slot":"Ranged","requiredLevel":null,"availabilityLevel":28,"itemLevel":43,"recommendationBracket":"21–40","attributes":["+6 Agility"],"acquisition":"Choice reward from Big Game Hunter in the Hemet Nesingwary quest chain, Stranglethorn Vale; the source route recommends starting it at level 28.","whyUseful":"A shared-faction ranged quest-chain example for the later 20s and 30s. The item page does not list a character requirement.","sourceUrl":"https://www.wowhead.com/forever/item=17686/master-hunters-bow","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-truthseekers-bow","itemId":277254,"name":"Truthseeker’s Bow","category":"weapon","slot":"Ranged","requiredLevel":40,"availabilityLevel":40,"itemLevel":45,"recommendationBracket":"21–40","attributes":["+7 Agility","+3 Stamina"],"acquisition":"Choice reward for turning in 25 books for Greater Friend of the Library; Alliance turn-in is in Stormwind and Horde turn-in is in Undercity.","whyUseful":"A Forever-specific ranged reward with a verified level-40 requirement, marking the transition into the mail-armor bracket as well.","sourceUrl":"https://www.wowhead.com/forever/item=277254/truthseekers-bow","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-verdant-keepers-aim","itemId":17753,"name":"Verdant Keeper’s Aim","category":"weapon","slot":"Ranged","requiredLevel":null,"availabilityLevel":45,"itemLevel":53,"recommendationBracket":"41–59","attributes":[],"acquisition":"Choice reward from Corruption of Earth and Seed in Maraudon; the Forever route suggests it from level 45. The item page does not list an equip requirement.","whyUseful":"A named Maraudon ranged reward for the mid-to-late 40s and early 50s; evaluate it against the current ranged weapon.","sourceUrl":"https://www.wowhead.com/forever/item=17753/verdant-keepers-aim","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-gorewood-bow","itemId":16996,"name":"Gorewood Bow","category":"weapon","slot":"Ranged","requiredLevel":null,"availabilityLevel":56,"itemLevel":62,"recommendationBracket":"41–59","attributes":[],"acquisition":"Quest reward from the Eastern Plaguelands quest chain; the Forever route lists it from level 56. The linked item record does not list an equip requirement.","whyUseful":"A late-level ranged quest reward example. The route timing is not an item requirement and completing its quest chain may need group help.","sourceUrl":"https://www.wowhead.com/forever/item=16996/gorewood-bow","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-beastmasters-tunic","itemId":226886,"name":"Beastmaster’s Tunic","category":"armor","slot":"Chest","requiredLevel":null,"availabilityLevel":60,"itemLevel":60,"recommendationBracket":"60 · pre-raid","phase":"pre-raid","attributes":["+25 Agility","+16 Stamina","+13 Intellect","+1% critical strike"],"acquisition":"Dungeon Set 2 Hunter chest upgrade-chain candidate listed in the Forever pre-raid equipment guide; the item record also lists Ironforge and Orgrimmar vendor locations. Confirm current in-game availability before planning around either route.","whyUseful":"A level-60 pre-raid Hunter chest example, kept separate from raid items. It is not presented as a universal best-in-slot choice; the source item page does not list an equip requirement.","sourceUrl":"https://www.wowhead.com/forever/item=226886/beastmasters-tunic","sourceIds":["sixtysim-hunter-beast-mastery-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
+      {"id":"hunter-bear-poking-stick","itemId":274419,"name":"Bear Poking Stick","category":"weapon","slot":"Main Hand","requiredLevel":53,"availabilityLevel":60,"itemLevel":58,"recommendationBracket":"60 · pre-raid","phase":"pre-raid","attributes":["+24 Agility","+9 Stamina","+27 Attack Power"],"acquisition":"Purchased from a Mount Hyjal vendor at Barkskin Burrow reputation Revered.","whyUseful":"A documented late-level melee-slot example to compare for Survival melee approaches or as a stat-bearing weapon. Its reputation gate is separate from its level 53 requirement; this is not a dungeon drop or best-in-slot claim.","sourceUrl":"https://www.wowhead.com/forever/item=274419/bear-poking-stick","sourceIds":["sixtysim-hunter-beast-mastery-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]}
     ]
   },
   "hunterCombat": {

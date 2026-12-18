@@ -2073,6 +2073,66 @@ test('Shaman guide has isolated specialization state, a level-aware overview, an
   assert.equal(companionSpec.value, 'restoration');
 });
 
+test('Hunter gear uses the shared equipment cards and switches specialization without losing level', () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const hunter = wowPack.classes.find(record => record.id === 'hunter');
+  const gearData = wowPack.hunterEquipment;
+  const guideData = { classRecord: hunter, hunterEquipment: gearData };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const knownSources = new Set(wowPack.sources.map(source => source.id));
+
+  assert.ok(gearData.items.length >= 8, 'verified Hunter item examples cover leveling, late leveling, and level-60 pre-raid');
+  for (const item of gearData.items) {
+    assert.ok(item.sourceIds.length && item.sourceIds.every(id => knownSources.has(id)), `${item.name} retains known source attribution`);
+    assert.ok(item.specializations.length && item.specializations.every(id => hunter.specializations.some(spec => spec.id === id)));
+    assert.ok(item.sourceUrl.startsWith('https://www.wowhead.com/forever/item='));
+    assert.ok(item.acquisition && item.whyUseful);
+    assert.ok(item.requiredLevel == null || Number.isInteger(item.requiredLevel));
+  }
+
+  for (const specializationId of ['beast-mastery', 'marksmanship', 'survival']) {
+    for (const level of [15, 35, 50, 60]) {
+      const state = { classId: 'hunter', specializationId, faction: 'Alliance', level, tab: 'gear' };
+      const panel = companion.getCompanionPanel(state, guideData);
+      assert.equal(panel.level, level);
+      assert.equal(panel.gearGuide.specializationId, specializationId);
+      assert.ok(panel.gearGuide.items.length, `${specializationId} has sourced equipment at level ${level}`);
+      assert.ok(panel.gearGuide.levelAdvice, `${specializationId} receives advice for level ${level}`);
+      assert.ok(panel.gearGuide.ammunitionAdvice && panel.gearGuide.armorAdvice);
+      const html = companion.renderWarriorGearGuide(panel.gearGuide, level, 'all', escape);
+      assert.match(html, /data-warrior-gear-guide/, 'Hunter is rendered by the shared equipment component');
+      assert.match(html, /class="wow-warrior-gear-item" data-gear-category=/, 'Hunter uses the existing shared equipment card markup');
+      assert.match(html, /Advanced details/, 'shared expandable item details remain present');
+      assert.match(html, /Ammunition/);
+      assert.match(html, /For this level/);
+      assert.match(html, new RegExp(specializationId === 'beast-mastery' ? 'Beast Mastery' : specializationId === 'marksmanship' ? 'Marksmanship' : 'Survival'));
+    }
+  }
+
+  const early = companion.getCompanionPanel({ classId: 'hunter', specializationId: 'beast-mastery', faction: 'Alliance', level: 15, tab: 'gear' }, guideData).gearGuide;
+  const earlyHtml = companion.renderWarriorGearGuide(early, 15, 'weapon', escape);
+  assert.match(earlyHtml, /Fine Longbow/);
+  assert.match(earlyHtml, /data-gear-group="upcoming"[\s\S]*Raptor’s End/);
+  assert.match(earlyHtml, /Required level<\/dt><dd>Not listed in item record/);
+  const level35 = companion.renderWarriorGearGuide(companion.getCompanionPanel({ classId: 'hunter', specializationId: 'marksmanship', faction: 'Alliance', level: 35, tab: 'gear' }, guideData).gearGuide, 35, 'weapon', escape);
+  assert.ok(level35.indexOf('data-gear-group="upcoming"') < level35.indexOf('Truthseeker’s Bow'), 'the level-40 bow remains in the upcoming group at level 35');
+  const level40 = companion.renderWarriorGearGuide(companion.getCompanionPanel({ classId: 'hunter', specializationId: 'marksmanship', faction: 'Alliance', level: 40, tab: 'gear' }, guideData).gearGuide, 40, 'weapon', escape);
+  assert.ok(level40.indexOf('data-gear-group="available"') < level40.indexOf('Truthseeker’s Bow'), 'the level-40 bow moves into the available group at its requirement');
+  const level60 = companion.getCompanionPanel({ classId: 'hunter', specializationId: 'survival', faction: 'Alliance', level: 60, tab: 'gear' }, guideData).gearGuide;
+  const level60Html = companion.renderWarriorGearGuide(level60, 60, 'all', escape);
+  assert.match(level60Html, /Beastmaster’s Tunic/);
+  assert.match(level60Html, /60 · pre-raid/);
+  assert.match(level60Html, /Bear Poking Stick/);
+
+  const switched = companion.updateCompanionState('hunter', { classId: 'hunter', level: 35, specializationId: 'beast-mastery', tab: 'gear' }, { specializationId: 'survival' }, hunter.specializations);
+  assert.equal(switched.level, 35, 'specialization switching preserves the selected level');
+  assert.equal(companion.getCompanionPanel({ ...switched, faction: 'Alliance' }, guideData).gearGuide.specializationId, 'survival');
+
+  const horde = companion.getCompanionPanel({ classId: 'hunter', specializationId: 'marksmanship', faction: 'Horde', level: 20, tab: 'gear' }, guideData).gearGuide;
+  assert.ok(horde.items.every(item => !item.faction || item.faction === 'Horde'), 'Alliance-only gear is excluded for Horde');
+  assert.ok(!horde.items.some(item => item.name === 'Calibrated Blunderbuss'));
+});
+
 test('Mage gear uses the shared equipment renderer with level, specialization, faction and category filtering', () => {
   const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const mage = wowPack.classes.find(record => record.id === 'mage');
@@ -6636,7 +6696,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     survival: 'Traps, utility and combat versatility'
   };
   const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
-  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, combatCatalog: wowClientData };
+  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, hunterEquipment: wowPack.hunterEquipment, combatCatalog: wowClientData };
   for (const [level, specializationId] of [[1, 'beast-mastery'], [15, 'marksmanship'], [35, 'survival'], [60, 'beast-mastery']]) {
     const html = module.renderWowPage(route, wowPack, String, wowArtwork,
       { currentLevel: level, classId: 'hunter', specializationId }, {}, wowClientData, wowGuidedData);
@@ -6667,6 +6727,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     assert.match(html, new RegExp(`<button[^>]*aria-selected="true"[^>]*data-companion-tab="${tab}"`), `${specialization.id} level ${level} restores the ${tab} tab`);
     assert.match(html, new RegExp(`data-companion-level-input[^>]*value="${level}"|value="${level}"[^>]*data-companion-level-input`));
     if (tab === 'combat') assert.match(html, /data-hunter-combat/);
+    else if (tab === 'gear') assert.match(html, /data-warrior-gear-guide/);
     else if (!['overview', 'talents'].includes(tab)) assert.match(html, /guide data is coming soon/);
   }
 

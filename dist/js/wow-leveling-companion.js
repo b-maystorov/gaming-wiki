@@ -1023,6 +1023,10 @@ function getAutomaticTalentData(state, guideData, progressionEngine) {
 export function getCompanionPanel(state, guideData = {}, progressionEngine = {}) {
   const { classRecord, specialization, guide, guideMatchesSpec, specializationGuideContent } = selectedData(guideData, state);
   const specName = specialization?.name || 'Specialization';
+  if (classRecord.id === 'hunter' && state.tab === 'gear') {
+    const gearGuide = buildHunterGearGuide(state, guideData);
+    return { heading: `${specName} · Weapons & Gear · Level ${state.level}`, gearGuide, level: state.level, notices: [], sections: [], sourceIds: gearGuide.sourceIds };
+  }
   if (classRecord.id === 'hunter' && !['overview', 'talents', 'combat'].includes(state.tab)) {
     const label = COMPANION_TAB_LABELS[state.tab] || state.tab;
     return { heading: `${specName} · ${label} · Level ${state.level}`, sections: [], notices: [`Hunter ${label.toLowerCase()} guide data is coming soon.`] };
@@ -1791,6 +1795,29 @@ function buildPaladinGearGuide(state, guideData) {
   };
 }
 
+function buildHunterGearGuide(state, guideData) {
+  const source = guideData.hunterEquipment || {};
+  const specialization = guideData.classRecord?.specializations?.find(item => item.id === state.specializationId);
+  const advice = source.specializationGuidance?.[state.specializationId] || {};
+  const items = (source.items || []).filter(item => item.specializations?.includes(state.specializationId)
+    && (!item.faction || item.faction === state.faction));
+  return {
+    ...source,
+    items,
+    classLabel: 'Hunter',
+    specializationId: state.specializationId,
+    weaponType: advice.weaponType || '',
+    weaponAdvice: advice.weaponAdvice || '',
+    importantAttributes: advice.importantAttributes || '',
+    armorAdvice: source.armorGuidance || '',
+    survivabilityAdvice: advice.survivabilityAdvice || '',
+    ammunitionAdvice: source.ammunitionGuidance || '',
+    levelAdvice: source.levelGuidance?.find(record => state.level >= record.from && state.level <= record.through)?.text || '',
+    availabilityMessage: items.length ? '' : `No verified ${specialization?.name || state.specializationId} Hunter equipment records are stored yet.`,
+    sourceIds: [...new Set([...items.flatMap(item => item.sourceIds || []), ...(source.sources || [])])]
+  };
+}
+
 export function calculateTalentTooltipPosition(anchorRect, tooltipRect, viewport, boundaryRect = { left: 0, top: 0 }) {
   const margin = 8;
   const gap = 10;
@@ -1955,7 +1982,8 @@ function renderEquipmentRecommendationCard(item, context, escapeHtml) {
   const { classLabel, level, status, itemName, explanation, dungeonLink, questLinkRow } = context;
   const specializationNames = (item.specializations || []).map(id => ({
     elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration',
-    arcane: 'Arcane', fire: 'Fire', frost: 'Frost', arms: 'Arms', fury: 'Fury', protection: 'Protection'
+    arcane: 'Arcane', fire: 'Fire', frost: 'Frost', arms: 'Arms', fury: 'Fury', protection: 'Protection',
+    'beast-mastery': 'Beast Mastery', marksmanship: 'Marksmanship', survival: 'Survival'
   }[id] || id));
   const facts = [
     ['Slot', item.slot],
@@ -1999,6 +2027,8 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
   if (gearGuide.importantAttributes) adviceRows.push(['Important attributes', gearGuide.importantAttributes]);
   if (gearGuide.armorAdvice) adviceRows.push(['Armor type', gearGuide.armorAdvice]);
   if (gearGuide.survivabilityAdvice) adviceRows.push(['Survivability', gearGuide.survivabilityAdvice]);
+  if (classLabel === 'Hunter' && gearGuide.ammunitionAdvice) adviceRows.push(['Ammunition', gearGuide.ammunitionAdvice]);
+  if (classLabel === 'Hunter' && gearGuide.levelAdvice) adviceRows.push(['For this level', gearGuide.levelAdvice]);
   const eligibleItemCount = items.filter(item => Number.isFinite(item.requiredLevel) && item.requiredLevel <= level).length;
   const shamanGearSummary = isShaman
     ? `<section class="wow-shaman-gear-summary"><div><p class="wow-companion-kicker">${escapeHtml(({ elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration' })[gearGuide.specializationId] || 'Shaman')} · level ${level}</p><h4>Gear plan</h4></div><div class="wow-shaman-gear-summary-grid"><div><h5>Weapon approach</h5><p>${escapeHtml(gearGuide.weaponType || 'No verified weapon guidance is recorded.')}</p></div><div><h5>Primary attributes</h5><p>${escapeHtml(gearGuide.importantAttributes || 'No verified attribute guidance is recorded.')}</p></div><div><h5>Armor progression</h5><p>${escapeHtml(gearGuide.armorAdvice || 'No verified armor progression is recorded.')}</p></div><div><h5>What matters now</h5><p>${eligibleItemCount ? `${eligibleItemCount} listed item${eligibleItemCount === 1 ? '' : 's'} meet recorded equip requirements at this level. Compare same-slot stats and acquisition; no item is ranked as best.` : 'No listed item has a recorded equip requirement met at this level. Review unverified requirements and guide timing separately.'}</p></div></div></section>`
