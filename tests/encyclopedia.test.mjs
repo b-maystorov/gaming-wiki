@@ -1816,6 +1816,74 @@ test('Mage Combat renders verified, level-filtered shared priority cards for eve
   assert.match(panelElement.innerHTML, /data-combat-level="26"[^]*data-combat-specialization="frost"/, 'Previous/Next level buttons re-render current specialization combat');
 });
 
+test('Hunter Combat filters verified abilities by level and specialization and renders sourced pet fundamentals', async () => {
+  const companion = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
+  const wowModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
+  const classRecord = wowPack.classes.find(record => record.id === 'hunter');
+  const talentClass = wowClientData.classes.find(record => record.id === 'hunter');
+  const guideData = { classRecord, hunterCombat: wowPack.hunterCombat, talentClass, combatCatalog: wowClientData };
+  const engine = { builds: wowGuidedData.builds, catalog: wowClientData, resolve: wowModule.resolveWowGuidedBuild };
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  assert.deepEqual(Object.keys(wowPack.hunterCombat.specializations).sort(), ['beast-mastery', 'marksmanship', 'survival']);
+  for (const sourceId of wowPack.hunterCombat.sourceIds) assert.ok(wowPack.sources.some(source => source.id === sourceId), `${sourceId} has source metadata`);
+  for (const specialization of classRecord.specializations) for (const level of [1, 15, 35, 60]) {
+    const state = { classId: 'hunter', specializationId: specialization.id, level, faction: 'Alliance', tab: 'combat' };
+    const panel = companion.getCompanionPanel(state, guideData, engine);
+    assert.ok(panel.hunterCombatGuide, `${specialization.id} selects the shared Hunter combat component`);
+    const combat = panel.hunterCombatGuide;
+    assert.equal(combat.level, level);
+    assert.equal(combat.specializationId, specialization.id);
+    for (const section of combat.sections) for (const step of section.steps) {
+      assert.equal(step.abilityData.availability, 'available');
+      assert.ok(step.abilityData.unlockLevel == null || step.abilityData.unlockLevel <= level, `${step.ability} is not listed before its verified unlock`);
+    }
+    const html = companion.renderLevelingCompanion({ classId: 'hunter', currentLevel: level, selectedSpecialization: specialization.id, guideData, progressionEngine: engine, escapeHtml: escape, storage: { getItem: key => key.endsWith(':hunter') ? JSON.stringify({ level, specializationId: specialization.id, tab: 'combat' }) : null, setItem() {} } });
+    assert.match(html, new RegExp(`data-hunter-combat[^]*data-combat-level="${level}"[^]*data-combat-specialization="${specialization.id}"`));
+    assert.match(html, /data-hunter-pet-fundamentals[^]*Tame your first pet and learn to feed it/);
+    assert.match(html, /Happiness and loyalty/);
+    assert.match(html, /Teach pet abilities/);
+    assert.match(html, /Pet care in combat/);
+    assert.match(html, /arrows, or a gun with bullets/);
+    assert.match(html, /<details><summary>Spell details<\/summary>/);
+    const abilities = combat.sections.flatMap(section => section.steps.map(step => step.abilityData));
+    if (level === 60) assert.ok(abilities.some(ability => ability.icon), 'source-matched abilities use authentic local talent icons as the shared spellbook fallback');
+    assert.match(html, /aria-label="Spell icon not verified">\?<\/span>/, 'spells without a verified mapping keep the unknown-icon placeholder');
+    for (const ability of abilities.filter(record => record.icon)) {
+      assert.ok(ability.icon.startsWith('assets/images/wow-forever/icons/'));
+      assert.ok((await readFile(resolve(root, 'dist', ability.icon))).length > 0, `${ability.name} icon exists locally`);
+      assert.equal(wowArtwork.gameIconCatalog[ability.iconToken], ability.icon, `${ability.name} fallback uses the mapped local talent icon`);
+    }
+  }
+  const lowLevel = companion.getCompanionPanel({ classId: 'hunter', specializationId: 'marksmanship', level: 15, tab: 'combat' }, guideData, engine).hunterCombatGuide;
+  assert.ok(lowLevel.upcoming.some(ability => ability.name === 'Aimed Shot' && ability.unlockLevel === 20), 'later trainer spells are separated from current priorities');
+  assert.ok(!lowLevel.sections.flatMap(section => section.steps).some(step => step.ability === 'Aimed Shot'), 'upcoming spells do not leak into current combat cards');
+  const atTwenty = companion.getCompanionPanel({ classId: 'hunter', specializationId: 'marksmanship', level: 20, tab: 'combat' }, guideData, engine).hunterCombatGuide;
+  assert.ok(atTwenty.sections.flatMap(section => section.steps).some(step => step.ability === 'Aimed Shot'), 'level changes immediately add learned spells');
+  const survivalAt35 = companion.getCompanionPanel({ classId: 'hunter', specializationId: 'survival', level: 35, tab: 'combat' }, guideData, engine).hunterCombatGuide;
+  assert.ok(survivalAt35.sections.flatMap(section => section.steps).some(step => step.ability === 'Raptor Strike'));
+  assert.ok(survivalAt35.sections.flatMap(section => section.steps).some(step => step.ability === 'Explosive Trap'));
+
+  const saved = new Map();
+  const stateStorage = { getItem: key => saved.get(key) || null, setItem: (key, value) => saved.set(key, String(value)) };
+  companion.saveCompanionState({ classId: 'hunter', level: 35, specializationId: 'beast-mastery', tab: 'combat', faction: 'Alliance' }, stateStorage);
+  const listeners = new Map();
+  const levelInput = { value: '35', setAttribute() {}, matches: selector => selector === '[data-companion-level-input]' };
+  const levelOutput = { value: '35', textContent: '35' };
+  const levelBadge = { textContent: '' };
+  const previous = { disabled: false, dataset: { companionLevelStep: '-1' } };
+  const next = { disabled: false, dataset: { companionLevelStep: '1' } };
+  const specialization = { value: 'beast-mastery' };
+  const panelElement = { innerHTML: '', setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
+  const status = { textContent: '' };
+  const nodes = new Map([['[data-companion-level-input]', levelInput], ['[data-companion-level]', levelOutput], ['[data-companion-level-badge]', levelBadge], ['[data-companion-level-step="-1"]', previous], ['[data-companion-level-step="1"]', next], ['[data-companion-spec]', specialization], ['[data-companion-panel]', panelElement], ['[data-companion-status]', status]]);
+  const tabs = [{ dataset: { companionTab: 'combat' }, setAttribute() {} }];
+  const component = { dataset: {}, ownerDocument: {}, contains: () => true, querySelector: selector => nodes.get(selector) || null, querySelectorAll: selector => selector === '[data-companion-tab]' ? tabs : [], addEventListener: (type, listener) => listeners.set(type, listener) };
+  companion.initializeLevelingCompanion({ querySelector: selector => selector === '[data-leveling-companion]' ? component : null }, { classId: 'hunter', currentLevel: 35, selectedSpecialization: 'beast-mastery', guideData, progressionEngine: engine, storage: stateStorage });
+  listeners.get('change')({ target: { value: 'survival', matches: selector => selector === '[data-companion-spec]' } });
+  assert.match(panelElement.innerHTML, /data-hunter-combat[^]*data-combat-level="35"[^]*data-combat-specialization="survival"/, 'switching specialization preserves level and updates combat immediately');
+  assert.match(saved.get('bm-wow-leveling-companion-v1:hunter'), /"level":35[^]*"specializationId":"survival"/);
+});
+
 test('Shaman guide has isolated specialization state, a level-aware overview, and honest missing-data tabs', async () => {
   const module = h.modules.get(resolve(root, 'dist/js/wow-leveling-companion.js')).namespace;
   const shamanGuideModule = h.modules.get(resolve(root, 'dist/js/wow-forever.js')).namespace;
@@ -6568,7 +6636,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     survival: 'Traps, utility and combat versatility'
   };
   const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
-  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources };
+  const guideData = { classRecord: hunter, guide: hunter.starterGuide, talentClass, sources: wowPack.sources, hunterCombat: wowPack.hunterCombat, combatCatalog: wowClientData };
   for (const [level, specializationId] of [[1, 'beast-mastery'], [15, 'marksmanship'], [35, 'survival'], [60, 'beast-mastery']]) {
     const html = module.renderWowPage(route, wowPack, String, wowArtwork,
       { currentLevel: level, classId: 'hunter', specializationId }, {}, wowClientData, wowGuidedData);
@@ -6598,7 +6666,8 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     });
     assert.match(html, new RegExp(`<button[^>]*aria-selected="true"[^>]*data-companion-tab="${tab}"`), `${specialization.id} level ${level} restores the ${tab} tab`);
     assert.match(html, new RegExp(`data-companion-level-input[^>]*value="${level}"|value="${level}"[^>]*data-companion-level-input`));
-    if (!['overview', 'talents'].includes(tab)) assert.match(html, /guide data is coming soon/);
+    if (tab === 'combat') assert.match(html, /data-hunter-combat/);
+    else if (!['overview', 'talents'].includes(tab)) assert.match(html, /guide data is coming soon/);
   }
 
   const saved = new Map();

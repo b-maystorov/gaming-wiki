@@ -1023,7 +1023,7 @@ function getAutomaticTalentData(state, guideData, progressionEngine) {
 export function getCompanionPanel(state, guideData = {}, progressionEngine = {}) {
   const { classRecord, specialization, guide, guideMatchesSpec, specializationGuideContent } = selectedData(guideData, state);
   const specName = specialization?.name || 'Specialization';
-  if (classRecord.id === 'hunter' && !['overview', 'talents'].includes(state.tab)) {
+  if (classRecord.id === 'hunter' && !['overview', 'talents', 'combat'].includes(state.tab)) {
     const label = COMPANION_TAB_LABELS[state.tab] || state.tab;
     return { heading: `${specName} · ${label} · Level ${state.level}`, sections: [], notices: [`Hunter ${label.toLowerCase()} guide data is coming soon.`] };
   }
@@ -1163,6 +1163,10 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
   if (state.tab === 'combat' && classRecord.id === 'paladin') {
     const combatGuide = buildPaladinCombatGuide(state, guideData, progressionEngine);
     return { heading: `${specName} · Combat · Level ${state.level}`, paladinCombatGuide: combatGuide, sections: [], notices: [], sourceIds: combatGuide.sourceIds || [] };
+  }
+  if (state.tab === 'combat' && classRecord.id === 'hunter') {
+    const combatGuide = buildHunterCombatGuide(state, guideData, progressionEngine);
+    return { heading: `${specName} · Combat · Level ${state.level}`, hunterCombatGuide: combatGuide, sections: [], notices: [], sourceIds: combatGuide.sourceIds || [] };
   }
   if (state.tab === 'gear' && classRecord.id === 'warrior') {
     const recordedGuide = specializationGuideContent?.sections?.gear?.equipmentGuide
@@ -1608,14 +1612,14 @@ function buildMageCombatGuide(state, guideData, progressionEngine) {
     const activeSpell = spellEntries.filter(entry => entry.level <= state.level).at(-1) || null;
     const firstSpell = spellEntries[0] || null;
     const unlockLevel = talent ? talentUnlockLevel : firstSpell?.level ?? null;
-    const abilityIcon = source.abilityIcons?.[name];
+    const abilityIcon = resolveCombatAbilityIcon(source.abilityIcons, name, talent);
     let availability = talent
       ? talentRank ? 'available' : talentUnlockLevel && state.level < talentUnlockLevel ? 'upcoming' : 'not-in-build'
       : activeSpell ? 'available' : firstSpell ? 'upcoming' : 'unverified';
     // A selected spell talent still needs its client-recorded base spell unlock.
     if (talent && talentRank > 0 && firstSpell && !activeSpell) availability = 'upcoming';
     abilities.set(name, {
-      name, icon: abilityIcon?.url || talent?.icon || '', iconToken: abilityIcon?.token || talent?.iconToken || '',
+      name, icon: abilityIcon.url, iconToken: abilityIcon.token,
       availability, unlockLevel: talent ? (talentRank ? firstSpell?.level ?? unlockLevel : unlockLevel) : unlockLevel,
       spellRank: activeSpell?.rank || 0, spellRankVerified: Boolean(activeSpell && activeSpell.rank != null), talentRank, talentMaxRank: talent?.maxRank || 0,
       description: activeSpell?.record.description || talent?.rankEffects?.[Math.max(0, talentRank - 1)] || '',
@@ -1639,6 +1643,80 @@ function buildMageCombatGuide(state, guideData, progressionEngine) {
     note: specialization.note || '',
     manaAdvice: specialization.manaAdvice || '',
     upcoming
+  };
+}
+
+function resolveCombatAbilityIcon(iconMappings = {}, abilityName, talent = null) {
+  const mapped = iconMappings?.[abilityName];
+  return {
+    url: mapped?.url || talent?.icon || '',
+    token: mapped?.token || talent?.iconToken || ''
+  };
+}
+
+function buildHunterCombatGuide(state, guideData, progressionEngine = {}) {
+  const source = guideData.hunterCombat || {};
+  const specialization = source.specializations?.[state.specializationId];
+  const specializationName = guideData.classRecord?.specializations?.find(spec => spec.id === state.specializationId)?.name || state.specializationId;
+  const base = { level: state.level, specializationId: state.specializationId, specializationName, classId: 'hunter', mechanics: source.mechanics || '' };
+  if (!specialization) return { ...base, availabilityMessage: `No verified combat priorities are recorded for Hunter ${specializationName}.`, sections: [], sourceIds: source.sourceIds || [] };
+
+  const talentClass = guideData.talentClass || progressionEngine?.catalog?.classes?.find(record => record.id === 'hunter');
+  const build = progressionEngine?.builds?.find(record => record.classId === 'hunter' && record.specializationId === state.specializationId);
+  const snapshot = build && progressionEngine?.resolve ? progressionEngine.resolve(build, progressionEngine.catalog, state.level) : null;
+  const allocation = snapshot?.valid ? snapshot.allocation : {};
+  const talents = new Map((talentClass?.trees || []).flatMap(tree => tree.talents || []).map(talent => [talent.name, talent]));
+  const descriptions = guideData.combatCatalog?.spellDescriptions || {};
+  const abilities = new Map();
+  const configuredSections = specialization.sections || {};
+  const allSteps = Object.values(configuredSections).flat();
+  for (const step of allSteps) {
+    if (abilities.has(step.ability)) continue;
+    const name = step.ability;
+    const talent = talents.get(name);
+    const talentRank = talent ? Number(allocation[talent.id]) || 0 : 0;
+    let talentUnlockLevel = null;
+    if (talent && build && progressionEngine?.resolve) {
+      for (let level = 10; level <= 60; level += 1) {
+        const levelSnapshot = progressionEngine.resolve(build, progressionEngine.catalog, level);
+        if (levelSnapshot?.valid && Number(levelSnapshot.allocation?.[talent.id]) > 0) {
+          talentUnlockLevel = level;
+          break;
+        }
+      }
+    }
+    const spellEntries = Object.entries(descriptions).filter(([key]) => key.startsWith(`Hunter|${name}|`))
+      .map(([key, record]) => {
+        const rankMatch = key.match(/\|Rank (\d+)$/);
+        const learnedLevel = record.level?.match(/Learned at level (\d+)/i);
+        return { record, rank: rankMatch ? Number(rankMatch[1]) : null, level: learnedLevel ? Number(learnedLevel[1]) : null };
+      }).filter(entry => entry.level != null).sort((left, right) => left.level - right.level || (left.rank || 0) - (right.rank || 0));
+    const activeSpell = spellEntries.filter(entry => entry.level <= state.level).at(-1) || null;
+    const firstSpell = spellEntries[0] || null;
+    const unlockLevel = talent ? talentUnlockLevel : firstSpell?.level ?? null;
+    // Reuse the shared verified local icon lookup; no icon is guessed from a similar ability.
+    const abilityIcon = resolveCombatAbilityIcon(source.abilityIcons, name, talent);
+    let availability = talent
+      ? talentRank ? 'available' : talentUnlockLevel && state.level < talentUnlockLevel ? 'upcoming' : 'not-in-build'
+      : activeSpell ? 'available' : firstSpell ? 'upcoming' : 'unverified';
+    if (talent && talentRank > 0 && firstSpell && !activeSpell) availability = 'upcoming';
+    abilities.set(name, {
+      name, icon: abilityIcon.url, iconToken: abilityIcon.token, availability,
+      unlockLevel: talent ? (talentRank ? firstSpell?.level ?? unlockLevel : unlockLevel) : unlockLevel,
+      unlockType: talent ? 'talent' : 'trainer', spellRank: activeSpell?.rank || 0,
+      talentRank, talentMaxRank: talent?.maxRank || 0,
+      description: activeSpell?.record.description || firstSpell?.record.description || talent?.rankEffects?.[Math.max(0, talentRank - 1)] || '',
+      mana: (activeSpell?.record || firstSpell?.record)?.details?.flat()?.find(value => /mana/i.test(value)) || ''
+    });
+  }
+  const sections = Object.entries(configuredSections).map(([id, steps]) => ({
+    id, title: ({ singleTarget: 'Single Target', multipleTargets: 'Multiple Targets', defensiveUtility: 'Defensive & Utility', beforeFight: 'Before a Fight', manaManagement: 'Mana Management' })[id] || id,
+    steps: steps.map(step => ({ ...step, abilityData: abilities.get(step.ability) })).filter(step => step.abilityData?.availability === 'available')
+  }));
+  return {
+    ...base, sourceIds: source.sourceIds || [], note: specialization.note || '', manaAdvice: specialization.manaAdvice || '',
+    sections, upcoming: [...abilities.values()].filter(ability => ['upcoming', 'not-in-build'].includes(ability.availability)),
+    petFundamentals: source.petFundamentals || {}, petFocus: specialization.petFocus || ''
   };
 }
 
@@ -2056,10 +2134,10 @@ function renderShamanCombatGuide(data, escapeHtml, checklistProgress = []) {
   return `<div class="wow-warrior-combat wow-shaman-combat" data-shaman-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-disclosure">Level ${data.level} · ${escapeHtml(data.specializationName)} · Level eligibility and manually marked quest completion are shown separately.</p><h4 class="wow-warrior-combat-priority-title">Combat Priorities</h4><div class="wow-warrior-combat-grid wow-shaman-combat-grid">${section('Single Target', data.singleTarget)}${section('Multiple Targets', data.multipleEnemies)}${section('Defensive & Utility', data.defensive, true)}</div>${opening}<section class="wow-warrior-combat-rage wow-shaman-mana"><h4>Mana Management</h4><p>${escapeHtml(data.resource)}</p><p>${escapeHtml(data.extraAdvice)}</p></section><section class="wow-shaman-totems"><h4>Totem Guide</h4><p>Totem spell levels show eligibility. Quest completion is tracked separately in the Shaman leveling checklist.</p>${data.totems.length ? `<div class="wow-shaman-totem-grid">${totemCards}</div>` : '<p class="wow-warrior-combat-empty">No documented totems meet this level and specialization yet.</p>'}${upcomingTotems ? `<details class="wow-shaman-totem-upcoming"><summary>Upcoming Totems</summary>${upcomingTotems}</details>` : ''}</section>${upcoming}</div>`;
 }
 
-function renderUpcomingCombatAbilities(abilities, escapeHtml) {
+function renderUpcomingCombatAbilities(abilities, escapeHtml, showUnknownIcon = false) {
   if (!abilities?.length) return '';
   const rows = abilities.map(ability => {
-    const icon = ability.icon ? `<img src="${escapeHtml(ability.icon)}" alt="" loading="lazy">` : '';
+    const icon = ability.icon ? `<img src="${escapeHtml(ability.icon)}" alt="" loading="lazy">` : showUnknownIcon ? '<span role="img" aria-label="Spell icon not verified">?</span>' : '';
     const unlock = ability.availability === 'not-in-build'
       ? 'Talent-gated · not selected in the recommended route'
       : ability.unlockType === 'talent'
@@ -2074,7 +2152,8 @@ function renderUpcomingCombatAbilities(abilities, escapeHtml) {
 }
 
 function renderMageCombatGuide(data, escapeHtml) {
-  if (data.availabilityMessage) return `<div class="wow-warrior-combat wow-shaman-combat" data-mage-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-empty" role="status">${escapeHtml(data.availabilityMessage)}</p></div>`;
+  const marker = data.classId === 'hunter' ? 'hunter' : 'mage';
+  if (data.availabilityMessage) return `<div class="wow-warrior-combat wow-shaman-combat" data-${marker}-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-empty" role="status">${escapeHtml(data.availabilityMessage)}</p></div>`;
   const section = record => {
     const steps = record.steps || [];
     const wide = ['defensiveUtility', 'beforeFight', 'manaManagement'].includes(record.id) ? ' is-wide' : '';
@@ -2083,15 +2162,16 @@ function renderMageCombatGuide(data, escapeHtml) {
       const status = ability.availability === 'available' ? 'Available' : `Upcoming · level ${ability.unlockLevel}`;
       const stateClass = ability.availability === 'available' ? ' is-available' : ' is-upcoming';
       const rankText = ability.talentMaxRank ? `Talent ${ability.talentRank}/${ability.talentMaxRank}${ability.spellRank ? ` · Spell rank ${ability.spellRank}` : ''}` : ability.spellRank ? `Rank ${ability.spellRank}` : '';
-      const icon = ability.icon ? `<img data-mage-combat-icon src="${escapeHtml(ability.icon)}" alt="" loading="lazy">` : '';
+      const icon = ability.icon ? `<img data-${marker}-combat-icon src="${escapeHtml(ability.icon)}" alt="" loading="lazy">` : data.classId === 'hunter' ? '<span role="img" aria-label="Spell icon not verified">?</span>' : '';
       const details = [ability.description, ability.talentEffect && ability.talentEffect !== ability.description ? `Selected talent effect: ${ability.talentEffect}` : '', ability.mana].filter(Boolean).join(' · ');
       return `<li class="wow-warrior-combat-step${stateClass}" data-ability-name="${escapeHtml(ability.name)}" data-ability-availability="${ability.availability}"><span class="wow-warrior-combat-number" aria-label="Priority ${index + 1}">${index + 1}</span><span class="wow-warrior-combat-icon">${icon}</span><div class="wow-warrior-combat-step-content"><div class="wow-warrior-combat-ability-line"><strong>${escapeHtml(ability.name)}</strong><span class="wow-shaman-combat-status">${escapeHtml(status)}</span>${rankText ? `<span class="wow-shaman-combat-rank">${escapeHtml(rankText)}</span>` : ''}</div><p class="wow-shaman-combat-when"><strong>When to use:</strong> ${escapeHtml(step.when)}</p><details><summary>Spell details</summary><p>${escapeHtml(details || 'No verified spell tooltip is recorded.')}</p>${ability.unlockLevel ? `<p>Available by level ${ability.unlockLevel}${ability.talentMaxRank ? ' with the selected talent route.' : '.'}</p>` : ''}</details></div></li>`;
     }).join('')}</ol>` : '<p class="wow-warrior-combat-empty">No matching priorities are available at this level.</p>';
     const advice = record.id === 'manaManagement' && data.manaAdvice ? `<p>${escapeHtml(data.manaAdvice)}</p>` : '';
     return `<section class="wow-warrior-combat-section wow-shaman-combat-section${wide}"><h4>${escapeHtml(record.title)}</h4>${advice}${cards}</section>`;
   };
-  const upcoming = renderUpcomingCombatAbilities(data.upcoming, escapeHtml);
-  return `<div class="wow-warrior-combat wow-shaman-combat" data-mage-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-disclosure">Level ${data.level} · ${escapeHtml(data.specializationName)} · Spell ranks and talent access follow the local Forever client records and selected leveling route. Priorities adapt to abilities available at this level.</p>${data.note ? `<p class="wow-shaman-combat-when">${escapeHtml(data.note)}</p>` : ''}<h4 class="wow-warrior-combat-priority-title">Combat Priorities</h4><div class="wow-warrior-combat-grid wow-shaman-combat-grid">${data.sections.filter(record => !['beforeFight', 'manaManagement'].includes(record.id)).map(section).join('')}${data.sections.filter(record => ['beforeFight', 'manaManagement'].includes(record.id)).map(section).join('')}</div>${upcoming}</div>`;
+  const upcoming = renderUpcomingCombatAbilities(data.upcoming, escapeHtml, data.classId === 'hunter');
+  const petFundamentals = data.petFundamentals ? `<section class="wow-warrior-combat-section wow-shaman-combat-section is-wide" data-hunter-pet-fundamentals><h4>Pet Fundamentals</h4>${data.petFocus ? `<p><strong>${escapeHtml(data.specializationName)}:</strong> ${escapeHtml(data.petFocus)}</p>` : ''}${(data.petFundamentals.topics || []).map(topic => `<details><summary>${escapeHtml(topic.title)}</summary><p>${escapeHtml(topic.text)}</p></details>`).join('')}</section>` : '';
+  return `<div class="wow-warrior-combat wow-shaman-combat" data-${marker}-combat data-combat-level="${data.level}" data-combat-specialization="${escapeHtml(data.specializationId)}"><p class="wow-warrior-combat-disclosure">Level ${data.level} · ${escapeHtml(data.specializationName)} · Spell ranks and talent access follow the local Forever client records and selected leveling route. Priorities adapt to abilities available at this level.</p>${data.mechanics ? `<p class="wow-shaman-combat-when">${escapeHtml(data.mechanics)}</p>` : ''}${data.note ? `<p class="wow-shaman-combat-when">${escapeHtml(data.note)}</p>` : ''}<h4 class="wow-warrior-combat-priority-title">Combat Priorities</h4><div class="wow-warrior-combat-grid wow-shaman-combat-grid">${data.sections.filter(record => !['beforeFight', 'manaManagement'].includes(record.id)).map(section).join('')}${data.sections.filter(record => ['beforeFight', 'manaManagement'].includes(record.id)).map(section).join('')}</div>${upcoming}${petFundamentals}</div>`;
 }
 
 function renderPaladinCombatGuide(data, escapeHtml) {
@@ -2118,6 +2198,7 @@ function renderPanel(state, guideData, escapeHtml, progressionEngine = {}, stora
   const combatPanel = panel.warriorCombatGuide ? renderWarriorCombatGuide(panel.warriorCombatGuide, escapeHtml) : '';
   const shamanCombatPanel = panel.shamanCombatGuide ? renderShamanCombatGuide(panel.shamanCombatGuide, escapeHtml, checklistProgress) : '';
   const mageCombatPanel = panel.mageCombatGuide ? renderMageCombatGuide(panel.mageCombatGuide, escapeHtml) : '';
+  const hunterCombatPanel = panel.hunterCombatGuide ? renderMageCombatGuide(panel.hunterCombatGuide, escapeHtml) : '';
   const paladinCombatPanel = panel.paladinCombatGuide ? renderPaladinCombatGuide(panel.paladinCombatGuide, escapeHtml) : '';
   const gearPanel = panel.gearGuide ? renderWarriorGearGuide(panel.gearGuide, panel.level, gearFilter, escapeHtml) : '';
   const levelingPanel = panel.warriorLeveling ? renderWarriorLevelingGuide(panel.warriorLeveling, escapeHtml, checklistProgress, checklistFilter) : '';
@@ -2143,7 +2224,7 @@ function renderPanel(state, guideData, escapeHtml, progressionEngine = {}, stora
       : `<p class="wow-companion-missing" role="status">The source-backed ${escapeHtml(partialBuild.specializationId)} point order is documented through level ${escapeHtml(partialBuild.coverage.highestDocumentedLevel)}. Later points are left unallocated unless a complete order is verified.</p>`
     : '';
   const talentPanel = treeData ? `${treeData.tree ? renderTalentTree(state, treeData, escapeHtml) : ''}${treeData.recommended?.valid ? nextRecommended : ''}${respecNotice}${partialCoverageNote}${treeData.validation.issues.length ? `<p class="wow-companion-missing" role="status">Progression data needs review: ${escapeHtml(treeData.validation.issues.join(' '))}</p>` : ''}` : '';
-  return `<h3 data-companion-heading>${escapeHtml(panel.heading)}</h3>${overviewContent || ''}${shamanOverviewPanel}${statsPanel}${combatPanel}${shamanCombatPanel}${mageCombatPanel}${paladinCombatPanel}${gearPanel}${levelingPanel}${dungeonsPanel}${professionsPanel}${goldFarmingPanel}${treeData ? talentPanel : ''}${panel.note ? `<p class="wow-companion-note">${escapeHtml(panel.note)}</p>` : ''}${notices}`;
+  return `<h3 data-companion-heading>${escapeHtml(panel.heading)}</h3>${overviewContent || ''}${shamanOverviewPanel}${statsPanel}${combatPanel}${shamanCombatPanel}${mageCombatPanel}${hunterCombatPanel}${paladinCombatPanel}${gearPanel}${levelingPanel}${dungeonsPanel}${professionsPanel}${goldFarmingPanel}${treeData ? talentPanel : ''}${panel.note ? `<p class="wow-companion-note">${escapeHtml(panel.note)}</p>` : ''}${notices}`;
 }
 
 function renderShamanOverview(data, escapeHtml) {

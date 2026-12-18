@@ -830,6 +830,83 @@
       "status": "Forever-specific class quest guide; includes race and faction routes, quest requirements, objectives, and rewards.",
       "updatedDate": "2026-11-17",
       "accessed": "2026-12-09"
+    },
+    {
+      "id": "icy-hunter-beast-mastery-rotation",
+      "title": "Beast Mastery Hunter Rotation, Cooldowns, and Abilities — WoW Forever",
+      "url": "https://www.icy-veins.com/wow-forever/beast-mastery-hunter-ranged-dps-pve-rotation-cooldowns-abilities",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-17",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever PvE rotation reference; local spell unlocks and talent routes filter the published maximum-level priority."
+    },
+    {
+      "id": "icy-hunter-marksmanship-rotation",
+      "title": "Marksmanship Hunter Rotation, Cooldowns, and Abilities — WoW Forever",
+      "url": "https://www.icy-veins.com/wow-forever/marksmanship-hunter-ranged-dps-pve-rotation-cooldowns-abilities",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-17",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever PvE rotation reference; local spell unlocks and talent routes filter the published maximum-level priority."
+    },
+    {
+      "id": "icy-hunter-survival-rotation",
+      "title": "Survival Hunter Rotation, Cooldowns, and Abilities — WoW Forever",
+      "url": "https://www.icy-veins.com/wow-forever/survival-hunter-melee-dps-pve-rotation-cooldowns-abilities",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-30",
+      "accessed": "2026-12-17",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Survival reference, including melee and ranged playstyles."
+    },
+    {
+      "id": "wowhead-forever-hunter-pets",
+      "title": "Best Hunter Pets and Pet Management Guide — WoW: Forever",
+      "url": "https://www.wowhead.com/forever/guide/classes/hunter/best-pets-and-pet-management-guide",
+      "publisher": "Wowhead",
+      "updatedDate": "2026-11-19",
+      "accessed": "2026-12-17",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific pet quest, feeding, happiness, loyalty, and training reference."
+    },
+    {
+      "id": "talentsforever-hunter-ammunition",
+      "title": "Mana, bullets and a pouch — WoW Forever Hunter leveling",
+      "url": "https://talentsforever.com/hunter/leveling/course/l/ammo/",
+      "publisher": "Talents Forever",
+      "updatedDate": "2026-12-04",
+      "accessed": "2026-12-17",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever leveling reference; checked against client data and used only for ammunition compatibility."
+    },
+    {
+      "id": "wowforever-client-hunter-spells",
+      "title": "Talents Forever Hunter spellbook and spell descriptions",
+      "url": "https://talentsforever.com/data.json",
+      "publisher": "Talents Forever",
+      "gameVersion": "World of Warcraft: Forever · client build 1.60.1.70755",
+      "accessed": "2026-12-17",
+      "confidence": "high",
+      "license": "CC BY 4.0",
+      "status": "Hunter spell ranks, learned levels, effects, and resource details come from the local client-data snapshot. Snapshot data may lag later live hotfixes."
+    },
+    {
+      "id": "wowforever-client-hunter-icons",
+      "title": "WoW: Forever local Hunter talent icon mappings",
+      "url": "https://talentsforever.com/data.json",
+      "publisher": "Talents Forever",
+      "gameVersion": "World of Warcraft: Forever · client build 1.60.1.70755",
+      "accessed": "2026-12-17",
+      "confidence": "high",
+      "license": "CC BY 4.0",
+      "status": "Combat icons fall back only to a same-name Hunter talent icon whose token maps to an existing local game-icon asset; unmatched spells retain the unknown-icon placeholder."
     }
   ],
   "classes": [
@@ -7207,5 +7284,369 @@
         "sourceIds": ["timesaver-paladin-professions", "wowhead-forever-paladin-items"]
       }
     ]
+  },
+  "hunterCombat": {
+    "gameVersion": "World of Warcraft: Forever",
+    "sourceIds": [
+      "classes-hunter-druid",
+      "icy-hunter-beast-mastery-rotation",
+      "icy-hunter-marksmanship-rotation",
+      "icy-hunter-survival-rotation",
+      "wowhead-forever-hunter-pets",
+      "talentsforever-hunter-ammunition",
+      "wowforever-client-hunter-spells",
+      "wowforever-client-hunter-icons"
+    ],
+    "abilityIcons": {},
+    "mechanics": "Use a bow or crossbow with arrows, or a gun with bullets; thrown weapons do not use ammunition according to the Forever leveling reference. Allow Auto Shot to fire during ranged windows; use melee tools or reposition if a target closes. Forever supports traps during combat. Displayed spell levels and ranks come from the local 1.60.1.70755 client snapshot and can lag later hotfixes.",
+    "petFundamentals": {
+      "topics": [
+        {
+          "title": "Tame your first pet and learn to feed it",
+          "text": "The Forever pet guide places the Hunter's Path questline at level 10. Follow its class-quest instructions to learn Tame Beast and complete the follow-up that teaches Feed Pet. Tame an eligible beast while following the ability's channel requirements."
+        },
+        {
+          "title": "Happiness and loyalty",
+          "text": "Feed the pet food its family accepts to restore happiness. The Forever pet guide notes dismissed pets and pets that die lose happiness. Keep the pet active and fighting with you to build loyalty over time; loyalty contributes to its training-point budget."
+        },
+        {
+          "title": "Teach pet abilities",
+          "text": "Pet Trainers teach standard passive skills such as Growl, Natural Armor, Great Stamina, and resistances. Family abilities are learned from a tamed pet that knows the ability: use it until it appears in Beast Training, then spend training points on a compatible pet. Ranks and eligible families depend on the pet."
+        },
+        {
+          "title": "Pet care in combat",
+          "text": "Use Call Pet to summon, Mend Pet to restore health, and Revive Pet after a death when available. Choose the pet’s target deliberately and watch its threat. Beast Mastery puts more of its game plan into pet management; no fixed pet damage value is assumed."
+        }
+      ]
+    },
+    "specializations": {
+      "beast-mastery": {
+        "note": "Beast Mastery centers the pet as an active damage partner; pet damage varies by pet and current tuning, so no fixed damage figure is assumed.",
+        "manaAdvice": "Mana can run down during repeated ability use. Let Auto Shot and pet commands do useful work, spend Mana on available priorities or necessary control, and recover during safe downtime.",
+        "petFocus": "Keep the pet on the intended target, use available pet abilities, and watch its threat so it does not pull extra enemies.",
+        "sections": {
+          "singleTarget": [
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the priority target before combat."
+            },
+            {
+              "ability": "Auto Shot",
+              "when": "Keep ranged auto-attacks active and allow the shot wind-up to complete."
+            },
+            {
+              "ability": "Serpent Sting",
+              "when": "Maintain when the target will live long enough."
+            },
+            {
+              "ability": "Summon Hawk",
+              "when": "Use when available through the selected talent route."
+            },
+            {
+              "ability": "Aimed Shot",
+              "when": "Use when available; coordinate with Multi-Shot because the local tooltip records their shared cooldown."
+            },
+            {
+              "ability": "Arcane Shot",
+              "when": "Use when available without displacing a higher priority shot."
+            },
+            {
+              "ability": "Bestial Wrath",
+              "when": "Use the selected talent ability on an important target when available."
+            }
+          ],
+          "multipleTargets": [
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the primary target."
+            },
+            {
+              "ability": "Auto Shot",
+              "when": "Keep ranged auto-attacks active."
+            },
+            {
+              "ability": "Multi-Shot",
+              "when": "Use against multiple targets when available."
+            },
+            {
+              "ability": "Explosive Trap",
+              "when": "Use as an area-damage option when available and safe."
+            },
+            {
+              "ability": "Volley",
+              "when": "Channel against a group when available and safe."
+            },
+            {
+              "ability": "Summon Hawk",
+              "when": "Use when available through the selected talent route."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Concussive Shot",
+              "when": "Slow a target that is closing or needs to be kited."
+            },
+            {
+              "ability": "Freezing Trap",
+              "when": "Use for crowd control when available; plan placement with the group."
+            },
+            {
+              "ability": "Frost Trap",
+              "when": "Use its slow effect when available."
+            },
+            {
+              "ability": "Feign Death",
+              "when": "Manage your threat when a pull becomes unsafe; this does not stop an attacking pet."
+            },
+            {
+              "ability": "Mend Pet",
+              "when": "Heal the pet when needed and safe to channel."
+            },
+            {
+              "ability": "Deterrence",
+              "when": "Use the selected talent ability when available to protect yourself."
+            }
+          ],
+          "beforeFight": [
+            {
+              "ability": "Aspect of the Hawk",
+              "when": "Use the ranged-damage aspect when available."
+            },
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the intended target."
+            },
+            {
+              "ability": "Call Pet",
+              "when": "Summon your pet before combat when available."
+            }
+          ],
+          "manaManagement": [
+            {
+              "ability": "Auto Shot",
+              "when": "Use Auto Shot during ability gaps and avoid spending Mana without a clear benefit."
+            }
+          ]
+        }
+      },
+      "marksmanship": {
+        "note": "Marksmanship emphasizes the Hunter’s own ranged attacks. Priorities are filtered by local trainer levels and the selected talent route.",
+        "manaAdvice": "The Forever Hunter rotation includes gaps between active abilities. Let Auto Shot continue and use gaps for movement or Mana recovery.",
+        "petFocus": "Forever Hunter rotations have ability gaps; let Auto Shot continue and use gaps for movement or Mana recovery instead of forcing an extra cast.",
+        "sections": {
+          "singleTarget": [
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the priority target before combat."
+            },
+            {
+              "ability": "Auto Shot",
+              "when": "Keep ranged auto-attacks active; pause movement as needed for a shot."
+            },
+            {
+              "ability": "Sniper Shot",
+              "when": "Use when the selected route unlocks it and you can complete the shot safely."
+            },
+            {
+              "ability": "Aimed Shot",
+              "when": "Use when available; coordinate with Multi-Shot because their cooldown is shared in the local tooltip."
+            },
+            {
+              "ability": "Serpent Sting",
+              "when": "Maintain when the target will live long enough."
+            },
+            {
+              "ability": "Arcane Shot",
+              "when": "Use when available without displacing a higher priority shot."
+            },
+            {
+              "ability": "Immolation Trap",
+              "when": "Place when safe and the damage effect is useful."
+            }
+          ],
+          "multipleTargets": [
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the primary target."
+            },
+            {
+              "ability": "Multi-Shot",
+              "when": "Use against multiple targets when available."
+            },
+            {
+              "ability": "Explosive Trap",
+              "when": "Use as an area-damage option when available and safe."
+            },
+            {
+              "ability": "Sniper Shot",
+              "when": "Use when the selected route unlocks it and the cast is safe."
+            },
+            {
+              "ability": "Volley",
+              "when": "Use against groups when available and safe to channel."
+            },
+            {
+              "ability": "Arcane Shot",
+              "when": "Use when appropriate for a small group."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Concussive Shot",
+              "when": "Slow a target that is closing or needs to be kited."
+            },
+            {
+              "ability": "Freezing Trap",
+              "when": "Use for crowd control when available; coordinate the pull."
+            },
+            {
+              "ability": "Frost Trap",
+              "when": "Slow approaching enemies when available."
+            },
+            {
+              "ability": "Feign Death",
+              "when": "Manage your threat during an unsafe pull; it does not stop an attacking pet."
+            },
+            {
+              "ability": "Deterrence",
+              "when": "Use the selected talent ability when available."
+            }
+          ],
+          "beforeFight": [
+            {
+              "ability": "Aspect of the Hawk",
+              "when": "Use the ranged-damage aspect when available."
+            },
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the intended target."
+            },
+            {
+              "ability": "Trueshot Aura",
+              "when": "Maintain the group ranged-attack-power aura when the talent route allocates it."
+            }
+          ],
+          "manaManagement": [
+            {
+              "ability": "Auto Shot",
+              "when": "Use Auto Shot during ability gaps and avoid spending Mana without a clear benefit."
+            }
+          ]
+        }
+      },
+      "survival": {
+        "note": "Survival supports melee-focused play and ranged weaving. The displayed attacks are source-listed options, not a requirement to switch range every global.",
+        "manaAdvice": "Save Mana for useful ranged shots, aspects, traps, and defensive tools. Melee attacks and Auto Shot can fill gaps; pause between pulls when safe if Mana is low.",
+        "petFocus": "Save Mana for useful ranged shots, aspects, traps, and defensive tools. Melee attacks and Auto Shot can fill gaps; pause between pulls when safe if Mana is low.",
+        "sections": {
+          "singleTarget": [
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the priority target."
+            },
+            {
+              "ability": "Auto Shot",
+              "when": "Use in safe ranged windows and stop for the shot."
+            },
+            {
+              "ability": "Serpent Sting",
+              "when": "Apply while approaching if the target will live long enough."
+            },
+            {
+              "ability": "Immolation Trap",
+              "when": "Place when safely in melee range and the effect is useful."
+            },
+            {
+              "ability": "Mongoose Bite",
+              "when": "Use when available and its melee condition is met."
+            },
+            {
+              "ability": "Strider Kick",
+              "when": "Use when unlocked by the selected route and its melee range and cooldown are appropriate."
+            },
+            {
+              "ability": "Raptor Strike",
+              "when": "Use when available in the melee window."
+            },
+            {
+              "ability": "Multi-Shot",
+              "when": "Use in a safe ranged gap when available."
+            }
+          ],
+          "multipleTargets": [
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the main target."
+            },
+            {
+              "ability": "Multi-Shot",
+              "when": "Use against multiple targets when available."
+            },
+            {
+              "ability": "Explosive Trap",
+              "when": "Use as an area-damage option when available and safe."
+            },
+            {
+              "ability": "Volley",
+              "when": "Use against groups when available and safe to channel."
+            },
+            {
+              "ability": "Wing Clip",
+              "when": "Slow a nearby enemy when it needs controlling."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Wing Clip",
+              "when": "Slow a nearby target to reposition."
+            },
+            {
+              "ability": "Mongoose Bite",
+              "when": "Use when its melee condition is met."
+            },
+            {
+              "ability": "Freezing Trap",
+              "when": "Use for crowd control when available; coordinate with the group."
+            },
+            {
+              "ability": "Frost Trap",
+              "when": "Slow approaching enemies when available."
+            },
+            {
+              "ability": "Feign Death",
+              "when": "Manage your threat when a pull becomes unsafe."
+            },
+            {
+              "ability": "Disengage",
+              "when": "Use its locally recorded threat reduction if an enemy is attacking you."
+            },
+            {
+              "ability": "Deterrence",
+              "when": "Use the selected talent ability when available."
+            }
+          ],
+          "beforeFight": [
+            {
+              "ability": "Aspect of the Beast",
+              "when": "Use for melee play when available and appropriate."
+            },
+            {
+              "ability": "Aspect of the Hawk",
+              "when": "Use during ranged windows when available."
+            },
+            {
+              "ability": "Hunter's Mark",
+              "when": "Mark the intended target."
+            }
+          ],
+          "manaManagement": [
+            {
+              "ability": "Auto Shot",
+              "when": "Use Auto Shot during ability gaps and avoid spending Mana without a clear benefit."
+            }
+          ]
+        }
+      }
+    }
   }
 }
