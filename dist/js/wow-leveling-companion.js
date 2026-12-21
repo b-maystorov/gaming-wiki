@@ -1446,6 +1446,70 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
     };
   }
   if (state.tab === 'overview') {
+    if (classRecord.id === 'hunter') {
+      const activeBand = (guideData.hunterLeveling?.levelBands || []).find(band =>
+        state.level >= band.minLevel && state.level <= band.maxLevel);
+      const bandGuidance = activeBand?.specializations?.[state.specializationId];
+      const combatGuide = buildHunterCombatGuide(state, guideData, progressionEngine);
+      const gearGuide = buildHunterGearGuide(state, guideData);
+      const dungeonGuide = buildHunterDungeonPreparation(state, guideData);
+      const sections = [];
+      const notices = [];
+      const addText = (values, value) => { if (typeof value === 'string' && value.trim()) values.push(value); };
+
+      if (guideMatchesSpec && guide?.reason) {
+        sections.push({ title: 'Class recommendation', text: guide.reason });
+      }
+      if (bandGuidance) {
+        sections.push({
+          title: activeBand.minLevel === 60
+            ? 'Level 60 leveling guidance'
+            : `Level ${activeBand.minLevel}–${activeBand.maxLevel} leveling guidance`,
+          items: [bandGuidance.focus, bandGuidance.preparation].filter(Boolean)
+        });
+      } else {
+        notices.push(`No specialization-specific leveling record is stored for Hunter ${specName} at level ${state.level}.`);
+      }
+
+      const combatSummary = [];
+      addText(combatSummary, combatGuide.note);
+      addText(combatSummary, combatGuide.petFocus);
+      addText(combatSummary, combatGuide.manaAdvice);
+      addText(combatSummary, combatGuide.mechanics);
+      if (combatGuide.sections?.length) {
+        combatSummary.push(`The Combat tab has ${combatGuide.sections.reduce((total, section) => total + section.steps.length, 0)} currently available priority actions.`);
+      } else if (combatGuide.availabilityMessage) {
+        notices.push(combatGuide.availabilityMessage);
+      }
+      if (combatSummary.length) sections.push({ title: 'Combat and pet play', items: combatSummary });
+
+      const gearSummary = [];
+      addText(gearSummary, gearGuide.levelAdvice);
+      addText(gearSummary, gearGuide.weaponAdvice);
+      addText(gearSummary, gearGuide.importantAttributes);
+      if (gearGuide.items.length) gearSummary.push(`${gearGuide.items.length} verified equipment records are available for this specialization and faction in Weapons & Gear.`);
+      else if (guideData.hunterEquipment) gearSummary.push('No verified equipment records match this specialization and faction; general equipment guidance is still available in Weapons & Gear.');
+      else notices.push('Hunter equipment records are not loaded.');
+      if (gearSummary.length) sections.push({ title: 'Weapons & Gear', items: gearSummary });
+
+      const dungeonSummary = [];
+      addText(dungeonSummary, dungeonGuide.preparation?.advice);
+      if (dungeonGuide.available.length) dungeonSummary.push(`${dungeonGuide.available.length} dungeon preparation record(s) match the current level and faction.`);
+      if (dungeonGuide.comingUp.length) dungeonSummary.push(`${dungeonGuide.comingUp.length} additional dungeon option(s) are listed for later levels.`);
+      if (dungeonSummary.length) sections.push({ title: 'Dungeon preparation', items: dungeonSummary });
+      else if (!guideData.hunterDungeonGuide) notices.push('Hunter dungeon preparation data is not loaded.');
+      else notices.push(`No Hunter dungeon preparation record is listed for ${specName}.`);
+
+      return {
+        heading: `Hunter · ${specName} · Level ${state.level}`,
+        sections,
+        notices,
+        sourceIds: [...new Set([
+          ...(bandGuidance?.sourceIds || []), ...(combatGuide.sourceIds || []),
+          ...(gearGuide.sourceIds || []), ...(dungeonGuide.sourceIds || [])
+        ])]
+      };
+    }
     const sections = [];
     if (guideMatchesSpec && guide?.reason) sections.push({ title: 'Existing class recommendation', text: guide.reason });
     const activeBand = guideMatchesSpec
