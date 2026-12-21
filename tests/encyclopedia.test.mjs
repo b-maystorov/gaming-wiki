@@ -6997,6 +6997,7 @@ test('Hunter class foundation reuses the shared route, cards, level controls, ta
     else if (tab === 'leveling') assert.match(html, /data-leveling-class="hunter"/);
     else if (tab === 'dungeons') assert.match(html, /data-warrior-dungeons/);
     else if (tab === 'professions') assert.match(html, /data-warrior-professions/);
+    else if (tab === 'stats') assert.match(html, /Hunter attributes[\s\S]*Ranged weapon damage and DPS/);
     else if (!['overview', 'talents', 'gold-farming'].includes(tab)) assert.match(html, /guide data is coming soon/);
   }
 

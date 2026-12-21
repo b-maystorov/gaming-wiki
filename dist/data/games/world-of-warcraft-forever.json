@@ -1026,7 +1026,10 @@
       "license": "CC BY 4.0",
       "status": "Combat icons fall back only to a same-name Hunter talent icon whose token maps to an existing local game-icon asset; unmatched spells retain the unknown-icon placeholder."
     }
-  ],
+  ,
+    {"id": "icy-hunter-beast-mastery-stats", "title": "Forever Beast Mastery Hunter Stat Priority", "url": "https://www.icy-veins.com/wow-forever/beast-mastery-hunter-ranged-dps-pve-stat-priority", "publisher": "Icy Veins", "updatedDate": "2026-11-04", "accessed": "2026-12-21", "gameVersion": "World of Warcraft: Forever", "confidence": "medium", "status": "Forever-specific level-60 Hunter PvE stat priority. Beta-era guide order; not numerical stat weights and may change with game updates."},
+    {"id": "icy-hunter-marksmanship-stats", "title": "Forever Marksmanship Hunter Stat Priority", "url": "https://www.icy-veins.com/wow-forever/marksmanship-hunter-ranged-dps-pve-stat-priority", "publisher": "Icy Veins", "updatedDate": "2026-11-04", "accessed": "2026-12-21", "gameVersion": "World of Warcraft: Forever", "confidence": "medium", "status": "Forever-specific level-60 Hunter PvE stat priority. Beta-era guide order; not numerical stat weights and may change with game updates."},
+    {"id": "icy-hunter-survival-stats", "title": "Forever Survival Hunter Stat Priority", "url": "https://www.icy-veins.com/wow-forever/survival-hunter-melee-dps-pve-stat-priority", "publisher": "Icy Veins", "updatedDate": "2026-11-04", "accessed": "2026-12-21", "gameVersion": "World of Warcraft: Forever", "confidence": "medium", "status": "Forever-specific level-60 Hunter PvE stat priority. Beta-era guide order; not numerical stat weights and may change with game updates."}],
   "classes": [
     {
       "id": "warrior",
@@ -2081,115 +2084,371 @@
       }
     },
     {
-      "id": "hunter",
-      "name": "Hunter",
-      "roles": [
-        "Damage"
-      ],
-      "specializations": [
-        {
-          "id": "beast-mastery",
-          "name": "Beast Mastery",
-          "role": "Damage",
-          "focus": "Pet-focused play.",
-          "sourceId": "classes-hunter-druid"
-        },
-        {
-          "id": "marksmanship",
-          "name": "Marksmanship",
-          "role": "Damage",
-          "focus": "Ranged precision.",
-          "sourceId": "classes-hunter-druid"
-        },
-        {
-          "id": "survival",
-          "name": "Survival",
-          "role": "Damage",
-          "focus": "Trap and melee options.",
-          "sourceId": "classes-hunter-druid"
+  "id": "hunter",
+  "name": "Hunter",
+  "roles": [
+    "Damage"
+  ],
+  "specializations": [
+    {
+      "id": "beast-mastery",
+      "name": "Beast Mastery",
+      "role": "Damage",
+      "focus": "Pet-focused play.",
+      "sourceId": "classes-hunter-druid"
+    },
+    {
+      "id": "marksmanship",
+      "name": "Marksmanship",
+      "role": "Damage",
+      "focus": "Ranged precision.",
+      "sourceId": "classes-hunter-druid"
+    },
+    {
+      "id": "survival",
+      "name": "Survival",
+      "role": "Damage",
+      "focus": "Trap and melee options.",
+      "sourceId": "classes-hunter-druid"
+    }
+  ],
+  "color": "#92ae70",
+  "description": "A ranged fighter supported by a loyal pet, with options built around precision, traps and melee tools.",
+  "strengths": [
+    "Pets gain broader ability access, family abilities and gear scaling.",
+    "Traps can be used during combat."
+  ],
+  "limitations": [],
+  "soloTips": [
+    "A pet-focused specialization is available; the source does not rank leveling builds."
+  ],
+  "groupUtility": [
+    "Ranged damage and a combat toolkit that includes traps."
+  ],
+  "abilities": [
+    "Aimed Shot (baseline at level 20)",
+    "Traps"
+  ],
+  "sourceId": "classes-hunter-druid",
+  "starterGuide": {
+    "specialization": "Beast Mastery",
+    "reason": "The Forever guide describes the pet as a major leveling power increase after the level-10 pet quest, helping absorb pressure while you deal damage.",
+    "combat": [
+      "Complete the level-10 pet quest promptly, send your pet first, and keep its threat in mind.",
+      "Use traps and movement tools when a pull becomes unsafe."
+    ],
+    "resource": "Mana can run low during repeated ability use; use the pet and basic attacks to avoid needless casts.",
+    "classMilestones": "The level-10 class quest unlocks pets and is a major power milestone. The source also lists a level-50 gear quest, not an early unlock.",
+    "gear": "Keep your ranged weapon current; the guide recommends an early bow upgrade.",
+    "beginnerMistakes": [
+      "Pet abilities/ranks require learning from suitable tamed pets.",
+      "A critical hit can pull threat from your pet; use defensive tools and bring a loose enemy toward the group tank."
+    ],
+    "talentPriorities": [],
+    "quickAbilities": [
+      "Tame Beast",
+      "Growl",
+      "Auto Shot",
+      "Wing Clip"
+    ],
+    "zoneAdvice": "Use the guide’s faction and level filters; it recommends completing useful zone quest chains before travel.",
+    "sourceId": "icy-hunter-leveling",
+    "confidence": "medium",
+    "journeySteps": [
+      {
+        "id": "pet-quest",
+        "level": 10,
+        "label": "Level 10: complete the pet class quest and learn to tame a pet."
+      },
+      {
+        "id": "aspect-cheetah",
+        "level": 20,
+        "label": "Level 20: train Aspect of the Cheetah."
+      },
+      {
+        "id": "feign-death",
+        "level": 30,
+        "label": "Level 30: train Feign Death."
+      }
+    ],
+    "levelingBands": [
+      {
+        "range": "Levels 1–9",
+        "combat": "Stay at range and use your bow; the pet power spike comes after completing the level-10 class quest.",
+        "survival": "Avoid letting several enemies reach melee range.",
+        "milestones": "No pre-pet talent allocation listed here."
+      },
+      {
+        "range": "Levels 10–19",
+        "combat": "Complete the pet quest, send the pet in first, and give it time to hold threat before your big hits.",
+        "survival": "Your pet can tank, but it does not have unlimited multi-target threat.",
+        "milestones": "Level 10 pet quest; Aspect of the Cheetah at 20 is the next milestone."
+      },
+      {
+        "range": "Levels 20–30",
+        "combat": "Train Aspect of the Cheetah at 20; the Forever guide lists Summon Hawk as a level-25 talent unlock and Feign Death at 30.",
+        "survival": "Use traps and threat control if an enemy peels off your pet.",
+        "milestones": "Aspect of the Cheetah 20; Summon Hawk talent 25; Feign Death 30."
+      }
+    ]
+  },
+  "statsGuide": {
+    "className": "Hunter",
+    "sourceIds": [
+      "foreverdb-stats",
+      "icy-hunter-beast-mastery-leveling",
+      "icy-hunter-marksmanship-leveling",
+      "icy-hunter-survival-leveling",
+      "icy-hunter-beast-mastery-stats",
+      "icy-hunter-marksmanship-stats",
+      "icy-hunter-survival-stats"
+    ],
+    "attributes": [
+      {
+        "id": "weapon-damage",
+        "name": "Ranged weapon damage and DPS",
+        "summary": "Your ranged weapon supplies base damage for Auto Shot and weapon-based shots. DPS describes output over time; damage per hit also matters to shots such as Aimed Shot.",
+        "when": "During every leveling band, compare damage per hit and DPS when replacing a weaker ranged weapon; speed alone does not establish an upgrade.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-leveling",
+          "icy-hunter-marksmanship-leveling",
+          "icy-hunter-survival-leveling",
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
+        ],
+        "icon": "assets/images/wow-forever/icons/inv_weapon_rifle_06.jpg",
+        "whenBySpecialization": {
+          "beast-mastery": "Your shots still use ranged weapon damage, while Beast Mastery also invests heavily in pet damage.",
+          "marksmanship": "Weapon damage is especially relevant to hard-hitting ranged abilities.",
+          "survival": "Ranged weapon damage remains useful even when using Survival melee options."
         }
-      ],
-      "color": "#92ae70",
-      "description": "A ranged fighter supported by a loyal pet, with options built around precision, traps and melee tools.",
-      "strengths": [
-        "Pets gain broader ability access, family abilities and gear scaling.",
-        "Traps can be used during combat."
-      ],
-      "limitations": [],
-      "soloTips": [
-        "A pet-focused specialization is available; the source does not rank leveling builds."
-      ],
-      "groupUtility": [
-        "Ranged damage and a combat toolkit that includes traps."
-      ],
-      "abilities": [
-        "Aimed Shot (baseline at level 20)",
-        "Traps"
-      ],
-      "sourceId": "classes-hunter-druid",
-      "starterGuide": {
-        "specialization": "Beast Mastery",
-        "reason": "The Forever guide describes the pet as a major leveling power increase after the level-10 pet quest, helping absorb pressure while you deal damage.",
-        "combat": [
-          "Complete the level-10 pet quest promptly, send your pet first, and keep its threat in mind.",
-          "Use traps and movement tools when a pull becomes unsafe."
+      },
+      {
+        "id": "agility",
+        "name": "Agility",
+        "summary": "Increases ranged Attack Power, melee Attack Power, critical strike, Armor, and Dodge. Hunter guides describe it as a core damage stat.",
+        "when": "A strong general choice while leveling and at 60; critical-strike conversion changes with level, so no leveling threshold is given.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-leveling",
+          "icy-hunter-marksmanship-leveling",
+          "icy-hunter-survival-leveling",
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
         ],
-        "resource": "Mana can run low during repeated ability use; use the pet and basic attacks to avoid needless casts.",
-        "classMilestones": "The level-10 class quest unlocks pets and is a major power milestone. The source also lists a level-50 gear quest, not an early unlock.",
-        "gear": "Keep your ranged weapon current; the guide recommends an early bow upgrade.",
-        "beginnerMistakes": [
-          "Pet abilities/ranks require learning from suitable tamed pets.",
-          "A critical hit can pull threat from your pet; use defensive tools and bring a loose enemy toward the group tank."
+        "icon": "assets/images/wow-forever/icons/ability_rogue_ambush.jpg",
+        "whenBySpecialization": {
+          "beast-mastery": "Raises ranged damage and can contribute to pet damage through inherited Attack Power; critical strike also transfers to pets in the cited guide.",
+          "marksmanship": "Supports ranged Attack Power and critical strike, both useful to shot damage.",
+          "survival": "Supports both ranged and melee damage, plus critical strike and defense."
+        }
+      },
+      {
+        "id": "attack-power",
+        "name": "Ranged Attack Power",
+        "summary": "Attack Power increases physical attack damage. Agility contributes ranged Attack Power; some builds can convert Intellect through Careful Aim.",
+        "when": "Compare it alongside weapon damage and Agility. Hunter pets inherit a portion of the Hunter’s Attack Power according to current guide descriptions.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
         ],
-        "talentPriorities": [],
-        "quickAbilities": [
-          "Tame Beast",
-          "Growl",
-          "Auto Shot",
-          "Wing Clip"
+        "icon": "assets/images/wow-forever/icons/ability_warrior_focusedrage.jpg",
+        "whenBySpecialization": {
+          "beast-mastery": "Supports shots; the level-60 guide says pets inherit 10% of the higher of ranged or melee Attack Power.",
+          "marksmanship": "Supports ranged attacks; Careful Aim can make Intellect contribute Attack Power when talented.",
+          "survival": "Relevant to ranged and melee attacks; the Survival guide also describes pet Attack Power scaling."
+        }
+      },
+      {
+        "id": "critical-strike",
+        "name": "Critical Strike",
+        "summary": "Critical strikes deal extra damage and can interact with talents. Forever Hunter guides say pets inherit the Hunter’s critical-strike chance.",
+        "when": "Useful in leveling and level-60 profiles, with added pet value when the pet is part of your damage plan.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-leveling",
+          "icy-hunter-marksmanship-leveling",
+          "icy-hunter-survival-leveling",
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
         ],
-        "zoneAdvice": "Use the guide’s faction and level filters; it recommends completing useful zone quest chains before travel.",
-        "sourceId": "icy-hunter-leveling",
-        "confidence": "medium",
-        "journeySteps": [
-          {
-            "id": "pet-quest",
-            "level": 10,
-            "label": "Level 10: complete the pet class quest and learn to tame a pet."
-          },
-          {
-            "id": "aspect-cheetah",
-            "level": 20,
-            "label": "Level 20: train Aspect of the Cheetah."
-          },
-          {
-            "id": "feign-death",
-            "level": 30,
-            "label": "Level 30: train Feign Death."
-          }
+        "icon": "assets/images/wow-forever/icons/ability_criticalstrike.jpg"
+      },
+      {
+        "id": "hit-chance",
+        "name": "Hit Chance",
+        "summary": "Hit reduces the chance for attacks and abilities to miss. Its value depends on target level and attack type.",
+        "when": "Leveling sources note it is useful but uncommon on low-level gear. At 60, follow target-specific guidance and build talents rather than chasing an unqualified cap.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
         ],
-        "levelingBands": [
-          {
-            "range": "Levels 1–9",
-            "combat": "Stay at range and use your bow; the pet power spike comes after completing the level-10 class quest.",
-            "survival": "Avoid letting several enemies reach melee range.",
-            "milestones": "No pre-pet talent allocation listed here."
-          },
-          {
-            "range": "Levels 10–19",
-            "combat": "Complete the pet quest, send the pet in first, and give it time to hold threat before your big hits.",
-            "survival": "Your pet can tank, but it does not have unlimited multi-target threat.",
-            "milestones": "Level 10 pet quest; Aspect of the Cheetah at 20 is the next milestone."
-          },
-          {
-            "range": "Levels 20–30",
-            "combat": "Train Aspect of the Cheetah at 20; the Forever guide lists Summon Hawk as a level-25 talent unlock and Feign Death at 30.",
-            "survival": "Use traps and threat control if an enemy peels off your pet.",
-            "milestones": "Aspect of the Cheetah 20; Summon Hawk talent 25; Feign Death 30."
-          }
-        ]
+        "icon": "assets/images/wow-forever/icons/ability_hunter_quickshot.jpg",
+        "whenBySpecialization": {
+          "beast-mastery": "The level-60 source gives a target-dependent Hit discussion and says pets do not directly benefit from your Hit.",
+          "marksmanship": "Prioritized in the level-60 order; useful amount depends on target and build.",
+          "survival": "The level-60 source discusses Hit for melee and ranged attacks and a talent interaction; its numerical cap is not universal advice."
+        }
+      },
+      {
+        "id": "intellect",
+        "name": "Intellect",
+        "summary": "Increases maximum Mana. Careful Aim can also convert Intellect into Attack Power when selected.",
+        "when": "Mana can constrain longer fights and frequent ability use. Its offensive contribution depends on talent selection, so compare complete items and build context.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-leveling",
+          "icy-hunter-marksmanship-leveling",
+          "icy-hunter-survival-leveling",
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
+        ],
+        "icon": "assets/images/wow-forever/icons/spell_arcane_starfire.jpg"
+      },
+      {
+        "id": "stamina",
+        "name": "Stamina",
+        "summary": "Increases maximum Health and helps you survive incoming damage.",
+        "when": "A practical defensive stat when solo pulls or encounters threaten survival; the leveling guides do not give a universal amount.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-leveling",
+          "icy-hunter-marksmanship-leveling",
+          "icy-hunter-survival-leveling",
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
+        ],
+        "icon": "assets/images/wow-forever/icons/ability_warrior_shieldwall.jpg"
+      }
+    ],
+    "priorities": {
+      "beast-mastery": {
+        "leveling": {
+          "label": "Beast Mastery · Leveling priorities (1–59)",
+          "items": [
+            "Ranged weapon damage",
+            "Agility"
+          ],
+          "note": "Forever leveling guidance emphasizes the strongest practical ranged weapon and Agility. It publishes no separate stat weights for levels 1–20, 21–40, or 41–59; compare Mana and survival on whole items.",
+          "sourceIds": [
+            "icy-hunter-beast-mastery-leveling"
+          ]
+        },
+        "level60": {
+          "label": "Beast Mastery · Level 60 PvE starting order",
+          "items": [
+            "Weapon Damage",
+            "Hit Chance",
+            "Critical Strike",
+            "Agility",
+            "Attack Power"
+          ],
+          "note": "Forever endgame guide order, not numerical stat weights. Compare complete items and your build; these pages describe beta-era information that may change.",
+          "sourceIds": [
+            "icy-hunter-beast-mastery-stats"
+          ],
+          "ranked": false,
+          "legend": "Published guide order · no numerical weights"
+        }
+      },
+      "marksmanship": {
+        "leveling": {
+          "label": "Marksmanship · Leveling priorities (1–59)",
+          "items": [
+            "Ranged weapon damage",
+            "Agility"
+          ],
+          "note": "Forever leveling guidance emphasizes the strongest practical ranged weapon and Agility. It publishes no separate stat weights for levels 1–20, 21–40, or 41–59; compare Mana and survival on whole items.",
+          "sourceIds": [
+            "icy-hunter-marksmanship-leveling"
+          ]
+        },
+        "level60": {
+          "label": "Marksmanship · Level 60 PvE starting order",
+          "items": [
+            "Weapon Damage",
+            "Hit Chance",
+            "Critical Strike",
+            "Agility",
+            "Attack Power"
+          ],
+          "note": "Forever endgame guide order, not numerical stat weights. Compare complete items and your build; these pages describe beta-era information that may change.",
+          "sourceIds": [
+            "icy-hunter-marksmanship-stats"
+          ],
+          "ranked": false,
+          "legend": "Published guide order · no numerical weights"
+        }
+      },
+      "survival": {
+        "leveling": {
+          "label": "Survival · Leveling priorities (1–59)",
+          "items": [
+            "Ranged weapon damage",
+            "Agility"
+          ],
+          "note": "Forever leveling guidance emphasizes the strongest practical ranged weapon and Agility. It publishes no separate stat weights for levels 1–20, 21–40, or 41–59; compare Mana and survival on whole items.",
+          "sourceIds": [
+            "icy-hunter-survival-leveling"
+          ]
+        },
+        "level60": {
+          "label": "Survival · Level 60 PvE starting order",
+          "items": [
+            "Weapon Damage",
+            "Hit Chance",
+            "Critical Strike",
+            "Agility",
+            "Attack Power"
+          ],
+          "note": "Forever endgame guide order, not numerical stat weights. Compare complete items and your build; these pages describe beta-era information that may change.",
+          "sourceIds": [
+            "icy-hunter-survival-stats"
+          ],
+          "ranked": false,
+          "legend": "Published guide order · no numerical weights"
+        }
       }
     },
+    "explanations": [
+      {
+        "title": "Weapon DPS and damage per hit answer different questions",
+        "text": "DPS summarizes damage over time, while weapon damage per hit feeds weapon-based shots. Leveling guides advise prioritizing strong ranged weapons; compare the weapon’s full damage profile rather than selecting on speed alone.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-leveling",
+          "icy-hunter-marksmanship-leveling",
+          "icy-hunter-survival-leveling"
+        ]
+      },
+      {
+        "title": "Pet scaling has source-specific details",
+        "text": "Hunter sources describe pet inheritance from critical strike and Attack Power. The Beast Mastery level-60 page says pets do not directly benefit from Hunter Hit, while Survival reports Hit inheritance. Treat pet Hit behavior as source-dependent and avoid a universal claim.",
+        "sourceIds": [
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
+        ]
+      },
+      {
+        "title": "Leveling guidance is broad; level-60 orders are separate",
+        "text": "The leveling pages favor weapon upgrades and Agility rather than band-specific weights. The level-60 pages publish specialization-specific PvE orders; they are starting guidance, not simulated weights or guaranteed best-in-slot rankings.",
+        "sourceIds": [
+          "foreverdb-stats",
+          "icy-hunter-beast-mastery-leveling",
+          "icy-hunter-marksmanship-leveling",
+          "icy-hunter-survival-leveling",
+          "icy-hunter-beast-mastery-stats",
+          "icy-hunter-marksmanship-stats",
+          "icy-hunter-survival-stats"
+        ]
+      }
+    ],
+    "upgradeAdvice": "For levels 1–59, compare ranged weapon damage and Agility first, then account for Mana and survival on the full item. At level 60, use the selected specialization’s published order as a starting point and consider target, talents, and pet contribution. No numerical stat weights are provided."
+  }
+},
     {
       "id": "rogue",
       "name": "Rogue",

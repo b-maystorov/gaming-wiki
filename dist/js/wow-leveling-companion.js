@@ -1173,7 +1173,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
     const gearGuide = buildHunterGearGuide(state, guideData);
     return { heading: `${specName} · Weapons & Gear · Level ${state.level}`, gearGuide, level: state.level, notices: [], sections: [], sourceIds: gearGuide.sourceIds };
   }
-  if (classRecord.id === 'hunter' && !['overview', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'].includes(state.tab)) {
+  if (classRecord.id === 'hunter' && !['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'].includes(state.tab)) {
     const label = COMPANION_TAB_LABELS[state.tab] || state.tab;
     return { heading: `${specName} · ${label} · Level ${state.level}`, sections: [], notices: [`Hunter ${label.toLowerCase()} guide data is coming soon.`] };
   }
@@ -1260,7 +1260,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
   }
   if (state.tab === 'stats' && classRecord.statsGuide) {
     const priorityRecord = classRecord.statsGuide.priorities?.[state.specializationId];
-    const profile = ['shaman', 'mage', 'paladin'].includes(classRecord.id)
+    const profile = ['shaman', 'mage', 'paladin', 'hunter'].includes(classRecord.id)
       ? (() => {
         const selected = priorityRecord?.[state.level >= 60 ? 'level60' : 'leveling'];
         if (!selected || state.level >= 60) return selected;
