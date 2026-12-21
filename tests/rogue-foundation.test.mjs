@@ -91,9 +91,15 @@ test('Rogue companion restores saved state, preserves level on specialization ch
   }
 });
 
-test('Rogue talent trees and sources load while automatic builds remain honestly unavailable', () => {
+test('Rogue talent trees and sources load with complete source-supported automatic builds', () => {
   assert.equal(talentClass.trees.length, 3);
   for (const tree of talentClass.trees) assert.ok(tree.icon && tree.talents.length);
   assert.ok(wowData.sources.some(source => source.id === rogue.sourceId));
-  assert.equal(guidedData.builds.filter(build => build.classId === 'rogue').length, 0);
+  const builds = guidedData.builds.filter(build => build.classId === 'rogue');
+  assert.deepEqual(builds.map(build => build.specializationId).sort(), specifications);
+  for (const build of builds) {
+    assert.equal(build.coverage.status, 'complete');
+    assert.equal(build.coverage.highestDocumentedLevel, 60);
+    assert.ok(build.sourceIds.every(id => guidedData.sources.some(source => source.id === id)));
+  }
 });
