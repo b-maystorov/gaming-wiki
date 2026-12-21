@@ -2460,21 +2460,21 @@
           "id": "assassination",
           "name": "Assassination",
           "role": "Damage",
-          "focus": "Poisons, finishers and precise attacks.",
+          "focus": "Poisons, critical strikes and finishing moves.",
           "sourceId": "classes-rogue-warlock"
         },
         {
           "id": "combat",
           "name": "Combat",
           "role": "Damage",
-          "focus": "Weapon-focused combat options.",
+          "focus": "Sustained melee damage and weapon specialization.",
           "sourceId": "classes-rogue-warlock"
         },
         {
           "id": "subtlety",
           "name": "Subtlety",
           "role": "Damage",
-          "focus": "Stealth, control and combat tricks.",
+          "focus": "Stealth, openers and control.",
           "sourceId": "classes-rogue-warlock"
         }
       ],

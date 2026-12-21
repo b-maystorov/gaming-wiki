@@ -8,7 +8,7 @@ import { initializeCommandCenter } from './command-center.js';
 import { renderHeroGallery, initializeHeroGallery } from './hero-gallery.js';
 import { heroAbilities, abilityReference } from './hero-abilities.js';
 import { loadStructuredGameContent } from './content-adapter.js';
-import { renderWowPage, initializeClassGuideActions, initializeWarriorGuide, initializeShamanGuide, initializeMageGuide, initializePaladinGuide, initializeHunterGuide, renderWowBuildResults, loadWowProfile, saveWowProfile, loadWowGuideProgress, saveWowGuideProgress, loadWowTalentDraft, saveWowTalentDraft, loadWowTalentBuilds, saveWowTalentBuild, deleteWowTalentBuild, availableWowTalentPoints, validateWowTalentAllocation, adjustWowTalentRank, resolveWowGuidedBuild, decodeWowTalentBuild, getWowRaceOptions } from './wow-forever.js';
+import { renderWowPage, initializeClassGuideActions, initializeWarriorGuide, initializeShamanGuide, initializeMageGuide, initializePaladinGuide, initializeHunterGuide, initializeRogueGuide, renderWowBuildResults, loadWowProfile, saveWowProfile, loadWowGuideProgress, saveWowGuideProgress, loadWowTalentDraft, saveWowTalentDraft, loadWowTalentBuilds, saveWowTalentBuild, deleteWowTalentBuild, availableWowTalentPoints, validateWowTalentAllocation, adjustWowTalentRank, resolveWowGuidedBuild, decodeWowTalentBuild, getWowRaceOptions } from './wow-forever.js';
 import { buildShamanGuideData, initializeLevelingCompanion } from './wow-leveling-companion.js';
 import { renderWowDungeonPrep, loadDungeonPrepProgress, saveDungeonPrepProgress, setDungeonPrepFaction, setDungeonPrepLevel } from './wow-dungeon-prep.js';
 import { initializeSiteNavigation } from './site-navigation.js';
@@ -1684,6 +1684,7 @@ function showRoute() {
     initializeMageGuide(main);
     initializePaladinGuide(main);
     initializeHunterGuide(main);
+    initializeRogueGuide(main);
     if (route.view === 'wow-class' && route.classRecord?.id === 'mage' && wowData) {
       const classId = 'mage';
       const profile = loadWowProfile();
@@ -1815,6 +1816,32 @@ function showRoute() {
           sources: wowData.sources,
           talentClass: wowClientData?.classes?.find(record => record.id === classId),
           hunterProfessions: wowData.hunterProfessions
+        },
+        progressionEngine: {
+          builds: wowGuidedData?.builds || [],
+          catalog: wowClientData,
+          resolve: resolveWowGuidedBuild,
+          availablePoints: availableWowTalentPoints,
+          adjust: adjustWowTalentRank,
+          validate: validateWowTalentAllocation
+        }
+      });
+    }
+    if (route.view === 'wow-class' && route.classRecord?.id === 'rogue' && wowData) {
+      const classId = 'rogue';
+      const profile = loadWowProfile();
+      const selectedSpecialization = profile.classId === classId && route.classRecord.specializations.some(spec => spec.id === profile.specializationId)
+        ? profile.specializationId
+        : 'combat';
+      initializeLevelingCompanion(main, {
+        classId,
+        currentLevel: profile.currentLevel || 1,
+        selectedSpecialization,
+        guideData: {
+          classRecord: route.classRecord,
+          guide: route.classRecord.starterGuide,
+          sources: wowData.sources,
+          talentClass: wowClientData?.classes?.find(record => record.id === classId)
         },
         progressionEngine: {
           builds: wowGuidedData?.builds || [],

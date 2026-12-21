@@ -1712,6 +1712,10 @@ for (const classRecord of wowPack.classes) {
     } else if (classRecord.id === 'hunter') {
       assert.ok(guide.includes('class="wow-class-guide wow-hunter-guide"'));
       assert.equal((guide.match(/data-hunter-spec-tab=/g) || []).length, 3);
+    } else if (classRecord.id === 'rogue') {
+      assert.ok(guide.includes('class="wow-class-guide wow-rogue-guide"'));
+      assert.equal((guide.match(/data-rogue-spec-tab=/g) || []).length, 3);
+      assert.equal((guide.match(/data-companion-tab=/g) || []).length, 9);
     } else {
       assert.ok(guide.includes(`Starting your journey as ${classRecord.name}`));
       assert.ok(guide.includes(classRecord.starterGuide.reason), 'the destination renders the implemented class guide');
@@ -2839,7 +2843,7 @@ test('WoW: Forever landing, categories, nine classes, zones, and tier lists have
     const classRoute = route(`#game/world-of-warcraft/classes/${item.id}`);
     assert.equal(classRoute.view, 'wow-class', item.id);
     const classHtml = render(classRoute);
-    assert.ok(classHtml.includes(['warrior', 'shaman', 'mage', 'paladin', 'hunter'].includes(item.id) ? `<h1 id="page-title" tabindex="-1">${item.name}</h1>` : `<h2>${item.name}</h2>`));
+    assert.ok(classHtml.includes(['warrior', 'shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(item.id) ? `<h1 id="page-title" tabindex="-1">${item.name}</h1>` : `<h2>${item.name}</h2>`));
     if (item.id === 'shaman') {
       assert.ok(classHtml.includes('data-shaman-guide'));
       assert.ok(classHtml.includes('Totems, Mana and group play'));
@@ -2857,19 +2861,23 @@ test('WoW: Forever landing, categories, nine classes, zones, and tier lists have
       assert.ok(classHtml.includes('data-hunter-guide'));
       assert.equal((classHtml.match(/data-hunter-spec-tab=/g) || []).length, 3);
       assert.doesNotMatch(classHtml, /Warrior Quick Start|Shaman Guide|Arcane spell damage/);
+    } else if (item.id === 'rogue') {
+      assert.ok(classHtml.includes('data-rogue-guide'));
+      assert.equal((classHtml.match(/data-rogue-spec-tab=/g) || []).length, 3);
+      assert.equal((classHtml.match(/data-companion-tab=/g) || []).length, 9);
     } else {
       assert.ok(classHtml.includes('Starting your journey'));
       assert.ok(classHtml.includes(item.starterGuide.specialization));
       assert.ok(classHtml.includes(item.starterGuide.reason));
       assert.ok(classHtml.includes('Quick combat reference'));
     }
-    if (!['shaman', 'mage', 'paladin', 'hunter'].includes(item.id)) {
+    if (!['shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(item.id)) {
       assert.ok(classHtml.includes('Beginner traps'));
       assert.ok(classHtml.includes('Where to quest'));
     }
     assert.ok(wowPack.sources.some(source => source.id === item.starterGuide.sourceId), 'starter guide retains its source record');
     assert.ok(!classHtml.includes(wowPack.sources.find(source => source.id === item.starterGuide.sourceId).url), 'class card does not repeat its source URL');
-    if (!['warrior', 'shaman', 'mage', 'paladin', 'hunter'].includes(item.id)) assert.ok(classHtml.includes('Original BM Gaming Wiki illustration'));
+    if (!['warrior', 'shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(item.id)) assert.ok(classHtml.includes('Original BM Gaming Wiki illustration'));
     const art = wowArtwork.records.find(record => record.classId === item.id);
     assert.ok(art, `missing local class illustration for ${item.id}`);
     const svg = await readFile(resolve(root, 'dist', art.src), 'utf8');
@@ -2879,6 +2887,7 @@ test('WoW: Forever landing, categories, nine classes, zones, and tier lists have
     else if (item.id === 'mage') assert.ok(classHtml.includes('Mage guide foundation'));
     else if (item.id === 'paladin') assert.ok(classHtml.includes('Playable races by faction'));
     else if (item.id === 'hunter') assert.ok(classHtml.includes('Hunter Guide'));
+    else if (item.id === 'rogue') assert.ok(classHtml.includes('rogue-companion-tab-overview'));
     else {
       assert.ok(item.starterGuide.talentPriorities.every(name => classHtml.includes(name)));
       assert.equal(item.starterGuide.levelingBands.length, 3, `${item.id} has three early leveling bands`);
@@ -6727,8 +6736,8 @@ test('Warrior handbook preserves existing guide content and integrations', async
   for (const item of wowPack.classes.filter(item => item.id !== 'warrior')) {
     const other = h.app.renderPage(h.app.readRoute(`#game/world-of-warcraft/classes/${item.id}`));
     assert.doesNotMatch(other, /data-warrior-guide|warrior-overview/);
-    if (!['shaman', 'mage', 'paladin', 'hunter'].includes(item.id)) assert.doesNotMatch(other, /wow-warrior-header/);
-    assert.ok(other.includes(item.id === 'shaman' ? 'wow-shaman-page' : item.id === 'mage' ? 'wow-mage-page' : item.id === 'paladin' ? 'wow-paladin-page' : item.id === 'hunter' ? 'wow-hunter-page' : 'class="wow-banner"'));
+    if (!['shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(item.id)) assert.doesNotMatch(other, /wow-warrior-header/);
+    assert.ok(other.includes(item.id === 'shaman' ? 'wow-shaman-page' : item.id === 'mage' ? 'wow-mage-page' : item.id === 'paladin' ? 'wow-paladin-page' : item.id === 'hunter' ? 'wow-hunter-page' : item.id === 'rogue' ? 'wow-rogue-page' : 'class="wow-banner"'));
   }
 });
 
