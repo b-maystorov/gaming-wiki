@@ -1054,6 +1054,13 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         zones: data.zones,
         dungeons: data.dungeons,
         combatCatalog: catalog
+      } : item.id === 'rogue' ? {
+        classRecord: item,
+        guide,
+        sources: data.sources,
+        talentClass: catalog?.classes?.find(record => record.id === 'rogue'),
+        rogueCombat: data.rogueCombat,
+        combatCatalog: catalog
       } : {
         classRecord: item,
         guide,

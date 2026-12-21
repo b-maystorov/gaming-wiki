@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import wowData from '../dist/data/games/world-of-warcraft-forever.json' with { type: 'json' };
+import clientData from '../dist/data/games/world-of-warcraft-forever-client-data.json' with { type: 'json' };
+import guidedData from '../dist/data/games/world-of-warcraft-forever-guided-builds.json' with { type: 'json' };
+import {
+  changeCompanionSpecialization,
+  getCompanionPanel,
+  renderLevelingCompanion
+} from '../dist/js/wow-leveling-companion.js';
+import { availableWowTalentPoints, resolveWowGuidedBuild, validateWowTalentAllocation } from '../dist/js/wow-forever.js';
+
+const root = new URL('../', import.meta.url).pathname;
+const rogue = wowData.classes.find(record => record.id === 'rogue');
+const talentClass = clientData.classes.find(record => record.id === 'rogue');
+const builds = guidedData.builds;
+const progressionEngine = {
+  builds,
+  catalog: clientData,
+  resolve: resolveWowGuidedBuild,
+  availablePoints: availableWowTalentPoints,
+  validate: validateWowTalentAllocation
+};
+const guideData = {
+  classRecord: rogue,
+  talentClass,
+  rogueCombat: wowData.rogueCombat,
+  combatCatalog: clientData
+};
+const specs = ['assassination', 'combat', 'subtlety'];
+
+function renderState(level, specializationId) {
+  const saved = { level, specializationId, tab: 'combat' };
+  return renderLevelingCompanion({
+    classId: 'rogue', currentLevel: level, selectedSpecialization: specializationId,
+    guideData, progressionEngine, storage: { getItem: () => JSON.stringify(saved) }
+  });
+}
+
+function ability(panel, name) {
+  return panel.sections.flatMap(section => section.steps).find(step => step.ability === name)?.abilityData
+    || panel.upcoming.find(item => item.name === name);
+}
+
+test('Rogue combat priorities and shared cards render for all three specializations and levels', async () => {
+  const sourceIds = new Set(wowData.sources.map(source => source.id));
+  for (const sourceId of wowData.rogueCombat.sourceIds) assert.ok(sourceIds.has(sourceId), `Rogue combat source ${sourceId} is attributed`);
+  for (const specializationId of specs) {
+    for (const sourceId of wowData.rogueCombat.specializations[specializationId].sourceIds) {
+      assert.ok(sourceIds.has(sourceId), `${specializationId} source ${sourceId} is attributed`);
+    }
+    for (const level of [10, 19, 20, 24, 30, 32, 40, 60]) {
+      const state = { classId: 'rogue', specializationId, level, tab: 'combat' };
+      const panel = getCompanionPanel(state, guideData, progressionEngine);
+      const combat = panel.rogueCombatGuide;
+      assert.equal(combat.classId, 'rogue');
+      assert.equal(combat.level, level);
+      assert.equal(combat.specializationId, specializationId);
+      assert.ok(combat.sections.some(section => section.steps.length), `${specializationId} has level ${level} priorities`);
+      assert.match(combat.mechanics, /Energy per second/);
+      assert.match(combat.mechanics, /Combo Points/);
+      assert.ok(combat.sections.some(section => section.id === 'defensiveUtility'));
+      assert.ok(combat.sections.some(section => section.id === 'beforeFight'));
+
+      const html = renderState(level, specializationId);
+      assert.match(html, new RegExp(`data-rogue-combat data-combat-level="${level}" data-combat-specialization="${specializationId}"`));
+      assert.match(html, /wow-warrior-combat-step/);
+      assert.match(html, /<details>/, 'shared expandable ability details render');
+      assert.doesNotMatch(html, /data-mage-combat|data-hunter-combat|data-paladin-combat/);
+      const iconPaths = [...html.matchAll(/data-rogue-combat-icon src="([^"]+)"/g)].map(match => match[1]);
+      assert.ok(iconPaths.length, `${specializationId} level ${level} has Rogue icons`);
+      for (const icon of iconPaths) await access(resolve(root, 'dist', icon));
+    }
+  }
+});
+
+test('Rogue trainer, talent and poison quest abilities filter by level and unlock type', () => {
+  const assassination10 = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 10, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(assassination10, 'Kick').availability, 'upcoming');
+  assert.equal(ability(assassination10, 'Poisons').unlockType, 'class-quest');
+  assert.equal(ability(assassination10, 'Poisons').availability, 'upcoming');
+
+  const beforePoisonQuest = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 19, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(beforePoisonQuest, 'Instant Poison').availability, 'upcoming');
+  const poisonEligible = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 20, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(poisonEligible, 'Instant Poison').availability, 'quest-required');
+  assert.equal(ability(poisonEligible, 'Instant Poison').unlockType, 'class-quest');
+  assert.equal(ability(poisonEligible, 'Deadly Poison').availability, 'upcoming');
+  assert.equal(ability(poisonEligible, 'Poisons').availability, 'quest-required');
+
+  const level30 = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 30, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(level30, 'Deadly Poison').availability, 'quest-required');
+  assert.equal(ability(level30, 'Wound Poison').availability, 'upcoming');
+  const level32 = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 32, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(level32, 'Wound Poison').availability, 'quest-required');
+
+  const level39 = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 39, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(level39, 'Mutilate').availability, 'upcoming');
+  const level40 = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 40, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(level40, 'Mutilate').availability, 'available');
+  assert.equal(ability(level40, 'Mutilate').unlockType, 'talent');
+
+  const subtlety30 = getCompanionPanel({ classId: 'rogue', specializationId: 'subtlety', level: 30, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(subtlety30, 'Hemorrhage').availability, 'upcoming');
+  const subtlety32 = getCompanionPanel({ classId: 'rogue', specializationId: 'subtlety', level: 32, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
+  assert.equal(ability(subtlety32, 'Hemorrhage').availability, 'available');
+  assert.equal(ability(subtlety32, 'Hemorrhage').unlockType, 'talent');
+});
+
+test('Rogue combat priority sections and key tooltips stay specialization-specific', () => {
+  const at = (specializationId, level) => getCompanionPanel({
+    classId: 'rogue', specializationId, level, tab: 'combat'
+  }, guideData, progressionEngine).rogueCombatGuide;
+  const assassination = at('assassination', 40);
+  const combat = at('combat', 40);
+  const subtlety = at('subtlety', 40);
+  assert.ok(assassination.sections.find(section => section.id === 'singleTarget').steps.some(step => step.ability === 'Mutilate'));
+  assert.ok(combat.sections.find(section => section.id === 'singleTarget').steps.some(step => step.ability === 'Sinister Strike'));
+  assert.ok(combat.sections.find(section => section.id === 'multipleTargets').steps.some(step => step.ability === 'Blade Flurry'));
+  assert.ok(subtlety.sections.find(section => section.id === 'singleTarget').steps.some(step => step.ability === 'Hemorrhage'));
+  assert.ok(subtlety.sections.find(section => section.id === 'singleTarget').steps.some(step => step.ability === 'Rupture'));
+  assert.ok(combat.sections.find(section => section.id === 'defensiveUtility').steps.some(step => step.ability === 'Kick'));
+  assert.match(renderState(20, 'combat'), /Class quest unlock · level 20/);
+  assert.match(renderState(20, 'combat'), /Trainer spell · level 12/);
+  assert.match(renderState(40, 'assassination'), /Talent route · 1\/1/);
+});
+
+test('Rogue specialization switching keeps the selected level and refreshes combat data', () => {
+  const state = { classId: 'rogue', level: 35, specializationId: 'combat', tab: 'combat' };
+  const switched = changeCompanionSpecialization(state, 'subtlety', rogue.specializations);
+  assert.equal(switched.level, 35);
+  assert.equal(switched.specializationId, 'subtlety');
+  assert.equal(getCompanionPanel(switched, guideData, progressionEngine).rogueCombatGuide.specializationId, 'subtlety');
+  assert.match(renderState(switched.level, switched.specializationId), /data-combat-level="35" data-combat-specialization="subtlety"/);
+});
+

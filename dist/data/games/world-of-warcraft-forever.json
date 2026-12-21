@@ -501,6 +501,60 @@
       "accessed": "2026-11-05"
     },
     {
+      "id": "wow-forever-gg-rogue-leveling-2026-12",
+      "title": "WoW Forever GG · Rogue leveling guide 1–60",
+      "url": "https://wow-forever.gg/guides/rogue/leveling/",
+      "publisher": "WoW Forever GG",
+      "updatedDate": "2026-12-05",
+      "accessed": "2026-12-21",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific leveling guidance for Rogue resource fundamentals, weapon poison unlock and level bands. Used for the class quest gate and shared Rogue combat mechanics; spell rank and learned-level details are checked against the local client snapshot."
+    },
+    {
+      "id": "icy-rogue-assassination-rotation-2026-12",
+      "title": "Assassination Rogue Rotation, Cooldowns, and Abilities · WoW Forever",
+      "url": "https://www.icy-veins.com/wow-forever/assassination-rogue-melee-dps-pve-rotation-cooldowns-abilities",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-12-08",
+      "accessed": "2026-12-21",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific PvE priority, poison, finisher and utility reference for Assassination. Community guide; not an official Blizzard rotation."
+    },
+    {
+      "id": "icy-rogue-combat-rotation-2026-12",
+      "title": "Combat Rogue Rotation, Cooldowns, and Abilities · WoW Forever",
+      "url": "https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-rotation-cooldowns-abilities",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-12-09",
+      "accessed": "2026-12-21",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific PvE priority, cooldown, poison and utility reference for Combat. Community guide; not an official Blizzard rotation."
+    },
+    {
+      "id": "icy-rogue-subtlety-rotation",
+      "title": "Subtlety Rogue Rotation, Cooldowns, and Abilities · WoW Forever",
+      "url": "https://www.icy-veins.com/wow-forever/subtlety-rogue-melee-dps-pve-rotation-cooldowns-abilities",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-21",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific PvE priority, Hemorrhage, bleed, poison, cooldown and utility reference for Subtlety. Spell rank and learned-level details come from the local client snapshot."
+    },
+    {
+      "id": "icy-rogue-class-quests-2026-12",
+      "title": "Rogue Class Quests Guide · WoW Forever",
+      "url": "https://www.icy-veins.com/wow-forever/rogue-class-quests",
+      "publisher": "Icy Veins",
+      "accessed": "2026-12-21",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Rogue class-quest reference, including the level-20 poison-crafting quest and its distinction from trainer abilities."
+    },
+    {
       "id": "icy-priest-leveling",
       "title": "Shadow Priest Leveling Guide",
       "url": "https://www.icy-veins.com/wow-forever/shadow-priest-leveling",
@@ -7803,6 +7857,479 @@
       {"id":"hunter-beastmasters-tunic","itemId":226886,"name":"Beastmaster’s Tunic","category":"armor","slot":"Chest","requiredLevel":null,"availabilityLevel":60,"itemLevel":60,"recommendationBracket":"60 · pre-raid","phase":"pre-raid","attributes":["+25 Agility","+16 Stamina","+13 Intellect","+1% critical strike"],"acquisition":"Dungeon Set 2 Hunter chest upgrade-chain candidate listed in the Forever pre-raid equipment guide; the item record also lists Ironforge and Orgrimmar vendor locations. Confirm current in-game availability before planning around either route.","whyUseful":"A level-60 pre-raid Hunter chest example, kept separate from raid items. It is not presented as a universal best-in-slot choice; the source item page does not list an equip requirement.","sourceUrl":"https://www.wowhead.com/forever/item=226886/beastmasters-tunic","sourceIds":["sixtysim-hunter-beast-mastery-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
       {"id":"hunter-bear-poking-stick","itemId":274419,"name":"Bear Poking Stick","category":"weapon","slot":"Main Hand","requiredLevel":53,"availabilityLevel":60,"itemLevel":58,"recommendationBracket":"60 · pre-raid","phase":"pre-raid","attributes":["+24 Agility","+9 Stamina","+27 Attack Power"],"acquisition":"Purchased from a Mount Hyjal vendor at Barkskin Burrow reputation Revered.","whyUseful":"A documented late-level melee-slot example to compare for Survival melee approaches or as a stat-bearing weapon. Its reputation gate is separate from its level 53 requirement; this is not a dungeon drop or best-in-slot claim.","sourceUrl":"https://www.wowhead.com/forever/item=274419/bear-poking-stick","sourceIds":["sixtysim-hunter-beast-mastery-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]}
     ]
+  },
+  "rogueCombat": {
+    "gameVersion": "World of Warcraft: Forever",
+    "sourceIds": [
+      "wow-forever-gg-rogue-leveling-2026-12",
+      "icy-rogue-assassination-rotation-2026-12",
+      "icy-rogue-combat-rotation-2026-12",
+      "icy-rogue-subtlety-rotation",
+      "icy-rogue-class-quests-2026-12",
+      "wowforever-client-icons"
+    ],
+    "abilityIcons": {
+      "Stealth": {
+        "token": "ability_stealth",
+        "url": "assets/images/wow-forever/icons/ability_stealth.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Ambush": {
+        "token": "ability_rogue_ambush",
+        "url": "assets/images/wow-forever/icons/ability_rogue_ambush.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Backstab": {
+        "token": "ability_backstab",
+        "url": "assets/images/wow-forever/icons/ability_backstab.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Sinister Strike": {
+        "token": "ability_rogue_ambush",
+        "url": "assets/images/wow-forever/icons/ability_rogue_ambush.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Eviscerate": {
+        "token": "ability_rogue_eviscerate",
+        "url": "assets/images/wow-forever/icons/ability_rogue_eviscerate.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Slice and Dice": {
+        "token": "ability_rogue_slicedice",
+        "url": "assets/images/wow-forever/icons/ability_rogue_slicedice.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Poisons": {
+        "token": "ability_poisons",
+        "url": "assets/images/wow-forever/icons/ability_poisons.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Instant Poison": {
+        "token": "ability_poisons",
+        "url": "assets/images/wow-forever/icons/ability_poisons.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Crippling Poison": {
+        "token": "ability_poisons",
+        "url": "assets/images/wow-forever/icons/ability_poisons.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Deadly Poison": {
+        "token": "ability_poisons",
+        "url": "assets/images/wow-forever/icons/ability_poisons.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Mind-numbing Poison": {
+        "token": "ability_poisons",
+        "url": "assets/images/wow-forever/icons/ability_poisons.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Wound Poison": {
+        "token": "ability_poisons",
+        "url": "assets/images/wow-forever/icons/ability_poisons.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Gouge": {
+        "token": "ability_gouge",
+        "url": "assets/images/wow-forever/icons/ability_gouge.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Kick": {
+        "token": "ability_kick",
+        "url": "assets/images/wow-forever/icons/ability_kick.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Sap": {
+        "token": "ability_sap",
+        "url": "assets/images/wow-forever/icons/ability_sap.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Kidney Shot": {
+        "token": "ability_rogue_kidneyshot",
+        "url": "assets/images/wow-forever/icons/ability_rogue_kidneyshot.jpg",
+        "sourceId": "wowforever-client-icons"
+      },
+      "Rupture": {
+        "token": "ability_rogue_rupture",
+        "url": "assets/images/wow-forever/icons/ability_rogue_rupture.jpg",
+        "sourceId": "wowforever-client-icons"
+      }
+    },
+    "abilityRules": {
+      "Poisons": {
+        "unlockType": "class-quest",
+        "unlockLevel": 20,
+        "description": "Unlocks the Rogue poison-crafting ability through the level-20 class quest. Character level alone does not grant Poisons."
+      },
+      "Instant Poison": {
+        "unlockType": "class-quest",
+        "unlockLevel": 20
+      },
+      "Crippling Poison": {
+        "unlockType": "class-quest",
+        "unlockLevel": 20
+      },
+      "Mind-numbing Poison": {
+        "unlockType": "class-quest",
+        "unlockLevel": 24
+      },
+      "Deadly Poison": {
+        "unlockType": "class-quest",
+        "unlockLevel": 30
+      },
+      "Wound Poison": {
+        "unlockType": "class-quest",
+        "unlockLevel": 32
+      }
+    },
+    "mechanics": "Energy regenerates smoothly at the documented equivalent of 10 Energy per second. Abilities spend Energy; builders add Combo Points to their current target, and finishers consume those target-bound points. Avoid Energy and Combo Point overcapping; Shank is an Energy-generating off-hand ability from level 24. Stealth supplies openers, while finishers such as Slice and Dice, Eviscerate, Rupture and Kidney Shot spend Combo Points.",
+    "specializations": {
+      "assassination": {
+        "sourceIds": [
+          "icy-rogue-assassination-rotation-2026-12",
+          "wow-forever-gg-rogue-leveling-2026-12",
+          "icy-rogue-class-quests-2026-12",
+          "wowforever-client-icons"
+        ],
+        "note": "Assassination leans on weapon poisons, critical strikes and finishers. The current PvE rotation recommends Instant Poison on the main hand and Deadly Poison on the off hand; its leveling guide also suggests Instant on both weapons for short fights and Crippling Poison against runners. Apply coatings before combat. Use a dagger for Backstab; from level 40, the selected route unlocks Mutilate, which needs two daggers. Poison ability levels show eligibility, but Poisons itself still requires the level-20 class quest.",
+        "sections": {
+          "beforeFight": [
+            {
+              "ability": "Poisons",
+              "when": "At level 20+, complete the Rogue poison class quest before crafting or applying this weapon coating."
+            },
+            {
+              "ability": "Instant Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Crippling Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Mind-numbing Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Deadly Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Wound Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Stealth",
+              "when": "Start from Stealth when the target and encounter allow it."
+            },
+            {
+              "ability": "Garrote",
+              "when": "Open on a target that will live through the bleed; its trained level and Stealth requirement still apply."
+            }
+          ],
+          "singleTarget": [
+            {
+              "ability": "Backstab",
+              "when": "Use from behind with a main-hand dagger to build Combo Points; use Sinister Strike when position is unavailable."
+            },
+            {
+              "ability": "Sinister Strike",
+              "when": "Fallback Combo Point builder when you cannot use Backstab or Mutilate."
+            },
+            {
+              "ability": "Mutilate",
+              "when": "At level 40 with the route talent and two daggers, use as the primary builder; poison the target for its documented poison interaction."
+            },
+            {
+              "ability": "Shank",
+              "when": "Use when ready if it will not waste Energy at the cap."
+            },
+            {
+              "ability": "Slice and Dice",
+              "when": "Maintain when the target will live long enough to benefit."
+            },
+            {
+              "ability": "Expose Armor",
+              "when": "Apply only when a stronger armor-reduction effect is not already present."
+            },
+            {
+              "ability": "Eviscerate",
+              "when": "Spend excess Combo Points after important maintenance effects are covered."
+            },
+            {
+              "ability": "Cold Blood",
+              "when": "Pair its guaranteed critical strike with a suitable high-value attack or finisher when available."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Kick",
+              "when": "Reserve Energy to interrupt a caster or healer."
+            },
+            {
+              "ability": "Gouge",
+              "when": "Stop the enemy briefly, move behind if useful, or create time to recover Energy; damage breaks the control."
+            },
+            {
+              "ability": "Sap",
+              "when": "Before combat, incapacitate an out-of-combat Humanoid in Stealth; avoid breaking it with damage."
+            },
+            {
+              "ability": "Kidney Shot",
+              "when": "Spend Combo Points to stun a dangerous target when you need control."
+            },
+            {
+              "ability": "Blind",
+              "when": "Use as emergency crowd control; damage ends the effect."
+            },
+            {
+              "ability": "Evasion",
+              "when": "Use when physical attacks threaten you."
+            },
+            {
+              "ability": "Vanish",
+              "when": "Use to escape or regain Stealth when the situation allows."
+            }
+          ]
+        }
+      },
+      "combat": {
+        "sourceIds": [
+          "icy-rogue-combat-rotation-2026-12",
+          "wow-forever-gg-rogue-leveling-2026-12",
+          "icy-rogue-class-quests-2026-12",
+          "wowforever-client-icons"
+        ],
+        "note": "Combat uses position-independent Sinister Strike for steady Combo Point generation and weapon-focused talents. The PvE rotation recommends Instant Poison on the main hand and Deadly Poison on the off hand; the leveling guide favors Instant on both for short-lived targets and Crippling Poison against runners. Apply coatings before combat and complete the level-20 Rogue class quest before crafting. Use crowd control and interrupts when needed instead of spending Energy on them without purpose.",
+        "sections": {
+          "beforeFight": [
+            {
+              "ability": "Poisons",
+              "when": "At level 20+, complete the Rogue poison class quest before crafting or applying this weapon coating."
+            },
+            {
+              "ability": "Instant Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Crippling Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Mind-numbing Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Deadly Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Wound Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Stealth",
+              "when": "Enter Stealth when an opener or safer approach is useful."
+            },
+            {
+              "ability": "Garrote",
+              "when": "Choose for a durable target when its bleed can tick."
+            },
+            {
+              "ability": "Cheap Shot",
+              "when": "Choose to stun a dangerous target from Stealth; it becomes trainer-available at level 26."
+            }
+          ],
+          "singleTarget": [
+            {
+              "ability": "Sinister Strike",
+              "when": "Build Combo Points from any facing; avoid using it at the Combo Point cap."
+            },
+            {
+              "ability": "Riposte",
+              "when": "Use after a parry when the talent route has unlocked it."
+            },
+            {
+              "ability": "Shank",
+              "when": "Use when ready if it will not waste Energy at the cap."
+            },
+            {
+              "ability": "Slice and Dice",
+              "when": "Maintain for sustained fights."
+            },
+            {
+              "ability": "Expose Armor",
+              "when": "Apply when no stronger armor-reduction effect is present."
+            },
+            {
+              "ability": "Eviscerate",
+              "when": "Spend Combo Points after Slice and Dice is established and Shank is not ready."
+            },
+            {
+              "ability": "Blade Flurry",
+              "when": "Use when a nearby second target can be hit, or for its documented attack-speed benefit."
+            },
+            {
+              "ability": "Adrenaline Rush",
+              "when": "Use for a burst window when available; the recorded Rogue route talent-gates it."
+            }
+          ],
+          "multipleTargets": [
+            {
+              "ability": "Blade Flurry",
+              "when": "Activate when attacks can cleave a nearby second enemy; Rogue has no separate broad AoE rotation."
+            },
+            {
+              "ability": "Adrenaline Rush",
+              "when": "Pair with a useful multi-target window when available."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Kick",
+              "when": "Reserve Energy to interrupt a caster or healer."
+            },
+            {
+              "ability": "Gouge",
+              "when": "Stop the enemy briefly, move behind if useful, or create time to recover Energy; damage breaks the control."
+            },
+            {
+              "ability": "Sap",
+              "when": "Before combat, incapacitate an out-of-combat Humanoid in Stealth; avoid breaking it with damage."
+            },
+            {
+              "ability": "Kidney Shot",
+              "when": "Spend Combo Points to stun a dangerous target when you need control."
+            },
+            {
+              "ability": "Blind",
+              "when": "Use as emergency crowd control; damage ends the effect."
+            },
+            {
+              "ability": "Evasion",
+              "when": "Use when physical attacks threaten you."
+            },
+            {
+              "ability": "Vanish",
+              "when": "Use to escape or regain Stealth when the situation allows."
+            }
+          ]
+        }
+      },
+      "subtlety": {
+        "sourceIds": [
+          "icy-rogue-subtlety-rotation",
+          "icy-rogue-class-quests-2026-12",
+          "wow-forever-gg-rogue-leveling-2026-12",
+          "wowforever-client-icons"
+        ],
+        "note": "Subtlety favors Stealth openers and sustained bleeds. Its PvE guide recommends Instant Poison on the main hand and Deadly Poison on the off hand; apply coatings before combat and complete the level-20 Rogue class quest before crafting. Ambush requires a main-hand dagger. The selected route talent-gates Hemorrhage and Death Mark; do not show those as usable until the route reaches them. Keep poison quest completion separate from poison level eligibility.",
+        "sections": {
+          "beforeFight": [
+            {
+              "ability": "Poisons",
+              "when": "At level 20+, complete the Rogue poison class quest before crafting or applying this weapon coating."
+            },
+            {
+              "ability": "Instant Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Crippling Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Mind-numbing Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Deadly Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Wound Poison",
+              "when": "Use before combat on a weapon when its effect suits the target; a poison coating can share the weapon with a sharpening stone."
+            },
+            {
+              "ability": "Stealth",
+              "when": "Approach in Stealth when the encounter allows an opener."
+            },
+            {
+              "ability": "Sap",
+              "when": "Sap an eligible Humanoid before combat if removing one enemy from the pull is useful."
+            }
+          ],
+          "singleTarget": [
+            {
+              "ability": "Ambush",
+              "when": "Use as a Stealth opener with a main-hand dagger when positioning and Energy allow."
+            },
+            {
+              "ability": "Garrote",
+              "when": "Maintain on a target that will survive the bleed; it requires Stealth unless a documented effect changes that requirement."
+            },
+            {
+              "ability": "Hemorrhage",
+              "when": "Use as the route-unlocked Combo Point builder; the selected build determines its talent availability."
+            },
+            {
+              "ability": "Ghostly Strike",
+              "when": "Use when available for its documented strike and defensive effect; the route talent-gates it."
+            },
+            {
+              "ability": "Shank",
+              "when": "Use when ready if it will not waste Energy at the cap."
+            },
+            {
+              "ability": "Rupture",
+              "when": "Maintain on durable targets with enough Combo Points for the bleed to matter."
+            },
+            {
+              "ability": "Death Mark",
+              "when": "Use as a finisher when available and a high-value damage window is active."
+            },
+            {
+              "ability": "Slice and Dice",
+              "when": "Maintain when useful after bleeds and key finishers are covered."
+            },
+            {
+              "ability": "Eviscerate",
+              "when": "Spend Combo Points when maintenance effects do not need refreshing."
+            }
+          ],
+          "defensiveUtility": [
+            {
+              "ability": "Kick",
+              "when": "Reserve Energy to interrupt a caster or healer."
+            },
+            {
+              "ability": "Gouge",
+              "when": "Stop the enemy briefly, move behind if useful, or create time to recover Energy; damage breaks the control."
+            },
+            {
+              "ability": "Sap",
+              "when": "Before combat, incapacitate an out-of-combat Humanoid in Stealth; avoid breaking it with damage."
+            },
+            {
+              "ability": "Kidney Shot",
+              "when": "Spend Combo Points to stun a dangerous target when you need control."
+            },
+            {
+              "ability": "Blind",
+              "when": "Use as emergency crowd control; damage ends the effect."
+            },
+            {
+              "ability": "Evasion",
+              "when": "Use when physical attacks threaten you."
+            },
+            {
+              "ability": "Vanish",
+              "when": "Use to escape or regain Stealth when the situation allows."
+            }
+          ]
+        }
+      }
+    }
   },
   "hunterCombat": {
     "gameVersion": "World of Warcraft: Forever",
