@@ -810,6 +810,7 @@ export function buildRogueGuideData({ classRecord, wowData = {}, clientData = nu
     rogueEquipment: wowData.rogueEquipment,
     rogueLeveling: wowData.rogueLeveling,
     rogueDungeonGuide: wowData.rogueDungeonGuide,
+    rogueProfessions: wowData.rogueProfessions,
     warriorLeveling: wowData.warriorLeveling,
     dungeonIndex: wowData.warriorLeveling?.dungeons || [],
     dungeons: [...(wowData.dungeons || []), ...(dungeonPreparation?.dungeons || [])],

@@ -5,7 +5,7 @@ import wowData from '../dist/data/games/world-of-warcraft-forever.json' with { t
 import clientData from '../dist/data/games/world-of-warcraft-forever-client-data.json' with { type: 'json' };
 import dungeonPreparation from '../dist/data/games/world-of-warcraft-forever-dungeon-prep.json' with { type: 'json' };
 import { buildRogueGuideData } from '../dist/js/wow-forever.js';
-import { buildRogueDungeonPreparation, getCompanionPanel, initializeLevelingCompanion, ROGUE_CHECKLIST_STORAGE_KEY, ROGUE_DUNGEON_PROGRESS_STORAGE_KEY, loadWarriorChecklistProgress } from '../dist/js/wow-leveling-companion.js';
+import { buildRogueDungeonPreparation, getCompanionPanel, initializeLevelingCompanion, renderLevelingCompanion, ROGUE_CHECKLIST_STORAGE_KEY, ROGUE_DUNGEON_PROGRESS_STORAGE_KEY, loadWarriorChecklistProgress } from '../dist/js/wow-leveling-companion.js';
 
 const classRecord = wowData.classes.find(item => item.id === 'rogue');
 const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
@@ -74,6 +74,60 @@ test('Rogue checklist completion persists under a Rogue-only key and reloads', (
   assert.deepEqual(loadWarriorChecklistProgress(storage, 'rogue'), ['rogue-poisons-alliance']);
   assert.deepEqual(JSON.parse(values.get(ROGUE_CHECKLIST_STORAGE_KEY)), ['rogue-poisons-alliance']);
   assert.match(panel.innerHTML, /data-leveling-checklist-task="rogue-poisons-alliance" checked/);
+});
+
+test('real Rogue app guide data feeds profession cards, level bands, Overview and saved checklist for every specialization', async () => {
+  const appSource = await readFile(new URL('../dist/js/app.js', import.meta.url), 'utf8');
+  assert.match(appSource, /guideData:\s*buildRogueGuideData\(/);
+  assert.equal(guideData.rogueProfessions, wowData.rogueProfessions);
+  assert.deepEqual(guideData.rogueProfessions.combinations.map(pair => pair.id), [
+    'skinning-leatherworking', 'herbalism-alchemy', 'mining-engineering'
+  ]);
+  assert.match(renderLevelingCompanion({ classId: 'rogue', currentLevel: 15, selectedSpecialization: 'assassination', guideData }), /data-companion-tab="professions"/);
+
+  const recommendation = 'skinning-leatherworking';
+  for (const specializationId of ['assassination', 'combat', 'subtlety']) for (const level of [15, 35, 60]) {
+    const state = { classId: 'rogue', level, specializationId, tab: 'professions', faction: 'Alliance' };
+    const projection = getCompanionPanel(state, guideData).warriorProfessionGuide;
+    assert.ok(projection, `${specializationId} ${level}: real app builder reaches shared profession projection`);
+    assert.equal(projection.level, level);
+    assert.equal(projection.specializationId, specializationId);
+    assert.equal(projection.recommendation, level < 60 ? recommendation : null);
+    assert.equal(projection.activity, wowData.rogueProfessions.activityNotes[level <= 20 ? '1-20' : level <= 40 ? '21-40' : '60']);
+    assert.equal(projection.recipes.length, 5);
+    assert.ok(projection.sourceIds.includes('method-rogue-professions-2026-12'));
+
+    const overview = getCompanionPanel({ ...state, tab: 'overview' }, guideData);
+    assert.ok(overview.sections.some(section => section.title === 'Professions' && section.items.some(item => item.includes('Skinning + Leatherworking'))));
+    assert.ok(overview.sourceIds.includes('method-rogue-professions-2026-12'));
+
+    const { handlers, panel, buttons, values, storage } = initialize(level, specializationId);
+    const professionsTab = buttons.find(button => button.dataset.companionTab === 'professions');
+    handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? professionsTab : null } });
+    assert.match(panel.innerHTML, /data-warrior-professions/);
+    assert.match(panel.innerHTML, new RegExp(`data-specialization="${specializationId}"`));
+    assert.match(panel.innerHTML, /Skinning \+ Leatherworking/);
+    assert.match(panel.innerHTML, /Herbalism \+ Alchemy/);
+    assert.match(panel.innerHTML, /Mining \+ Engineering/);
+    assert.match(panel.innerHTML, /Handstitched Leather Vest/);
+    assert.match(panel.innerHTML, /Leatherworking skill 25 required/);
+    assert.match(panel.innerHTML, /Character-level requirement not verified/);
+    assert.match(panel.innerHTML, /recipe acquisition is not stated/i);
+    assert.match(panel.innerHTML, /data-rogue-profession-checklist/);
+    assert.match(panel.innerHTML, /data-profession-pair="skinning-leatherworking"/);
+    if (level < 60) assert.match(panel.innerHTML, /Recommended now/);
+    else assert.doesNotMatch(panel.innerHTML, /Recommended now/);
+    assert.match(panel.innerHTML, /profession bonus/);
+
+    const alternative = { dataset: { professionChoice: 'herbalism-alchemy' } };
+    handlers.click({ target: { closest: selector => selector === '[data-profession-choice]' ? alternative : null } });
+    assert.match(panel.innerHTML, /data-profession-pair="herbalism-alchemy"[^>]*is-selected|class="wow-warrior-profession-card is-selected" data-profession-pair="herbalism-alchemy"/);
+    const check = { dataset: { warriorChecklistTask: 'rogue-profession-pairing', levelingChecklistTask: 'rogue-profession-pairing' }, checked: true, matches: selector => selector === '[data-warrior-checklist-task]', focus() {}, closest: () => null };
+    handlers.change({ target: check });
+    assert.deepEqual(loadWarriorChecklistProgress(storage, 'rogue'), ['rogue-profession-pairing']);
+    assert.deepEqual(JSON.parse(values.get(ROGUE_CHECKLIST_STORAGE_KEY)), ['rogue-profession-pairing']);
+    assert.match(panel.innerHTML, /data-leveling-checklist-task="rogue-profession-pairing" checked/);
+  }
 });
 
 test('real Rogue dungeon data renders level-filtered cards, sourced drops and persistent run checklists', async () => {

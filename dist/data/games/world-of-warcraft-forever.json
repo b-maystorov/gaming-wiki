@@ -565,6 +565,26 @@
       "status": "Forever-specific Rogue leveling weapon examples, stated level/skill requirements, dungeon or quest acquisition, weapon slot and upgrade guidance. Community recommendations; listed levels are kept as guide timing unless the source explicitly states an item requirement."
     },
     {
+      "id": "method-rogue-professions-2026-12",
+      "title": "WoW Forever Rogue Leveling Guide & Talents · Professions",
+      "url": "https://www.method.gg/wow-forever/wow-forever-rogue-leveling-guide-and-talents",
+      "publisher": "Method",
+      "accessed": "2026-12-22",
+      "gameVersion": "World of Warcraft: Forever · patch 1.60.1",
+      "confidence": "medium",
+      "status": "Forever-specific Rogue profession recommendations, Leatherworking example skill requirements, secondary profession advice and level-60 leveling context. Community recommendations; recipe materials and acquisition are not inferred."
+    },
+    {
+      "id": "method-rogue-leveling-2026-12",
+      "title": "WoW Forever Rogue Leveling Guide & Talents",
+      "url": "https://www.method.gg/wow-forever/wow-forever-rogue-leveling-guide-and-talents",
+      "publisher": "Method",
+      "accessed": "2026-12-22",
+      "gameVersion": "World of Warcraft: Forever · patch 1.60.1",
+      "confidence": "medium",
+      "status": "Forever-specific Rogue leveling guidance, including the Skinning, Mining, Blacksmithing and Leatherworking profession path and Leatherworking craft examples. Community recommendations; recipe materials and acquisition are not inferred."
+    },
+    {
       "id": "mobalytics-rogue-weapons-poisons-2026-12",
       "title": "Rogue Leveling · Weapons and Poison · WoW Forever",
       "url": "https://mobalytics.gg/wow-forever/classes/rogue-leveling-donthecrown",
@@ -8316,6 +8336,52 @@
         }
       ]
     }
+  },
+  "rogueProfessions": {
+    "verificationDate": "2026-12-22",
+    "sourceIds": ["method-rogue-professions-2026-12", "method-rogue-leveling-2026-12", "wowhead-forever-professions", "icy-forever-professions", "foreverdb-professions", "wowhead-forever-engineering-recipes"],
+    "recommendationDisclosure": "Method’s Forever Rogue guides recommend Skinning + Leatherworking through leveling. Assassination’s profession guide also identifies Engineering + Mining as a utility option; it does not establish a Rogue level-60 best pairing. Herbalism + Alchemy is presented as a general gather-and-craft alternative. These are source recommendations and profession categories, not Rogue specialization bonuses or guaranteed upgrades/profits.",
+    "rankGateDisclosure": "Profession rank gates are general Forever profession records, not Rogue-specific. Profession skill and character level are separate. The cited Rogue leveling table lists Handstitched Leather Vest and Pants at Leatherworking skill 25 and Dark Leather Boots at skill 35, but does not state recipe acquisition or character-level gates. Engineering examples list skill requirements only; verify trainer, schematic and character requirements in game.",
+    "specializationGuidance": {
+      "assassination": {"title":"Assassination · crafted armor and utility","text":"Skinning + Leatherworking is the sourced Rogue leveling recommendation; Leatherworking can craft armor and armor kits. Engineering provides general utility items, while Herbalism + Alchemy can supply general consumables. The sources do not verify an Assassination-only profession bonus or a poison recipe from these pairs.","sourceIds":["method-rogue-professions-2026-12","method-rogue-leveling-2026-12"]},
+      "combat": {"title":"Combat · gear choice stays weapon-led","text":"Skinning + Leatherworking is the sourced Rogue leveling recommendation and can supply leather armor. Engineering + Mining is a sourced profession option for general devices, but the reviewed pages do not establish a Combat-only craft or weapon upgrade. Compare crafted armor and utility with quest and dungeon gear; no profession bonus is verified.","sourceIds":["method-rogue-professions-2026-12","method-rogue-leveling-2026-12"]},
+      "subtlety": {"title":"Subtlety · general utility, no stealth bonus","text":"Skinning + Leatherworking is the sourced Rogue leveling recommendation. Herbalism + Alchemy offers general consumables, and Engineering + Mining offers general utility items. The reviewed profession sources do not verify a Subtlety-only recipe or any profession bonus to Stealth, openers or control.","sourceIds":["method-rogue-professions-2026-12","method-rogue-leveling-2026-12"]}
+    },
+    "recommendations": {
+      "assassination": [{"throughLevel":59,"combinationId":"skinning-leatherworking"}],
+      "combat": [{"throughLevel":59,"combinationId":"skinning-leatherworking"}],
+      "subtlety": [{"throughLevel":59,"combinationId":"skinning-leatherworking"}]
+    },
+    "activityNotes": {
+      "1-20": "Method recommends Skinning + Leatherworking for the Rogue leveling path. Leatherworking records list Handstitched Leather Vest and Pants at skill 25; recipe access and character-level gates are not stated in that table. Gather while following your route and compare each craft with quest or dungeon equipment.",
+      "21-40": "Continue the selected gather-and-craft pairing only when its materials and recipes are practical. The cited Rogue table lists Dark Leather Boots at Leatherworking skill 35. These are profession-skill requirements, not character-level unlocks; recipe acquisition and exact materials are not established in that source.",
+      "41-59": "Skinning + Leatherworking remains the cited Rogue leveling recommendation through max level. Use Leatherworking armor and armor kits as categories to investigate, but check each recipe’s actual requirements and compare its result with equipment you already have. No spec-specific crafting bonus is verified.",
+      "60": "The reviewed Rogue sources do not document a level-60 best profession pairing. Skinning + Leatherworking is still the cited leveling recommendation; Engineering + Mining is a general utility option with documented Engineering examples. Herbalism + Alchemy is a general consumable pairing. Choose based on verified recipes, market costs and your goals, not an asserted Rogue specialization bonus."
+    },
+    "rankGates": [
+      {"rank":"Apprentice","skillCap":75,"skillRequired":null,"craftingCharacterLevel":null,"gatheringCharacterLevel":null},
+      {"rank":"Journeyman","skillCap":150,"skillRequired":50,"craftingCharacterLevel":10,"gatheringCharacterLevel":null},
+      {"rank":"Expert","skillCap":225,"skillRequired":125,"craftingCharacterLevel":20,"gatheringCharacterLevel":10},
+      {"rank":"Artisan","skillCap":300,"skillRequired":200,"craftingCharacterLevel":35,"gatheringCharacterLevel":25}
+    ],
+    "combinations": [
+      {"id":"skinning-leatherworking","name":"Skinning + Leatherworking","symbol":"◈","label":"Forever Rogue leveling recommendation","benefit":"Method recommends this pairing for Rogue leveling. Skinning gathers hides from beasts for Leatherworking; Leatherworking crafts leather gear and armor kits.","details":[["Gathering and crafting","Skinning supplies hides for Leatherworking, or gathered materials can be saved or sold. Recipe and material costs vary; no guaranteed savings or gold return is established."],["Armor","Leatherworking includes leather armor and armor kits. Check the actual item requirements and compare each craft with quest and dungeon upgrades."],["Rogue examples","The cited Rogue leveling table lists Handstitched Leather Vest and Handstitched Leather Pants at skill 25, and Dark Leather Boots at skill 35. Character-level requirements, recipe acquisition and exact materials are not given there."],["Trade-off","This pair uses both primary profession slots and does not provide a verified Rogue specialization bonus."]],"sourceIds":["method-rogue-professions-2026-12","method-rogue-leveling-2026-12"]},
+      {"id":"herbalism-alchemy","name":"Herbalism + Alchemy","symbol":"⚗","label":"General gathering and consumables option","benefit":"Herbalism gathers herbs used by Alchemy; Alchemy makes consumables. This is a general profession pairing, not a Rogue-specific recommendation.","details":[["Gathering and crafting","Herbalism gathers materials for Alchemy, or herbs can be sold or purchased. Recipes require their own skill, reagents and access."],["Consumables","Alchemy provides general consumable crafting. No Rogue-specific potion, poison-training shortcut or specialization effect is verified in the reviewed sources."],["Trade-off","The pair can support self-supplied consumables but needs recipe and material investment; market returns are not guaranteed."]],"sourceIds":["wowhead-forever-professions","icy-forever-professions","foreverdb-professions"]},
+      {"id":"mining-engineering","name":"Mining + Engineering","symbol":"⚙","label":"General utility and device option","benefit":"Mining gathers ore and stone used by Engineering. The Rogue professions guide describes Engineering utility; the reviewed source does not establish a Rogue-specific level-60 best pairing.","details":[["Gathering and crafting","Mining can gather materials for Engineering or provide materials for sale. Engineering devices require their own skill, recipes or schematics and materials."],["Sourced Engineering examples","The Rogue professions guide lists Target Dummy at skill 145 and Goblin Jumper Cables at skill 200. Their exact recipe acquisition and material requirements are not stated in that guide."],["Utility caveat","The guide describes Engineering as a PvP-oriented profession with possible PvE utility. These items are not Rogue-exclusive and are not represented as a damage or specialization bonus."],["Trade-off","This pair takes time and material investment; no fixed profit or guaranteed item value is verified."]],"sourceIds":["method-rogue-professions-2026-12","wowhead-forever-engineering-recipes","wowhead-forever-professions"]}
+    ],
+    "craftExamples": [
+      {"id":"rogue-handstitched-leather-vest","name":"Handstitched Leather Vest","profession":"Leatherworking","professionSkillRequired":25,"characterLevelRequired":null,"acquisition":"Crafted with Leatherworking; recipe acquisition is not stated in the cited Rogue leveling table.","recipeAcquisition":"Not verified in the cited Rogue source.","materials":[],"verificationStatus":"Profession skill 25 is listed by the Rogue leveling source; exact materials, recipe source and character-level gate are not stated.","sourceIds":["method-rogue-leveling-2026-12"]},
+      {"id":"rogue-handstitched-leather-pants","name":"Handstitched Leather Pants","profession":"Leatherworking","professionSkillRequired":25,"characterLevelRequired":null,"acquisition":"Crafted with Leatherworking; recipe acquisition is not stated in the cited Rogue leveling table.","recipeAcquisition":"Not verified in the cited Rogue source.","materials":[],"verificationStatus":"Profession skill 25 is listed by the Rogue leveling source; exact materials, recipe source and character-level gate are not stated.","sourceIds":["method-rogue-leveling-2026-12"]},
+      {"id":"rogue-dark-leather-boots","name":"Dark Leather Boots","profession":"Leatherworking","professionSkillRequired":35,"characterLevelRequired":null,"acquisition":"Crafted with Leatherworking; recipe acquisition is not stated in the cited Rogue leveling table.","recipeAcquisition":"Not verified in the cited Rogue source.","materials":[],"verificationStatus":"Profession skill 35 is listed by the Rogue leveling source; exact materials, recipe source and character-level gate are not stated.","sourceIds":["method-rogue-leveling-2026-12"]},
+      {"id":"rogue-target-dummy","name":"Target Dummy","profession":"Engineering","professionSkillRequired":145,"characterLevelRequired":null,"acquisition":"Engineering item listed in the Rogue professions guide; exact recipe acquisition is not stated there.","recipeAcquisition":"Not verified in the cited Rogue source.","materials":[],"verificationStatus":"Engineering skill 145 is listed by the Forever Rogue professions source; exact materials and character-level gate are not stated.","sourceIds":["method-rogue-professions-2026-12"]},
+      {"id":"rogue-goblin-jumper-cables","name":"Goblin Jumper Cables","profession":"Engineering","professionSkillRequired":200,"characterLevelRequired":null,"acquisition":"Engineering item listed in the Rogue professions guide; exact recipe acquisition is not stated there.","recipeAcquisition":"Not verified in the cited Rogue source.","materials":[],"verificationStatus":"Engineering skill 200 is listed by the Forever Rogue professions source; exact materials and character-level gate are not stated.","sourceIds":["method-rogue-professions-2026-12"]}
+    ],
+    "checklistTasks": [
+      {"id":"rogue-profession-pairing","label":"Choose a profession pairing","text":"Compare Skinning + Leatherworking, Herbalism + Alchemy and Mining + Engineering with the verified goals recorded above."},
+      {"id":"rogue-profession-rank","label":"Check profession rank gates","text":"Confirm profession skill and character-level requirements with the trainer before spending materials."},
+      {"id":"rogue-profession-recipe","label":"Verify recipe access and materials","text":"Use the in-game profession record to confirm recipe source, materials and any character-level gate."},
+      {"id":"rogue-profession-upgrade","label":"Compare crafts with current gear","text":"Compare a craft with quest and dungeon equipment before committing materials."}
+    ]
   },
   "rogueEquipment": {
     "verificationDate": "2026-12-22",

@@ -1155,6 +1155,25 @@ function buildHunterProfessionGuide(state, guideData) {
   };
 }
 
+function buildRogueProfessionGuide(state, guideData) {
+  const reference = guideData.rogueProfessions || null;
+  const specialization = (guideData.classRecord?.specializations || []).find(item => item.id === state.specializationId);
+  const recommendation = reference?.recommendations?.[state.specializationId];
+  const level = Number(state.level);
+  const activityKey = level <= 20 ? '1-20' : level <= 40 ? '21-40' : level < 60 ? '41-59' : '60';
+  return {
+    level, className: 'Rogue', specializationId: state.specializationId,
+    specialization: specialization?.name || state.specializationId, reference,
+    status: reference ? 'ready' : 'error',
+    recommendation: level <= 59 ? recommendation?.find(item => level <= item.throughLevel)?.combinationId || recommendation?.at(-1)?.combinationId : null,
+    activity: reference?.activityNotes?.[activityKey] || '',
+    specializationGuidance: reference?.specializationGuidance?.[state.specializationId] || null,
+    recipes: (reference?.craftExamples || []).filter(recipe => !recipe.specializations?.length || recipe.specializations.includes(state.specializationId)),
+    checklistTasks: reference?.checklistTasks || [],
+    sourceIds: [...new Set([...(reference?.sourceIds || []), ...(reference?.specializationGuidance?.[state.specializationId]?.sourceIds || [])])]
+  };
+}
+
 function selectedData(guideData, state) {
   const classRecord = guideData?.classRecord || {};
   const specializations = classRecord.specializations || guideData?.specializations || [];
@@ -1497,6 +1516,10 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
     const professionGuide = buildHunterProfessionGuide(state, guideData);
     return { heading: `${professionGuide.specialization} · Professions · Level ${state.level}`, warriorProfessionGuide: professionGuide, sections: [], notices: [], sourceIds: professionGuide.sourceIds };
   }
+  if (state.tab === 'professions' && classRecord.id === 'rogue') {
+    const professionGuide = buildRogueProfessionGuide(state, guideData);
+    return { heading: `${professionGuide.specialization} · Professions · Level ${state.level}`, warriorProfessionGuide: professionGuide, sections: [], notices: [], sourceIds: professionGuide.sourceIds };
+  }
   if (state.tab === 'dungeons' && classRecord.id === 'warrior') {
     const dungeonGuide = buildWarriorDungeonPreparation(state, guideData);
     return {
@@ -1647,6 +1670,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
     if (classRecord.id === 'rogue') {
       const combatGuide = buildRogueCombatGuide(state, guideData, progressionEngine);
       const levelingData = guideData.rogueLeveling ? buildRogueLevelingData(state, guideData) : null;
+      const professionGuide = guideData.rogueProfessions ? buildRogueProfessionGuide(state, guideData) : null;
       const sections = [];
       if (specialization?.focus) sections.push({ title: `${specName} focus`, text: specialization.focus });
       if (guideMatchesSpec && guide?.reason) sections.push({ title: 'Class recommendation', text: guide.reason });
@@ -1669,6 +1693,10 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
         : 'No dungeon has a verified suggested range for this level.';
       const dropCount = dungeonGuide.available.reduce((count, dungeon) => count + dungeon.equipment.length, 0);
       sections.push({ title: 'Dungeon preparation', items: [dungeonSummary, dropCount ? `${dropCount} sourced Rogue equipment record(s) are linked to these dungeons.` : 'No sourced Rogue equipment drop is linked to a dungeon in this level range.'] });
+      if (professionGuide) {
+        const pairing = professionGuide.reference.combinations.find(item => item.id === professionGuide.recommendation);
+        sections.push({ title: 'Professions', items: [pairing ? `Recommended pairing: ${pairing.name}.` : 'No verified level-60 best profession pairing is documented; compare the listed options.', professionGuide.activity].filter(Boolean) });
+      }
       const treeData = getAutomaticTalentData(state, guideData, progressionEngine);
       const notices = treeData.recommended?.valid
         ? [`The Talents tab has the selected ${specName} community route and automatic level-based allocation.`]
@@ -1677,7 +1705,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
         heading: `Rogue · ${specName} · Level ${state.level}`,
         sections,
         notices,
-        sourceIds: [...new Set([specialization?.sourceId, ...(guideMatchesSpec ? [guide?.sourceId] : []), ...(combatGuide.sourceIds || []), ...(treeData.build?.sourceIds || []), ...(levelingData?.sourceIds || []), ...dungeonGuide.sourceIds].filter(Boolean))]
+        sourceIds: [...new Set([specialization?.sourceId, ...(guideMatchesSpec ? [guide?.sourceId] : []), ...(combatGuide.sourceIds || []), ...(treeData.build?.sourceIds || []), ...(levelingData?.sourceIds || []), ...dungeonGuide.sourceIds, ...(professionGuide?.sourceIds || [])].filter(Boolean))]
       };
     }
     const sections = [];
@@ -2765,17 +2793,17 @@ function renderGoldFarmingGuide(selection, escapeHtml, checklistProgress = []) {
   return `<div class="wow-gold-farming${classId === 'shaman' ? ' wow-shaman-gold-farming' : ''}" data-gold-level="${level}" data-gold-spec="${escapeHtml(specializationId)}" data-gold-faction="${escapeHtml(faction)}"><p class="wow-gold-disclosure">Suggestions use the guide’s current level, specialization and faction. Market prices and demand vary by ruleset, faction and date. Rates appear only when a source reports a measured result.</p><section class="wow-gold-band"><h4>${bandLabel} suggestions</h4><p>${escapeHtml(suggestion.text)}</p></section>${visibleCards}${specializationPanel}${upcoming}<section class="wow-gold-other"><h4>Other Ways to Make Gold</h4><ul>${otherTips}</ul></section></div>`;
 }
 
-function renderProfessionComparisonCard(pair, activeChoice, recommendedChoice, isShaman, isMage, isPaladin, isHunter, escapeHtml) {
+function renderProfessionComparisonCard(pair, activeChoice, recommendedChoice, isShaman, isMage, isPaladin, isHunter, isRogue, escapeHtml) {
   const selected = pair.id === activeChoice;
-  const details = isMage || isPaladin || isHunter
+  const details = isMage || isPaladin || isHunter || isRogue
     ? pair.details || [['Trade-off', pair.tradeoff]]
     : isShaman
       ? [['Leveling fit', pair.levelingBenefit], ['Dungeon and healing fit', pair.healingBenefit], ['Gathering and gold', pair.goldPotential], ['Trade-off', pair.tradeoff]]
       : [['Trade-off', pair.tradeoff]];
   const detailRows = details.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value || 'Not recorded')}</dd></div>`).join('');
-  const isRecommended = (isShaman || isMage || isPaladin || isHunter) && pair.id === recommendedChoice;
-  const detailsLabel = isMage ? 'Leveling, crafting and trade-off details' : isShaman ? 'Leveling, dungeon and trade-off details' : isPaladin ? 'Gathering, crafting, specialization and gold details' : isHunter ? 'Hunter leveling, supplies and trade-off details' : 'Trade-off details';
-  return `<article class="wow-warrior-profession-card${selected ? ' is-selected' : ''}"${isShaman || isMage || isPaladin || isHunter ? ` data-profession-pair="${escapeHtml(pair.id)}"` : ''}><button type="button" class="wow-warrior-profession-choice" data-profession-choice="${escapeHtml(pair.id)}" aria-pressed="${selected}" aria-label="Select ${escapeHtml(pair.name)} as the pairing to compare"><span class="wow-warrior-profession-symbol" aria-hidden="true">${escapeHtml(pair.symbol)}</span><span><strong>${escapeHtml(pair.name)}</strong><small>${escapeHtml(pair.label)}${isRecommended ? ' · Recommended now' : ''}</small></span><span class="wow-warrior-profession-selected">${selected ? (isRecommended ? 'Recommended now' : 'Comparing') : 'Compare'}</span></button><p>${escapeHtml(pair.benefit)}</p>${renderGuideExpandableDetails(detailsLabel, `<dl>${detailRows}</dl>`, `wow-warrior-profession-details${isShaman ? ' wow-shaman-profession-details' : ''}`)}</article>`;
+  const isRecommended = (isShaman || isMage || isPaladin || isHunter || isRogue) && pair.id === recommendedChoice;
+  const detailsLabel = isMage ? 'Leveling, crafting and trade-off details' : isShaman ? 'Leveling, dungeon and trade-off details' : isPaladin ? 'Gathering, crafting, specialization and gold details' : isHunter ? 'Hunter leveling, supplies and trade-off details' : isRogue ? 'Rogue leveling, supplies and trade-off details' : 'Trade-off details';
+  return `<article class="wow-warrior-profession-card${selected ? ' is-selected' : ''}"${isShaman || isMage || isPaladin || isHunter || isRogue ? ` data-profession-pair="${escapeHtml(pair.id)}"` : ''}><button type="button" class="wow-warrior-profession-choice" data-profession-choice="${escapeHtml(pair.id)}" aria-pressed="${selected}" aria-label="Select ${escapeHtml(pair.name)} as the pairing to compare"><span class="wow-warrior-profession-symbol" aria-hidden="true">${escapeHtml(pair.symbol)}</span><span><strong>${escapeHtml(pair.name)}</strong><small>${escapeHtml(pair.label)}${isRecommended ? ' · Recommended now' : ''}</small></span><span class="wow-warrior-profession-selected">${selected ? (isRecommended ? 'Recommended now' : 'Comparing') : 'Compare'}</span></button><p>${escapeHtml(pair.benefit)}</p>${renderGuideExpandableDetails(detailsLabel, `<dl>${detailRows}</dl>`, `wow-warrior-profession-details${isShaman ? ' wow-shaman-profession-details' : ''}`)}</article>`;
 }
 
 function renderWarriorProfessionGuide(data, selectedChoice, escapeHtml, checklistProgress = []) {
@@ -2794,9 +2822,10 @@ function renderWarriorProfessionGuide(data, selectedChoice, escapeHtml, checklis
   const isMage = className === 'Mage';
   const isPaladin = className === 'Paladin';
   const isHunter = className === 'Hunter';
-  const recommendedChoice = isShaman || isMage || isPaladin || isHunter ? data.recommendation : selectedChoice;
+  const isRogue = className === 'Rogue';
+  const recommendedChoice = isShaman || isMage || isPaladin || isHunter || isRogue ? data.recommendation : selectedChoice;
   const activeChoice = guide.combinations.some(pair => pair.id === selectedChoice) ? selectedChoice : recommendedChoice;
-  const combinations = guide.combinations.map(pair => renderProfessionComparisonCard(pair, activeChoice, recommendedChoice, isShaman, isMage, isPaladin, isHunter, escapeHtml)).join('');
+  const combinations = guide.combinations.map(pair => renderProfessionComparisonCard(pair, activeChoice, recommendedChoice, isShaman, isMage, isPaladin, isHunter, isRogue, escapeHtml)).join('');
   const gates = guide.rankGates.map(rank => {
     const requiredSkill = rank.skillRequired == null ? '—' : rank.skillRequired;
     const gateLabel = requiredLevel => requiredLevel == null
@@ -2809,8 +2838,8 @@ function renderWarriorProfessionGuide(data, selectedChoice, escapeHtml, checklis
     return `<tr class="${current ? 'is-level-ready' : ''}"><th scope="row">${escapeHtml(rank.rank)}<small>Cap ${escapeHtml(rank.skillCap)}</small></th><td>${escapeHtml(requiredSkill)}</td><td>${escapeHtml(craftingLevel)}</td><td>${escapeHtml(gatheringLevel)}</td></tr>`;
   }).join('');
   const examples = data.recipes.map(recipe => {
-    const hasCharacterLevel = isHunter ? Number.isFinite(recipe.characterLevelRequired) : true;
-    const levelStatus = isHunter && !hasCharacterLevel ? 'Character-level requirement not verified'
+    const hasCharacterLevel = isHunter || isRogue ? Number.isFinite(recipe.characterLevelRequired) : true;
+    const levelStatus = (isHunter || isRogue) && !hasCharacterLevel ? 'Character-level requirement not verified'
       : data.level >= recipe.characterLevelRequired ? 'Available now · character level met' : `Upcoming · character level ${recipe.characterLevelRequired}`;
     const professionRequirement = recipe.professionSkillRequired == null
       ? `Minimum ${escapeHtml(recipe.profession)} skill is unverified${recipe.skillUpThreshold ? `; skill-up chance turns yellow at ${escapeHtml(recipe.skillUpThreshold)}` : ''}.`
@@ -2823,7 +2852,7 @@ function renderWarriorProfessionGuide(data, selectedChoice, escapeHtml, checklis
       ? `<p><strong>Existing equipment recommendation:</strong> ${escapeHtml(recipe.relatedEquipment.slot || 'Slot not recorded')} · ${escapeHtml((recipe.relatedEquipment.attributes || []).join(' · ') || 'Stats not recorded')} · ${escapeHtml(relatedAcquisition || 'Acquisition not recorded.')}</p>`
       : '';
     const availability = hasCharacterLevel ? data.level >= recipe.characterLevelRequired ? 'is-available' : 'is-upcoming' : '';
-    const characterGate = isHunter && !hasCharacterLevel ? 'A separate character-level gate is not recorded.' : `Character level ${escapeHtml(recipe.characterLevelRequired)} is a separate gate.`;
+    const characterGate = (isHunter || isRogue) && !hasCharacterLevel ? 'A separate character-level gate is not recorded.' : `Character level ${escapeHtml(recipe.characterLevelRequired)} is a separate gate.`;
     return `<article class="wow-warrior-profession-recipe ${availability}" data-profession-recipe="${escapeHtml(recipe.id || recipe.name)}"><div><h5>${escapeHtml(recipe.name)}</h5><span>${escapeHtml(levelStatus)}</span></div><p><strong>Profession:</strong> ${escapeHtml(recipe.profession)} · ${professionRequirement} ${characterGate}</p><p><strong>Acquisition:</strong> ${escapeHtml(recipe.acquisition)} Recipe: ${escapeHtml(recipe.recipeAcquisition || 'source unavailable')}.</p>${materials}${related}<p class="wow-warrior-profession-unverified">${escapeHtml(recipe.verificationStatus?.includes('unavailable') || recipe.professionSkillRequired == null ? 'Exact minimum profession skill is unavailable in the verified record.' : '')}</p></article>`;
   }).join('');
   const shamanProgression = isShaman ? `<section class="wow-warrior-profession-section"><h4>Profession rank requirements</h4><p>Character level and profession skill are separate gates. Skill-up ranges vary by recipe and node color.</p><div class="wow-shaman-profession-ranks">${guide.rankGates.map(rank => `<article class="wow-shaman-profession-rank"><div><strong>${escapeHtml(rank.rank)}</strong><span>Skill cap ${escapeHtml(rank.skillCap)} · skill ${rank.skillRequired ?? 'not recorded'}</span></div><p><strong>Crafting:</strong> ${rank.craftingCharacterLevel == null ? 'No level gate' : `Level ${rank.craftingCharacterLevel} · ${data.level >= rank.craftingCharacterLevel ? 'met' : 'upcoming'}`}</p><p><strong>Gathering:</strong> ${rank.gatheringCharacterLevel == null ? 'No level gate' : `Level ${rank.gatheringCharacterLevel} · ${data.level >= rank.gatheringCharacterLevel ? 'met' : 'upcoming'}`}</p></article>`).join('')}</div></section><section class="wow-warrior-profession-section"><h4>Shaman craft and equipment records</h4><p class="wow-warrior-profession-empty">${escapeHtml(guide.craftStatus)}</p></section>` : '';
@@ -2841,9 +2870,9 @@ function renderWarriorProfessionGuide(data, selectedChoice, escapeHtml, checklis
       const checked = checklistProgress.includes(task.id);
       return `<li class="wow-warrior-checklist-item${checked ? ' is-complete' : ''}" data-task-category="equipment"><label><input type="checkbox" data-warrior-checklist-task="${escapeHtml(task.id)}" data-leveling-checklist-task="${escapeHtml(task.id)}"${checked ? ' checked' : ''}><span class="wow-warrior-checklist-icon" aria-hidden="true"></span><span class="wow-warrior-checklist-copy"><strong>${escapeHtml(task.label)}</strong><small>${escapeHtml(task.text)}</small></span></label></li>`;
     }).join('');
-    return `<section class="wow-warrior-profession-section" data-hunter-profession-checklist><h4>Hunter preparation checklist</h4><p>${progress.completed} of ${progress.total} tasks complete · Saved with your Hunter leveling checklist.</p><details class="wow-warrior-checklist-group wow-shaman-checklist-group" data-checklist-section="hunter-professions" open><summary><span class="wow-checklist-group-title">Plan and supplies</span><span class="wow-warrior-checklist-count">${progress.completed}/${progress.total}</span></summary><div class="wow-warrior-checklist-content"><ul>${tasks}</ul></div></details></section>`;
+    return `<section class="wow-warrior-profession-section" data-${className.toLowerCase()}-profession-checklist><h4>${escapeHtml(className)} preparation checklist</h4><p>${progress.completed} of ${progress.total} tasks complete · Saved with your ${escapeHtml(className)} leveling checklist.</p><details class="wow-warrior-checklist-group wow-shaman-checklist-group" data-checklist-section="${className.toLowerCase()}-professions" open><summary><span class="wow-checklist-group-title">Plan and supplies</span><span class="wow-warrior-checklist-count">${progress.completed}/${progress.total}</span></summary><div class="wow-warrior-checklist-content"><ul>${tasks}</ul></div></details></section>`;
   })() : '';
-  return `<div class="wow-warrior-professions" data-warrior-professions data-specialization="${escapeHtml(data.specializationId)}"><div class="wow-warrior-professions-intro"><div><p class="wow-eyebrow">Selected path · ${escapeHtml(data.specialization)}</p><h4>Choose a profession direction</h4></div><span>Character level ${data.level}</span></div>${data.specializationGuidance ? `<section class="wow-warrior-profession-section wow-warrior-profession-focus"><h4>${escapeHtml(data.specializationGuidance.title)}</h4><p>${escapeHtml(data.specializationGuidance.text)}</p></section>` : ''}<p class="wow-warrior-profession-disclosure">${escapeHtml(guide.recommendationDisclosure)}</p><div class="wow-warrior-profession-combinations" role="group" aria-label="Compare profession combinations">${combinations}</div><section class="wow-warrior-profession-section"><h4>What should I work on now?</h4><p>${escapeHtml(data.activity)}</p><p>Profession skill and character level are separate gates. Being high enough level does not mean your profession skill requirement is met.</p></section>${isShaman ? shamanProgression : `<section class="wow-warrior-profession-section"><h4>Profession rank requirements</h4><div class="wow-warrior-profession-table-wrap"><table><thead><tr><th scope="col">Rank</th><th scope="col">Profession skill</th><th scope="col">Crafting character level</th><th scope="col">Gathering character level</th></tr></thead><tbody>${gates}</tbody></table></div></section>`}${rankDisclosure}${classSpecificCraftSection}${checklistSummary}${isHunter ? `${campSection}${secondarySection}` : !isMage && !isPaladin ? `<section class="wow-warrior-profession-section"><h4>${escapeHtml(className)} camp benefits</h4><ul class="wow-warrior-camp-benefits">${campBenefits}</ul><p class="wow-warrior-profession-empty">Each listed camp feature requires profession skill 20. Profession skill is not character level.</p></section><section class="wow-warrior-profession-section"><h4>Useful secondary skills</h4><div class="wow-warrior-secondary-grid">${secondary}</div><p class="wow-warrior-profession-empty">Secondary skills do not use either primary profession slot.</p></section>` : `${campSection}${secondarySection}`}</div>`;
+  return `<div class="wow-warrior-professions" data-warrior-professions data-specialization="${escapeHtml(data.specializationId)}"><div class="wow-warrior-professions-intro"><div><p class="wow-eyebrow">Selected path · ${escapeHtml(data.specialization)}</p><h4>Choose a profession direction</h4></div><span>Character level ${data.level}</span></div>${data.specializationGuidance ? `<section class="wow-warrior-profession-section wow-warrior-profession-focus"><h4>${escapeHtml(data.specializationGuidance.title)}</h4><p>${escapeHtml(data.specializationGuidance.text)}</p></section>` : ''}<p class="wow-warrior-profession-disclosure">${escapeHtml(guide.recommendationDisclosure)}</p><div class="wow-warrior-profession-combinations" role="group" aria-label="Compare profession combinations">${combinations}</div><section class="wow-warrior-profession-section"><h4>What should I work on now?</h4><p>${escapeHtml(data.activity)}</p><p>Profession skill and character level are separate gates. Being high enough level does not mean your profession skill requirement is met.</p></section>${isShaman ? shamanProgression : `<section class="wow-warrior-profession-section"><h4>Profession rank requirements</h4><div class="wow-warrior-profession-table-wrap"><table><thead><tr><th scope="col">Rank</th><th scope="col">Profession skill</th><th scope="col">Crafting character level</th><th scope="col">Gathering character level</th></tr></thead><tbody>${gates}</tbody></table></div></section>`}${rankDisclosure}${classSpecificCraftSection}${checklistSummary}${isHunter ? `${campSection}${secondarySection}` : isRogue ? secondarySection : !isMage && !isPaladin ? `<section class="wow-warrior-profession-section"><h4>${escapeHtml(className)} camp benefits</h4><ul class="wow-warrior-camp-benefits">${campBenefits}</ul><p class="wow-warrior-profession-empty">Each listed camp feature requires profession skill 20. Profession skill is not character level.</p></section><section class="wow-warrior-profession-section"><h4>Useful secondary skills</h4><div class="wow-warrior-secondary-grid">${secondary}</div><p class="wow-warrior-profession-empty">Secondary skills do not use either primary profession slot.</p></section>` : `${campSection}${secondarySection}`}</div>`;
 }
 
 function renderLevelingZoneCard(zone, upcoming, className, escapeHtml) {
@@ -3093,7 +3122,7 @@ export function renderLevelingCompanion({ classId, currentLevel = 1, selectedSpe
     : levelSlider;
   const checklistProgress = ['warrior', 'shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(classId) ? loadWarriorChecklistProgress(storage, classId) : [];
   const dungeonProgress = classId === 'warrior' ? loadWarriorDungeonProgress(storage) : classId === 'shaman' ? loadShamanDungeonProgress(storage) : classId === 'mage' ? loadMageDungeonProgress(storage) : classId === 'paladin' ? loadPaladinDungeonProgress(storage) : classId === 'hunter' ? loadHunterDungeonProgress(storage) : classId === 'rogue' ? loadRogueDungeonProgress(storage) : {};
-  return `<section class="wow-leveling-companion${classId === 'shaman' ? ' wow-shaman-companion' : classId === 'mage' ? ' wow-mage-companion' : ''}" data-guide-design-standard="universal" data-leveling-companion data-class-id="${escapeHtml(classId)}" style="--class-accent:${escapeHtml(classRecord.color || '#c79c6e')}" aria-labelledby="${prefix}-companion-title"><header><div><p class="wow-companion-kicker">Field guide · ${escapeHtml(classRecord.name || classId)}</p><h2 id="${prefix}-companion-title">${title}</h2></div><span data-companion-level-badge>Level ${state.level}</span></header><div class="wow-companion-controls"><label for="${prefix}-companion-level">Current level <output data-companion-level>${state.level}</output></label>${levelControl}${specializationControl}</div><div class="wow-companion-tabs" role="tablist" aria-label="${escapeHtml(classRecord.name || classId)} companion guide">${tabs}</div><div class="wow-companion-panel" id="${prefix}-companion-panel" role="tabpanel" tabindex="0" aria-labelledby="${prefix}-companion-tab-${state.tab}" data-companion-panel>${renderPanel(state, guideData, escapeHtml, progressionEngine, storage, 'all', 'mining-blacksmithing', checklistProgress, 'all', dungeonProgress)}</div><span class="visually-hidden" data-companion-status role="status" aria-live="polite"></span></section>`;
+  return `<section class="wow-leveling-companion${classId === 'shaman' ? ' wow-shaman-companion' : classId === 'mage' ? ' wow-mage-companion' : ''}" data-guide-design-standard="universal" data-leveling-companion data-class-id="${escapeHtml(classId)}" style="--class-accent:${escapeHtml(classRecord.color || '#c79c6e')}" aria-labelledby="${prefix}-companion-title"><header><div><p class="wow-companion-kicker">Field guide · ${escapeHtml(classRecord.name || classId)}</p><h2 id="${prefix}-companion-title">${title}</h2></div><span data-companion-level-badge>Level ${state.level}</span></header><div class="wow-companion-controls"><label for="${prefix}-companion-level">Current level <output data-companion-level>${state.level}</output></label>${levelControl}${specializationControl}</div><div class="wow-companion-tabs" role="tablist" aria-label="${escapeHtml(classRecord.name || classId)} companion guide">${tabs}</div><div class="wow-companion-panel" id="${prefix}-companion-panel" role="tabpanel" tabindex="0" aria-labelledby="${prefix}-companion-tab-${state.tab}" data-companion-panel>${renderPanel(state, guideData, escapeHtml, progressionEngine, storage, 'all', classId === 'rogue' ? 'skinning-leatherworking' : 'mining-blacksmithing', checklistProgress, 'all', dungeonProgress)}</div><span class="visually-hidden" data-companion-status role="status" aria-live="polite"></span></section>`;
 }
 
 export function initializeLevelingCompanion(root, { classId, currentLevel = 1, selectedSpecialization = '', guideData = {}, progressionEngine = {}, storage } = {}) {
@@ -3105,7 +3134,7 @@ export function initializeLevelingCompanion(root, { classId, currentLevel = 1, s
   const escapeHtml = escapeText;
   let state = loadCompanionState(classId, { level: currentLevel, specializationId: selectedSpecialization, tab: 'overview' }, specializations, storage);
   let gearFilter = 'all';
-  let professionChoice = 'mining-blacksmithing';
+  let professionChoice = classId === 'rogue' ? 'skinning-leatherworking' : 'mining-blacksmithing';
   let checklistProgress = ['warrior', 'shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(classId) ? loadWarriorChecklistProgress(storage, classId) : [];
   let checklistFilter = 'all';
   let dungeonProgress = classId === 'warrior' ? loadWarriorDungeonProgress(storage) : classId === 'shaman' ? loadShamanDungeonProgress(storage) : classId === 'mage' ? loadMageDungeonProgress(storage) : classId === 'paladin' ? loadPaladinDungeonProgress(storage) : classId === 'hunter' ? loadHunterDungeonProgress(storage) : classId === 'rogue' ? loadRogueDungeonProgress(storage) : {};
