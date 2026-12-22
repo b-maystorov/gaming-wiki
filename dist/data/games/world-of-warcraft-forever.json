@@ -555,6 +555,37 @@
       "status": "Forever-specific Rogue class-quest reference, including the level-20 poison-crafting quest and its distinction from trainer abilities."
     },
     {
+      "id": "method-rogue-leveling-gear-2026-12",
+      "title": "WoW Forever Rogue Leveling Guide & Talents · Leveling Gear",
+      "url": "https://www.method.gg/wow-forever/wow-forever-rogue-leveling-guide-and-talents",
+      "publisher": "Method",
+      "accessed": "2026-12-22",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific Rogue leveling weapon examples, stated level/skill requirements, dungeon or quest acquisition, weapon slot and upgrade guidance. Community recommendations; listed levels are kept as guide timing unless the source explicitly states an item requirement."
+    },
+    {
+      "id": "mobalytics-rogue-weapons-poisons-2026-12",
+      "title": "Rogue Leveling · Weapons and Poison · WoW Forever",
+      "url": "https://mobalytics.gg/wow-forever/classes/rogue-leveling-donthecrown",
+      "publisher": "Mobalytics",
+      "accessed": "2026-12-22",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific weapon-type access, main-hand damage and speed considerations, off-hand poison interactions, and poison application. Community guide; used as general guidance rather than fixed item ranking."
+    },
+    {
+      "id": "hardcorehelper-rogue-preraid-2026-12",
+      "title": "WoW Forever Rogue Pre-Raid Gear · Assassination, Combat and Subtlety",
+      "url": "https://www.hardcorehelper.com/forever/guides/rogue-pre-raid-bis",
+      "publisher": "Hardcore Helper",
+      "updatedDate": "2026-11-30",
+      "accessed": "2026-12-22",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Community level-60 pre-raid gear lists by Rogue specialization, with named weapon slots and acquisition locations. Items are presented as source-listed candidates, not individualized upgrades or official Blizzard recommendations."
+    },
+    {
       "id": "icy-priest-leveling",
       "title": "Shadow Priest Leveling Guide",
       "url": "https://www.icy-veins.com/wow-forever/shadow-priest-leveling",
@@ -7856,6 +7887,276 @@
       {"id":"hunter-gorewood-bow","itemId":16996,"name":"Gorewood Bow","category":"weapon","slot":"Ranged","requiredLevel":null,"availabilityLevel":56,"itemLevel":62,"recommendationBracket":"41–59","attributes":[],"acquisition":"Quest reward from the Eastern Plaguelands quest chain; the Forever route lists it from level 56. The linked item record does not list an equip requirement.","whyUseful":"A late-level ranged quest reward example. The route timing is not an item requirement and completing its quest chain may need group help.","sourceUrl":"https://www.wowhead.com/forever/item=16996/gorewood-bow","sourceIds":["sixtysim-hunter-leveling-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
       {"id":"hunter-beastmasters-tunic","itemId":226886,"name":"Beastmaster’s Tunic","category":"armor","slot":"Chest","requiredLevel":null,"availabilityLevel":60,"itemLevel":60,"recommendationBracket":"60 · pre-raid","phase":"pre-raid","attributes":["+25 Agility","+16 Stamina","+13 Intellect","+1% critical strike"],"acquisition":"Dungeon Set 2 Hunter chest upgrade-chain candidate listed in the Forever pre-raid equipment guide; the item record also lists Ironforge and Orgrimmar vendor locations. Confirm current in-game availability before planning around either route.","whyUseful":"A level-60 pre-raid Hunter chest example, kept separate from raid items. It is not presented as a universal best-in-slot choice; the source item page does not list an equip requirement.","sourceUrl":"https://www.wowhead.com/forever/item=226886/beastmasters-tunic","sourceIds":["sixtysim-hunter-beast-mastery-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]},
       {"id":"hunter-bear-poking-stick","itemId":274419,"name":"Bear Poking Stick","category":"weapon","slot":"Main Hand","requiredLevel":53,"availabilityLevel":60,"itemLevel":58,"recommendationBracket":"60 · pre-raid","phase":"pre-raid","attributes":["+24 Agility","+9 Stamina","+27 Attack Power"],"acquisition":"Purchased from a Mount Hyjal vendor at Barkskin Burrow reputation Revered.","whyUseful":"A documented late-level melee-slot example to compare for Survival melee approaches or as a stat-bearing weapon. Its reputation gate is separate from its level 53 requirement; this is not a dungeon drop or best-in-slot claim.","sourceUrl":"https://www.wowhead.com/forever/item=274419/bear-poking-stick","sourceIds":["sixtysim-hunter-beast-mastery-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]}
+    ]
+  },
+  "rogueEquipment": {
+    "verificationDate": "2026-12-22",
+    "sources": ["method-rogue-leveling-gear-2026-12", "mobalytics-rogue-weapons-poisons-2026-12", "hardcorehelper-rogue-preraid-2026-12"],
+    "armorGuidance": "No class-specific armor progression list is included here. Compare same-slot Agility, Attack Power, Stamina, hit and critical strike where present; item attributes are shown only when recorded in a verified item source.",
+    "upgradeRationale": "Leveling weapon names and guide timing follow the cited Forever-specific Rogue leveling list. Level-60 examples come from community pre-raid lists and are candidates, not personalized upgrades or guaranteed best-in-slot choices. A listed guide level is not an item equip requirement unless the item requirement is separately recorded.",
+    "emptyState": "No verified Rogue recommendation is recorded for this faction, specialization, or equipment category.",
+    "specializationGuidance": {
+      "assassination": {
+        "weaponType": "Rogues can train one-handed swords, axes, daggers, maces and fist weapons. Daggers are required for Backstab and the route's Mutilate; Mutilate requires a dagger in each hand.",
+        "weaponAdvice": "Favor current weapon damage and DPS while retaining dagger requirements for Backstab or Mutilate. After the poison quest, compare main-hand and off-hand coatings; the sourced PvE example uses Instant Poison main hand and Deadly Poison off hand, while faster weapons can apply on-hit poison more often and consume charges faster.",
+        "importantAttributes": "Agility · Attack Power · weapon damage and DPS · hit and critical strike when present"
+      },
+      "combat": {
+        "weaponType": "Rogues can train one-handed swords, axes, daggers, maces and fist weapons. Combat can use trained weapon types; check the skill before equipping an unfamiliar type.",
+        "weaponAdvice": "Sinister Strike uses main-hand weapon damage, so a slower, harder-hitting main hand can help when choices are otherwise comparable. A faster off hand can apply on-hit poisons more often but consume charges faster; compare weapon DPS and actual item stats too.",
+        "importantAttributes": "Weapon damage and DPS · Agility · Attack Power · hit and critical strike when present"
+      },
+      "subtlety": {
+        "weaponType": "Rogues can train one-handed swords, axes, daggers, maces and fist weapons. Daggers enable Ambush and Backstab; compare other weapon types only when the chosen abilities do not require daggers.",
+        "weaponAdvice": "Keep a dagger available for dagger-required openers. Compare main-hand damage, both weapon DPS values and the off-hand poison role. After the poison quest, the sourced PvE example uses Instant Poison main hand and Deadly Poison off hand; a faster weapon can apply poison more often but consume charges faster.",
+        "importantAttributes": "Agility · Attack Power · weapon damage and DPS · hit and critical strike when present"
+      }
+    },
+    "levelGuidance": {
+      "1-20": {
+        "assassination": "Keep weapons current. Use a dagger when relying on Backstab; otherwise compare the available one-handed weapons by their recorded damage and DPS. Blade of Cunning is a level-10 Rogue class-quest dagger example. Poisons require the level-20 class quest.",
+        "combat": "Keep both one-handed weapons current and prefer a stronger main-hand damage range for Sinister Strike when choices are comparable. Blade of Cunning and the sourced faction quest or dungeon examples below are options, not mandatory upgrades.",
+        "subtlety": "Keep a dagger available for Ambush and Backstab. Compare the sourced dagger and one-handed alternatives only when the ability being used permits them; weapon skill may need training after changing types."
+      },
+      "21-40": {
+        "assassination": "Continue with daggers when using Backstab or the two-dagger Mutilate talent route. Compare main-hand and off-hand upgrades independently; poisons become available only after the level-20 quest.",
+        "combat": "Prioritize keeping both weapons current. A slower main hand can favor Sinister Strike's weapon-damage contribution; consider off-hand poison application and total DPS rather than speed alone.",
+        "subtlety": "Keep daggers for Ambush and Backstab openers. The listed level-24–30 dagger examples are guide-timed options; their displayed guide levels do not assert item equip requirements."
+      },
+      "41-59": {
+        "assassination": "No named leveling weapon route is recorded for this band. Keep the two weapons current, retain daggers when using Mutilate or Backstab, and compare actual item requirements and stats before replacing either slot.",
+        "combat": "No named leveling weapon route is recorded for this band. Compare current one-handed weapons by main-hand damage, total DPS, and off-hand poison behavior; weapon speed alone is not a ranking.",
+        "subtlety": "No named leveling weapon route is recorded for this band. Maintain dagger access for Ambush and Backstab and compare the actual stats of any proposed replacement."
+      },
+      "60": {
+        "assassination": "The cited level-60 community pre-raid list selects dagger candidates for both hands. The cards below identify its listed examples and acquisition; compare the source and your own requirements before farming.",
+        "combat": "The cited level-60 community pre-raid list selects a one-handed main-hand candidate and a separate off-hand candidate. Its list is a reference point, not a guaranteed upgrade for your character.",
+        "subtlety": "The cited level-60 community pre-raid list selects dagger candidates for both hands to support dagger-dependent openers. Review item requirements and acquisition before farming."
+      }
+    },
+    "items": [
+      {
+        "id": "rogue-blade-of-cunning",
+        "name": "Blade of Cunning",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "requiredLevel": 10,
+        "proficiencyRequirement": "One-hand dagger",
+        "specializations": ["assassination", "combat", "subtlety"],
+        "recommendationBracket": "1–20 · class-quest example",
+        "acquisition": "Rogue class quest; the leveling source lists it for any faction.",
+        "whyUseful": "A sourced early dagger example, not a claim that every spec should use daggers for every ability.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-deathstalker-shortsword",
+        "name": "Deathstalker Shortsword",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "requiredLevel": 10,
+        "proficiencyRequirement": "One-hand sword",
+        "specializations": ["combat"],
+        "faction": "Horde",
+        "recommendationBracket": "1–20 · quest example",
+        "acquisition": "Horde quest: Escorting Erland.",
+        "whyUseful": "Listed by the leveling source as a level-10 sword option; this is not a spec-wide ranking.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-hammer-of-orgrimmar",
+        "name": "Hammer of Orgrimmar",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 14,
+        "proficiencyRequirement": "One-handed weapon type not verified in the cited guide record",
+        "specializations": ["combat"],
+        "faction": "Horde",
+        "recommendationBracket": "1–20 · level 14–16 guide timing",
+        "acquisition": "Horde quest: Hidden Enemies.",
+        "whyUseful": "The leveling source places this example in its levels 14–16 range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-daryls-shortsword",
+        "name": "Daryl's Shortsword",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 15,
+        "proficiencyRequirement": "One-hand sword",
+        "specializations": ["combat"],
+        "faction": "Alliance",
+        "recommendationBracket": "1–20 · level 15–17 guide timing",
+        "acquisition": "Alliance quest: A Hunter's Challenge.",
+        "whyUseful": "The leveling source places this example in its levels 15–17 range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-cruel-barb",
+        "name": "Cruel Barb",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 18,
+        "proficiencyRequirement": "One-hand sword",
+        "specializations": ["combat"],
+        "faction": "Alliance",
+        "recommendationBracket": "1–20 · level 18–20 guide timing",
+        "acquisition": "Dungeon drop: Edwin VanCleef in The Deadmines.",
+        "whyUseful": "The leveling source places this example in its levels 18–20 range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-meteor-shard",
+        "name": "Meteor Shard",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 24,
+        "proficiencyRequirement": "One-hand dagger",
+        "specializations": ["assassination", "combat", "subtlety"],
+        "recommendationBracket": "21–40 · level 24–26 guide timing",
+        "acquisition": "Dungeon drop: Shadowfang Keep.",
+        "whyUseful": "The leveling source places this example in its levels 24–26 range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-subdued-dragons-fang",
+        "name": "Subdued Dragon's Fang",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 26,
+        "proficiencyRequirement": "Dagger",
+        "specializations": ["assassination", "combat", "subtlety"],
+        "faction": "Alliance",
+        "recommendationBracket": "21–40 · level 26–30 guide timing",
+        "acquisition": "Dungeon drop: Excavation Site.",
+        "whyUseful": "The leveling source places this example in its levels 26–30 range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-serrated-raptor-claw",
+        "name": "Serrated Raptor Claw",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 26,
+        "proficiencyRequirement": "Dagger",
+        "specializations": ["assassination", "combat", "subtlety"],
+        "faction": "Horde",
+        "recommendationBracket": "21–40 · level 26–30 guide timing",
+        "acquisition": "Dungeon drop: Excavation Site.",
+        "whyUseful": "The leveling source places this example in its levels 26–30 range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-toxic-revenger",
+        "name": "Toxic Revenger",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 28,
+        "proficiencyRequirement": "One-hand dagger",
+        "specializations": ["assassination", "combat", "subtlety"],
+        "recommendationBracket": "21–40 · level 28–30+ guide timing",
+        "acquisition": "Dungeon drop: Gnomeregan.",
+        "whyUseful": "The leveling source places this example in its levels 28–30+ range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-outlaw-sabre",
+        "name": "Outlaw Sabre",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 24,
+        "proficiencyRequirement": "One-hand sword",
+        "specializations": ["combat"],
+        "faction": "Horde",
+        "recommendationBracket": "21–40 · level 24–26 guide timing",
+        "acquisition": "Dungeon drop: Baron Aquanis.",
+        "whyUseful": "The leveling source places this example in its levels 24–26 range; this is retained as source timing, not an exact item requirement.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-ruby-adorned-blade",
+        "name": "Ruby-Adorned Blade",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "requiredLevel": 30,
+        "proficiencyRequirement": "One-hand sword",
+        "specializations": ["combat"],
+        "recommendationBracket": "21–40 · level-30+ class-quest example",
+        "acquisition": "Rogue class quest.",
+        "whyUseful": "The leveling source explicitly lists level 30+ and a class-quest source; this is an example, not a guaranteed replacement for the player's current weapon.",
+        "sourceIds": ["method-rogue-leveling-gear-2026-12"]
+      },
+      {
+        "id": "rogue-mask-of-the-unforgiven",
+        "name": "Mask of the Unforgiven",
+        "category": "armor",
+        "slot": "Head",
+        "availabilityLevel": 60,
+        "specializations": ["assassination", "combat", "subtlety"],
+        "recommendationBracket": "60 · community pre-raid list candidate",
+        "acquisition": "Stratholme · The Unforgiven.",
+        "whyUseful": "Listed in the cited community pre-raid setup for all three Rogue specializations. Compare actual item requirements and attributes before farming; this is not a guaranteed upgrade.",
+        "sourceIds": ["hardcorehelper-rogue-preraid-2026-12"]
+      },
+      {
+        "id": "rogue-darkmantle-footpads",
+        "name": "Darkmantle Footpads",
+        "category": "armor",
+        "slot": "Feet",
+        "availabilityLevel": 60,
+        "specializations": ["assassination", "combat", "subtlety"],
+        "recommendationBracket": "60 · community pre-raid list candidate",
+        "acquisition": "Tier 0.5 quest: Anthion's Parting Words.",
+        "whyUseful": "Listed as a pre-raid alternative in the community guide for each spec. Tier 0.5 requires its quest chain; the guide does not provide an item equip requirement here.",
+        "sourceIds": ["hardcorehelper-rogue-preraid-2026-12"]
+      },
+      {
+        "id": "rogue-felstriker",
+        "name": "Felstriker",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 60,
+        "specializations": ["assassination", "subtlety"],
+        "recommendationBracket": "60 · community pre-raid list candidate",
+        "acquisition": "Upper Blackrock Spire · Warchief Rend Blackhand.",
+        "whyUseful": "The cited community list chooses this for the Assassination and Subtlety main hand. Compare your two weapon slots and exact item requirements; this card does not claim an individualized upgrade.",
+        "sourceIds": ["hardcorehelper-rogue-preraid-2026-12"]
+      },
+      {
+        "id": "rogue-ravenholdt-slicer",
+        "name": "Ravenholdt Slicer",
+        "category": "weapon",
+        "slot": "Off Hand",
+        "availabilityLevel": 60,
+        "specializations": ["assassination", "subtlety", "combat"],
+        "recommendationBracket": "60 · community pre-raid list candidate",
+        "acquisition": "Quest reward: The Perfect Poison in Silithus.",
+        "whyUseful": "The cited community list includes this off-hand candidate for Assassination and Subtlety, and as a Combat alternative. Exact item requirement and detailed attributes are not duplicated because they were not recorded in the source table.",
+        "sourceIds": ["hardcorehelper-rogue-preraid-2026-12"]
+      },
+      {
+        "id": "rogue-hammer-of-bestial-fury",
+        "name": "Hammer of Bestial Fury",
+        "category": "weapon",
+        "slot": "Main Hand",
+        "availabilityLevel": 60,
+        "specializations": ["combat"],
+        "recommendationBracket": "60 · community pre-raid list candidate",
+        "acquisition": "World drop.",
+        "whyUseful": "The cited community pre-raid list selects this for Combat. It is not a universal best-in-slot claim; confirm weapon skill and requirements before use.",
+        "sourceIds": ["hardcorehelper-rogue-preraid-2026-12"]
+      },
+      {
+        "id": "rogue-felstriker-combat-offhand",
+        "name": "Felstriker",
+        "category": "weapon",
+        "slot": "Off Hand",
+        "availabilityLevel": 60,
+        "specializations": ["combat"],
+        "recommendationBracket": "60 · community pre-raid list candidate",
+        "acquisition": "Upper Blackrock Spire · Warchief Rend Blackhand.",
+        "whyUseful": "The cited community list places this in the Combat off hand; use its route as a candidate and compare with available weapons.",
+        "sourceIds": ["hardcorehelper-rogue-preraid-2026-12"]
+      }
     ]
   },
   "rogueCombat": {

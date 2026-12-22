@@ -1218,6 +1218,17 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       sourceIds: gearGuide.sourceIds
     };
   }
+  if (state.tab === 'gear' && classRecord.id === 'rogue' && guideData.rogueEquipment) {
+    const gearGuide = buildRogueGearGuide(state, guideData);
+    return {
+      heading: `${specName} · Weapons & Gear · Level ${state.level}`,
+      gearGuide,
+      level: state.level,
+      notices: [],
+      sections: [],
+      sourceIds: gearGuide.sourceIds
+    };
+  }
   if (state.tab === 'gear' && classRecord.id === 'paladin' && guideData.paladinEquipment) {
     const gearGuide = buildPaladinGearGuide(state, guideData);
     return {
@@ -2033,6 +2044,35 @@ function buildMageGearGuide(state, guideData) {
   };
 }
 
+function buildRogueGearGuide(state, guideData) {
+  const source = guideData.rogueEquipment || {};
+  const faction = state.faction === 'Horde' ? 'Horde' : 'Alliance';
+  const items = (source.items || []).filter(item => item.specializations?.includes(state.specializationId)
+    && (!item.faction || item.faction === faction));
+  const specialization = guideData.classRecord?.specializations?.find(item => item.id === state.specializationId);
+  const advice = source.specializationGuidance?.[state.specializationId] || {};
+  const levelBand = state.level <= 20 ? '1-20' : state.level <= 40 ? '21-40' : state.level < 60 ? '41-59' : '60';
+  const sourceById = new Map((guideData.sources || []).map(record => [record.id, record.url]));
+  const sourcedItems = items.map(item => ({
+    ...item,
+    sourceUrl: item.sourceUrl || sourceById.get((item.sourceIds || [])[0]) || ''
+  }));
+  return {
+    ...source,
+    items: sourcedItems,
+    classLabel: 'Rogue',
+    specializationId: state.specializationId,
+    faction,
+    weaponType: advice.weaponType || '',
+    weaponAdvice: advice.weaponAdvice || '',
+    importantAttributes: advice.importantAttributes || '',
+    armorAdvice: source.armorGuidance || '',
+    levelAdvice: source.levelGuidance?.[levelBand]?.[state.specializationId] || '',
+    availabilityMessage: items.length ? '' : `No verified ${specialization?.name || state.specializationId} Rogue equipment records match ${faction}.`,
+    sourceIds: [...new Set([...sourcedItems.flatMap(item => item.sourceIds || []), ...(source.sources || [])])]
+  };
+}
+
 function buildPaladinGearGuide(state, guideData) {
   const source = guideData.paladinEquipment || {};
   const faction = state.faction === 'Horde' ? 'Horde' : 'Alliance';
@@ -2289,7 +2329,7 @@ export function renderWarriorGearGuide(gearGuide, level, selectedFilter, escapeH
   if (gearGuide.armorAdvice) adviceRows.push(['Armor type', gearGuide.armorAdvice]);
   if (gearGuide.survivabilityAdvice) adviceRows.push(['Survivability', gearGuide.survivabilityAdvice]);
   if (classLabel === 'Hunter' && gearGuide.ammunitionAdvice) adviceRows.push(['Ammunition', gearGuide.ammunitionAdvice]);
-  if (classLabel === 'Hunter' && gearGuide.levelAdvice) adviceRows.push(['For this level', gearGuide.levelAdvice]);
+  if (gearGuide.levelAdvice) adviceRows.push(['For this level', gearGuide.levelAdvice]);
   const eligibleItemCount = items.filter(item => Number.isFinite(item.requiredLevel) && item.requiredLevel <= level).length;
   const shamanGearSummary = isShaman
     ? `<section class="wow-shaman-gear-summary"><div><p class="wow-companion-kicker">${escapeHtml(({ elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration' })[gearGuide.specializationId] || 'Shaman')} · level ${level}</p><h4>Gear plan</h4></div><div class="wow-shaman-gear-summary-grid"><div><h5>Weapon approach</h5><p>${escapeHtml(gearGuide.weaponType || 'No verified weapon guidance is recorded.')}</p></div><div><h5>Primary attributes</h5><p>${escapeHtml(gearGuide.importantAttributes || 'No verified attribute guidance is recorded.')}</p></div><div><h5>Armor progression</h5><p>${escapeHtml(gearGuide.armorAdvice || 'No verified armor progression is recorded.')}</p></div><div><h5>What matters now</h5><p>${eligibleItemCount ? `${eligibleItemCount} listed item${eligibleItemCount === 1 ? '' : 's'} meet recorded equip requirements at this level. Compare same-slot stats and acquisition; no item is ranked as best.` : 'No listed item has a recorded equip requirement met at this level. Review unverified requirements and guide timing separately.'}</p></div></div></section>`
