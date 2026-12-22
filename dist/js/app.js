@@ -1837,7 +1837,7 @@ function showRoute() {
         classId,
         currentLevel: profile.currentLevel || 1,
         selectedSpecialization,
-        guideData: buildRogueGuideData({ classRecord: route.classRecord, wowData, clientData: wowClientData }),
+        guideData: buildRogueGuideData({ classRecord: route.classRecord, wowData, clientData: wowClientData, dungeonPreparation: wowDungeonPrep }),
         progressionEngine: {
           builds: wowGuidedData?.builds || [],
           catalog: wowClientData,

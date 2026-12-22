@@ -1114,7 +1114,18 @@
   ,
     {"id": "icy-hunter-beast-mastery-stats", "title": "Forever Beast Mastery Hunter Stat Priority", "url": "https://www.icy-veins.com/wow-forever/beast-mastery-hunter-ranged-dps-pve-stat-priority", "publisher": "Icy Veins", "updatedDate": "2026-11-04", "accessed": "2026-12-21", "gameVersion": "World of Warcraft: Forever", "confidence": "medium", "status": "Forever-specific level-60 Hunter PvE stat priority. Beta-era guide order; not numerical stat weights and may change with game updates."},
     {"id": "icy-hunter-marksmanship-stats", "title": "Forever Marksmanship Hunter Stat Priority", "url": "https://www.icy-veins.com/wow-forever/marksmanship-hunter-ranged-dps-pve-stat-priority", "publisher": "Icy Veins", "updatedDate": "2026-11-04", "accessed": "2026-12-21", "gameVersion": "World of Warcraft: Forever", "confidence": "medium", "status": "Forever-specific level-60 Hunter PvE stat priority. Beta-era guide order; not numerical stat weights and may change with game updates."},
-    {"id": "icy-hunter-survival-stats", "title": "Forever Survival Hunter Stat Priority", "url": "https://www.icy-veins.com/wow-forever/survival-hunter-melee-dps-pve-stat-priority", "publisher": "Icy Veins", "updatedDate": "2026-11-04", "accessed": "2026-12-21", "gameVersion": "World of Warcraft: Forever", "confidence": "medium", "status": "Forever-specific level-60 Hunter PvE stat priority. Beta-era guide order; not numerical stat weights and may change with game updates."}],
+    {"id": "icy-hunter-survival-stats", "title": "Forever Survival Hunter Stat Priority", "url": "https://www.icy-veins.com/wow-forever/survival-hunter-melee-dps-pve-stat-priority", "publisher": "Icy Veins", "updatedDate": "2026-11-04", "accessed": "2026-12-21", "gameVersion": "World of Warcraft: Forever", "confidence": "medium", "status": "Forever-specific level-60 Hunter PvE stat priority. Beta-era guide order; not numerical stat weights and may change with game updates."},
+    {
+      "id": "wowhead-forever-rogue-item-sources-2026-12",
+      "title": "Rogue dungeon weapon records · WoWHead Forever",
+      "url": "https://www.wowhead.com/forever/item=16886/outlaw-sabre",
+      "publisher": "WoWHead Forever",
+      "accessed": "2026-12-22",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever item and quest records connect Meteor Shard to Archmage Arugal in Shadowfang Keep and Outlaw Sabre to the Baron Aquanis quest in Blackfathom Deeps. No unlisted item stats or drop rates are inferred."
+    }
+  ],
   "classes": [
     {
       "id": "warrior",
@@ -8239,6 +8250,72 @@
         ]
       }
     ]
+  },
+  "rogueDungeonGuide": {
+    "verificationDate": "2026-12-22",
+    "sourceIds": [
+      "icy-rogue-assassination-rotation-2026-12",
+      "icy-rogue-combat-rotation-2026-12",
+      "icy-rogue-subtlety-rotation",
+      "method-rogue-leveling-gear-2026-12",
+      "icy-dungeons-index",
+      "forever-new-dungeons",
+      "wowhead-forever-rogue-item-sources-2026-12"
+    ],
+    "specializationPreparation": {
+      "assassination": {
+        "label": "Poison and sustained damage",
+        "advice": "Use trained poison and finisher priorities when the target is susceptible; some dungeon enemies may be poison-immune. Maintain the selected specialization’s sourced damage effects on longer targets, and use Kick or other available control on dangerous casts. Coordinate interrupts with the group.",
+        "sourceIds": [
+          "icy-rogue-assassination-rotation-2026-12"
+        ]
+      },
+      "combat": {
+        "label": "Sustained melee and interrupts",
+        "advice": "Follow the Combat builder and finisher priorities for the target’s expected lifetime. Compare verified weapon upgrades and keep the weapon skill trained. Watch threat, coordinate Kick, and use Feint or Vanish only when available and appropriate to the pull.",
+        "sourceIds": [
+          "icy-rogue-combat-rotation-2026-12",
+          "method-rogue-leveling-gear-2026-12"
+        ]
+      },
+      "subtlety": {
+        "label": "Stealth, control and positioning",
+        "advice": "Use Stealth to approach and Sap a suitable humanoid before combat only when the group agrees on the target. Once combat begins, follow the Subtlety priorities and position behind the target when safe and practical. Coordinate Kick and avoid pulling extra enemies while repositioning.",
+        "sourceIds": [
+          "icy-rogue-subtlety-rotation",
+          "method-rogue-leveling-gear-2026-12"
+        ]
+      }
+    },
+    "dungeonEncounters": {
+      "deadmines": [
+        {
+          "name": "Edwin VanCleef",
+          "context": "Named Rogue weapon drop source for Cruel Barb.",
+          "sourceIds": [
+            "method-rogue-leveling-gear-2026-12"
+          ]
+        }
+      ],
+      "shadowfang-keep": [
+        {
+          "name": "Archmage Arugal",
+          "context": "Named Meteor Shard drop source.",
+          "sourceIds": [
+            "wowhead-forever-rogue-item-sources-2026-12"
+          ]
+        }
+      ],
+      "blackfathom-deeps": [
+        {
+          "name": "Baron Aquanis",
+          "context": "Horde quest encounter associated with the Outlaw Sabre reward.",
+          "sourceIds": [
+            "wowhead-forever-rogue-item-sources-2026-12"
+          ]
+        }
+      ]
+    }
   },
   "rogueEquipment": {
     "verificationDate": "2026-12-22",

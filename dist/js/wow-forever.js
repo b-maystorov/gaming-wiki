@@ -800,7 +800,7 @@ export function initializeRogueGuide(root) {
   initializeClassSpecializationTabs(root, 'rogue');
 }
 
-export function buildRogueGuideData({ classRecord, wowData = {}, clientData = null } = {}) {
+export function buildRogueGuideData({ classRecord, wowData = {}, clientData = null, dungeonPreparation = null } = {}) {
   return {
     classRecord,
     guide: classRecord?.starterGuide,
@@ -809,7 +809,11 @@ export function buildRogueGuideData({ classRecord, wowData = {}, clientData = nu
     rogueCombat: wowData.rogueCombat,
     rogueEquipment: wowData.rogueEquipment,
     rogueLeveling: wowData.rogueLeveling,
+    rogueDungeonGuide: wowData.rogueDungeonGuide,
     warriorLeveling: wowData.warriorLeveling,
+    dungeonIndex: wowData.warriorLeveling?.dungeons || [],
+    dungeons: [...(wowData.dungeons || []), ...(dungeonPreparation?.dungeons || [])],
+    dungeonPreparation,
     combatCatalog: clientData
   };
 }
@@ -1069,7 +1073,7 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         dungeons: data.dungeons,
         combatCatalog: catalog
       } : item.id === 'rogue' ? {
-        ...buildRogueGuideData({ classRecord: item, wowData: data, clientData: catalog }),
+        ...buildRogueGuideData({ classRecord: item, wowData: data, clientData: catalog, dungeonPreparation }),
         guide
       } : {
         classRecord: item,

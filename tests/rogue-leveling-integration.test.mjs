@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import wowData from '../dist/data/games/world-of-warcraft-forever.json' with { type: 'json' };
 import clientData from '../dist/data/games/world-of-warcraft-forever-client-data.json' with { type: 'json' };
+import dungeonPreparation from '../dist/data/games/world-of-warcraft-forever-dungeon-prep.json' with { type: 'json' };
 import { buildRogueGuideData } from '../dist/js/wow-forever.js';
-import { getCompanionPanel, initializeLevelingCompanion, ROGUE_CHECKLIST_STORAGE_KEY, loadWarriorChecklistProgress } from '../dist/js/wow-leveling-companion.js';
+import { buildRogueDungeonPreparation, getCompanionPanel, initializeLevelingCompanion, ROGUE_CHECKLIST_STORAGE_KEY, ROGUE_DUNGEON_PROGRESS_STORAGE_KEY, loadWarriorChecklistProgress } from '../dist/js/wow-leveling-companion.js';
 
 const classRecord = wowData.classes.find(item => item.id === 'rogue');
 const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
-const guideData = buildRogueGuideData({ classRecord, wowData, clientData });
+const guideData = buildRogueGuideData({ classRecord, wowData, clientData, dungeonPreparation });
 
 function initialize(level, specializationId, faction = 'Alliance', checked = []) {
   const handlers = {};
@@ -42,6 +43,7 @@ test('real Rogue app guide data feeds all specializations, levels, faction zones
     const state = { classId: 'rogue', level, specializationId, tab: 'overview', faction: 'Alliance' };
     const overview = getCompanionPanel(state, guideData);
     assert.ok(overview.sections.some(section => section.title === 'Leveling and class quests'), `${specializationId} ${level}: Overview summarizes Leveling`);
+    assert.ok(overview.sections.some(section => section.title === 'Dungeon preparation'), `${specializationId} ${level}: Overview summarizes dungeon data`);
     assert.ok(overview.sourceIds.includes('icy-forever-zone-levels'));
     const leveling = getCompanionPanel({ ...state, tab: 'leveling' }, guideData);
     assert.equal(leveling.warriorLeveling.specializationId, specializationId);
@@ -72,4 +74,41 @@ test('Rogue checklist completion persists under a Rogue-only key and reloads', (
   assert.deepEqual(loadWarriorChecklistProgress(storage, 'rogue'), ['rogue-poisons-alliance']);
   assert.deepEqual(JSON.parse(values.get(ROGUE_CHECKLIST_STORAGE_KEY)), ['rogue-poisons-alliance']);
   assert.match(panel.innerHTML, /data-leveling-checklist-task="rogue-poisons-alliance" checked/);
+});
+
+test('real Rogue dungeon data renders level-filtered cards, sourced drops and persistent run checklists', async () => {
+  const appSource = await readFile(new URL('../dist/js/app.js', import.meta.url), 'utf8');
+  const pageSource = await readFile(new URL('../dist/js/wow-forever.js', import.meta.url), 'utf8');
+  assert.match(appSource, /dungeonPreparation:\s*wowDungeonPrep/);
+  assert.match(pageSource, /clientData:\s*catalog,\s*dungeonPreparation\s*\}\)/);
+  assert.equal(guideData.dungeonIndex, wowData.warriorLeveling.dungeons);
+  assert.equal(guideData.dungeonPreparation, dungeonPreparation);
+  for (const specializationId of ['assassination', 'combat', 'subtlety']) for (const level of [15, 35, 60]) {
+    const projection = buildRogueDungeonPreparation({ level, specializationId, faction: 'Alliance' }, guideData);
+    assert.ok(projection.available.length, `${specializationId} ${level}: matching dungeon ranges are available`);
+    assert.equal(projection.specializationId, specializationId);
+    assert.ok(projection.preparation.advice);
+    const panelData = getCompanionPanel({ classId: 'rogue', level, specializationId, tab: 'dungeons', faction: 'Alliance' }, guideData);
+    assert.equal(panelData.warriorDungeons.level, level);
+    assert.equal(panelData.warriorDungeons.specializationId, specializationId);
+    const { handlers, panel, buttons, values } = initialize(level, specializationId);
+    const dungeonTab = buttons.find(button => button.dataset.companionTab === 'dungeons');
+    handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? dungeonTab : null } });
+    assert.match(panel.innerHTML, /data-warrior-dungeons/);
+    assert.match(panel.innerHTML, /Before You Enter/);
+    assert.match(panel.innerHTML, /data-dungeon-task=/);
+    assert.match(panel.innerHTML, /Rogue equipment|Relevant Rogue equipment/);
+    const task = { dataset: { dungeonTask: `${projection.available[0].id}:run` }, checked: true, matches: selector => selector === '[data-dungeon-task]', focus() {}, closest: () => null };
+    handlers.change({ target: task });
+    assert.equal(JSON.parse(values.get(ROGUE_DUNGEON_PROGRESS_STORAGE_KEY))[`${projection.available[0].id}:run`], true);
+    assert.match(panel.innerHTML, new RegExp(`data-dungeon-task="${projection.available[0].id}:run" checked`));
+  }
+  const combat20 = buildRogueDungeonPreparation({ level: 20, specializationId: 'combat', faction: 'Alliance' }, guideData);
+  assert.ok(combat20.available.some(dungeon => dungeon.equipment.some(item => item.id === 'rogue-cruel-barb')));
+  assert.ok(combat20.available.some(dungeon => dungeon.bosses.includes('Edwin VanCleef')));
+  const combat35 = buildRogueDungeonPreparation({ level: 35, specializationId: 'combat', faction: 'Alliance' }, guideData);
+  assert.ok(combat35.available.some(dungeon => dungeon.equipment.some(item => item.id === 'rogue-toxic-revenger')));
+  const horde25 = buildRogueDungeonPreparation({ level: 25, specializationId: 'combat', faction: 'Horde' }, guideData);
+  assert.ok(horde25.available.some(dungeon => dungeon.equipment.some(item => item.id === 'rogue-outlaw-sabre')));
+  assert.ok(horde25.available.some(dungeon => dungeon.bosses.includes('Baron Aquanis')));
 });
