@@ -800,6 +800,17 @@ export function initializeRogueGuide(root) {
   initializeClassSpecializationTabs(root, 'rogue');
 }
 
+export function buildRogueGuideData({ classRecord, wowData = {}, clientData = null } = {}) {
+  return {
+    classRecord,
+    guide: classRecord?.starterGuide,
+    sources: wowData.sources,
+    talentClass: clientData?.classes?.find(record => record.id === 'rogue'),
+    rogueCombat: wowData.rogueCombat,
+    combatCatalog: clientData
+  };
+}
+
 function selectWarriorSpecialization(guide, specializationId, updateCompanion = true) {
   const tabs = guide.querySelectorAll('[data-warrior-spec-tab]');
   const panels = guide.querySelectorAll('[data-warrior-spec-panel]');
@@ -1055,12 +1066,8 @@ export function renderWowPage(route, data, escapeHtml, artworkManifest = null, p
         dungeons: data.dungeons,
         combatCatalog: catalog
       } : item.id === 'rogue' ? {
-        classRecord: item,
-        guide,
-        sources: data.sources,
-        talentClass: catalog?.classes?.find(record => record.id === 'rogue'),
-        rogueCombat: data.rogueCombat,
-        combatCatalog: catalog
+        ...buildRogueGuideData({ classRecord: item, wowData: data, clientData: catalog }),
+        guide
       } : {
         classRecord: item,
         guide,

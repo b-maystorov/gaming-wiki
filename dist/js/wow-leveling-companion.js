@@ -1520,6 +1520,26 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
         ])]
       };
     }
+    if (classRecord.id === 'rogue') {
+      const combatGuide = buildRogueCombatGuide(state, guideData, progressionEngine);
+      const sections = [];
+      if (specialization?.focus) sections.push({ title: `${specName} focus`, text: specialization.focus });
+      if (guideMatchesSpec && guide?.reason) sections.push({ title: 'Class recommendation', text: guide.reason });
+      const combatSummary = [combatGuide.note, combatGuide.mechanics].filter(value => typeof value === 'string' && value.trim());
+      const availableActions = combatGuide.sections?.reduce((total, section) => total + section.steps.length, 0) || 0;
+      if (availableActions) combatSummary.push(`${availableActions} combat actions are currently available; level-locked abilities appear in the Combat tab as upcoming.`);
+      if (combatSummary.length) sections.push({ title: 'Combat, Stealth and poisons', items: combatSummary });
+      const treeData = getAutomaticTalentData(state, guideData, progressionEngine);
+      const notices = treeData.recommended?.valid
+        ? [`The Talents tab has the selected ${specName} community route and automatic level-based allocation.`]
+        : [treeData.availabilityReason || `A complete automatic talent route is not recorded for ${specName}.`];
+      return {
+        heading: `Rogue · ${specName} · Level ${state.level}`,
+        sections,
+        notices,
+        sourceIds: [...new Set([specialization?.sourceId, ...(guideMatchesSpec ? [guide?.sourceId] : []), ...(combatGuide.sourceIds || []), ...(treeData.build?.sourceIds || [])].filter(Boolean))]
+      };
+    }
     const sections = [];
     if (guideMatchesSpec && guide?.reason) sections.push({ title: 'Existing class recommendation', text: guide.reason });
     const activeBand = guideMatchesSpec

@@ -10,7 +10,7 @@ import {
   getCompanionPanel,
   renderLevelingCompanion
 } from '../dist/js/wow-leveling-companion.js';
-import { availableWowTalentPoints, resolveWowGuidedBuild, validateWowTalentAllocation } from '../dist/js/wow-forever.js';
+import { availableWowTalentPoints, buildRogueGuideData, resolveWowGuidedBuild, validateWowTalentAllocation } from '../dist/js/wow-forever.js';
 
 const root = new URL('../', import.meta.url).pathname;
 const rogue = wowData.classes.find(record => record.id === 'rogue');
@@ -23,12 +23,7 @@ const progressionEngine = {
   availablePoints: availableWowTalentPoints,
   validate: validateWowTalentAllocation
 };
-const guideData = {
-  classRecord: rogue,
-  talentClass,
-  rogueCombat: wowData.rogueCombat,
-  combatCatalog: clientData
-};
+const guideData = buildRogueGuideData({ classRecord: rogue, wowData, clientData });
 const specs = ['assassination', 'combat', 'subtlety'];
 
 function renderState(level, specializationId) {
@@ -43,6 +38,35 @@ function ability(panel, name) {
   return panel.sections.flatMap(section => section.steps).find(step => step.ability === name)?.abilityData
     || panel.upcoming.find(item => item.name === name);
 }
+
+test('App Rogue data loader feeds real panels at levels 15, 35 and 60 for all specializations', () => {
+  assert.equal(guideData.rogueCombat, wowData.rogueCombat);
+  assert.equal(guideData.talentClass, talentClass);
+  for (const specializationId of specs) {
+    for (const level of [15, 35, 60]) {
+      const state = { classId: 'rogue', specializationId, level, tab: 'combat' };
+      const panel = getCompanionPanel(state, guideData, progressionEngine);
+      assert.equal(panel.rogueCombatGuide.specializationId, specializationId);
+      assert.ok(panel.rogueCombatGuide.sections.some(section => section.steps.length));
+      assert.match(renderState(level, specializationId), /data-rogue-combat/);
+
+      const overview = getCompanionPanel({ ...state, tab: 'overview' }, guideData, progressionEngine);
+      assert.ok(overview.sections.some(section => section.title === 'Combat, Stealth and poisons'));
+      assert.doesNotMatch(JSON.stringify(overview.notices), /Guide data coming soon/);
+      const overviewHtml = renderLevelingCompanion({
+        classId: 'rogue', currentLevel: level, selectedSpecialization: specializationId,
+        guideData, progressionEngine, storage: { getItem: () => null }
+      });
+      assert.match(overviewHtml, /Combat, Stealth and poisons/);
+      assert.doesNotMatch(overviewHtml, /Guide data coming soon for this specialization and level/);
+
+      for (const tab of ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming']) {
+        const tabPanel = getCompanionPanel({ ...state, tab }, guideData, progressionEngine);
+        assert.ok(tabPanel.heading, `${specializationId}, level ${level}, ${tab} has a rendered panel`);
+      }
+    }
+  }
+});
 
 test('Rogue combat priorities and shared cards render for all three specializations and levels', async () => {
   const sourceIds = new Set(wowData.sources.map(source => source.id));
