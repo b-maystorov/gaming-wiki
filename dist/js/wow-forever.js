@@ -808,6 +808,8 @@ export function buildRogueGuideData({ classRecord, wowData = {}, clientData = nu
     talentClass: clientData?.classes?.find(record => record.id === 'rogue'),
     rogueCombat: wowData.rogueCombat,
     rogueEquipment: wowData.rogueEquipment,
+    rogueLeveling: wowData.rogueLeveling,
+    warriorLeveling: wowData.warriorLeveling,
     combatCatalog: clientData
   };
 }

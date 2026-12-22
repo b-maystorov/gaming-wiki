@@ -7889,6 +7889,357 @@
       {"id":"hunter-bear-poking-stick","itemId":274419,"name":"Bear Poking Stick","category":"weapon","slot":"Main Hand","requiredLevel":53,"availabilityLevel":60,"itemLevel":58,"recommendationBracket":"60 · pre-raid","phase":"pre-raid","attributes":["+24 Agility","+9 Stamina","+27 Attack Power"],"acquisition":"Purchased from a Mount Hyjal vendor at Barkskin Burrow reputation Revered.","whyUseful":"A documented late-level melee-slot example to compare for Survival melee approaches or as a stat-bearing weapon. Its reputation gate is separate from its level 53 requirement; this is not a dungeon drop or best-in-slot claim.","sourceUrl":"https://www.wowhead.com/forever/item=274419/bear-poking-stick","sourceIds":["sixtysim-hunter-beast-mastery-gear","wowhead-forever-hunter-items"],"specializations":["beast-mastery","marksmanship","survival"]}
     ]
   },
+  "rogueLeveling": {
+    "gameVersion": "World of Warcraft: Forever",
+    "verificationDate": "2026-12-22",
+    "sourceIds": [
+      "wow-forever-gg-rogue-leveling-2026-12",
+      "icy-rogue-leveling",
+      "icy-rogue-class-quests-2026-12"
+    ],
+    "zoneSourceIds": [
+      "icy-forever-zone-levels"
+    ],
+    "zoneRecommendationNote": "Faction-matched zones and ranges come from the shared Forever-specific zone directory. They are level-fit options, not a Rogue-specific quest order.",
+    "questCoverageNote": "The quest list includes sourced Rogue class quests and unlock milestones. It is not a complete list of ordinary zone quests; race-specific quest giver names and unverified reward details are omitted.",
+    "specializationGuidance": {
+      "assassination": {
+        "title": "Assassination · build around poisons and finishers",
+        "text": "Use the currently trained weapon and opener that fits the pull; spend Combo Points on an appropriate finishing move instead of letting Energy stay capped. After unlocking poisons, apply them to the weapons you use and keep reagents available.",
+        "sourceIds": [
+          "wow-forever-gg-rogue-leveling-2026-12",
+          "icy-rogue-leveling"
+        ]
+      },
+      "combat": {
+        "title": "Combat · steady weapon damage",
+        "text": "Use Sinister Strike to build Combo Points, then maintain Slice and Dice when targets live long enough. Weapon upgrades matter strongly to weapon-based attacks; train a new weapon skill before relying on an unfamiliar weapon.",
+        "sourceIds": [
+          "icy-rogue-leveling",
+          "method-rogue-leveling-gear-2026-12"
+        ]
+      },
+      "subtlety": {
+        "title": "Subtlety · stealth openings and control",
+        "text": "Approach with Stealth, choose an opener you have trained, and use Sap or Gouge to manage dangerous pulls where appropriate. Stealth talents can improve approach options, but avoid assuming a target can be bypassed without checking detection and patrols.",
+        "sourceIds": [
+          "wow-forever-gg-rogue-leveling-2026-12",
+          "icy-rogue-leveling"
+        ]
+      }
+    },
+    "levelBands": [
+      {
+        "minLevel": 1,
+        "maxLevel": 20,
+        "specializations": {
+          "assassination": {
+            "focus": "Use Stealth to choose an opener and avoid unwanted extra pulls. Generate Combo Points with trained builders and finish a target with a move suited to its remaining health. Complete the level-10 Blade of Cunning class quest when available.",
+            "preparation": "Pick Lock is learned from a Rogue trainer at level 16; practice it as you level. At level 20, prioritize the faction poison quest. Do not treat lockpicking skill points or quest readiness as guaranteed.",
+            "sourceIds": [
+              "wow-forever-gg-rogue-leveling-2026-12",
+              "icy-rogue-class-quests-2026-12",
+              "wow-forever-gg-rogue-leveling-2026-12"
+            ]
+          },
+          "combat": {
+            "focus": "Use the available weapon builder and spend Combo Points on Slice and Dice when a target will live long enough to benefit. The level-10 Blade of Cunning is a sourced class-quest weapon recommendation; compare it with your current weapon.",
+            "preparation": "Train Dual Wield when available at level 10 and keep both weapon skills current. Learn Pick Lock at level 16 and work toward the level-20 poison quest.",
+            "sourceIds": [
+              "icy-rogue-leveling",
+              "method-rogue-leveling-gear-2026-12",
+              "wow-forever-gg-rogue-leveling-2026-12"
+            ]
+          },
+          "subtlety": {
+            "focus": "Use Stealth to select controlled openers and avoid engaging extra enemies. Backstab requires a dagger and positional access; use another trained builder when that condition is unavailable.",
+            "preparation": "Complete the level-10 Rogue class quest where offered. Train Pick Lock at level 16 and prepare for the level-20 poison quest; the sources do not guarantee solo success at its minimum level.",
+            "sourceIds": [
+              "wow-forever-gg-rogue-leveling-2026-12",
+              "icy-rogue-class-quests-2026-12",
+              "wow-forever-gg-rogue-leveling-2026-12"
+            ]
+          }
+        }
+      },
+      {
+        "minLevel": 21,
+        "maxLevel": 40,
+        "specializations": {
+          "assassination": {
+            "focus": "Continue building Combo Points with trained attacks and use finishers that fit target health and encounter length. Use Stealth and control to limit how many enemies enter a pull.",
+            "preparation": "At level 30, the sourced Eye of Bhossca quest can award Ruby-Adorned Blade after Horn of Xelthos. Keep weapon skills current and compare the reward with equipped weapons.",
+            "sourceIds": [
+              "method-rogue-leveling-gear-2026-12",
+              "wow-forever-gg-rogue-leveling-2026-12"
+            ]
+          },
+          "combat": {
+            "focus": "Keep weapon damage current and use sustained builders and finishers. Weapon specialization talents support their named weapon types; do not switch types without checking talent and weapon-skill effects.",
+            "preparation": "The level-30 Eye of Bhossca chain depends on Horn of Xelthos. Consider the level-20 Horn chain at a suitable level because its sourced route includes Shadowfang Keep.",
+            "sourceIds": [
+              "method-rogue-leveling-gear-2026-12",
+              "icy-rogue-leveling"
+            ]
+          },
+          "subtlety": {
+            "focus": "Use Stealth and control to set up openers when the route permits, while maintaining a fallback builder for open combat. Avoid promising safe solo passage through higher-level or densely packed areas.",
+            "preparation": "The level-20 Horn of Xelthos chain is available by mail but the source recommends delaying its Shadowfang Keep portion until around level 24. Eye of Bhossca is listed from level 30 after Horn of Xelthos.",
+            "sourceIds": [
+              "method-rogue-leveling-gear-2026-12"
+            ]
+          }
+        }
+      },
+      {
+        "minLevel": 41,
+        "maxLevel": 59,
+        "specializations": {
+          "assassination": {
+            "focus": "Use poison and finishing-move tools you have trained, and pace pulls around Energy regeneration and health recovery. Pickpocket during suitable Stealth approaches when doing so does not compromise the pull.",
+            "preparation": "Compare same-slot weapons and armor by verified item data; the guide gives no numerical stat weights. Keep First Aid or food support available if trained.",
+            "sourceIds": [
+              "icy-rogue-leveling",
+              "wow-forever-gg-rogue-leveling-2026-12"
+            ]
+          },
+          "combat": {
+            "focus": "Maintain a reliable weapon-based rotation, spend Combo Points before the next target when practical, and use control or defensive abilities for dangerous pulls.",
+            "preparation": "At level 50, Method recommends the A Simple Request chain as a leveling gear route; its completion rewards and timing are community guidance, not an official ranking.",
+            "sourceIds": [
+              "icy-rogue-leveling",
+              "method-rogue-leveling-gear-2026-12"
+            ]
+          },
+          "subtlety": {
+            "focus": "Use stealth access, opener choice and crowd control to reduce risk; switch to sustained melee builders once combat is underway.",
+            "preparation": "Weapon upgrades and current skill remain important. Detailed Subtlety-specific leveling routes are less documented than Combat routes in the cited sources.",
+            "sourceIds": [
+              "wow-forever-gg-rogue-leveling-2026-12",
+              "icy-rogue-leveling"
+            ]
+          }
+        }
+      },
+      {
+        "minLevel": 60,
+        "maxLevel": 60,
+        "specializations": {
+          "assassination": {
+            "focus": "Use the level-60 combat and gear records for the selected activity; this leveling section does not claim an endgame build or best-in-slot route.",
+            "preparation": "Review poison availability, weapon application and equipment requirements in the Combat and Weapons & Gear tabs. No endgame quest checklist is asserted here.",
+            "sourceIds": [
+              "wow-forever-gg-rogue-leveling-2026-12",
+              "icy-rogue-leveling"
+            ]
+          },
+          "combat": {
+            "focus": "Use verified level-60 weapon and ability records for the activity; do not assume one weapon type is universally best across equipment and talent choices.",
+            "preparation": "Compare sourced dungeon and pre-raid options in Weapons & Gear. Community leveling recommendations are not presented as official endgame rankings.",
+            "sourceIds": [
+              "icy-rogue-leveling",
+              "method-rogue-leveling-gear-2026-12"
+            ]
+          },
+          "subtlety": {
+            "focus": "Use Stealth and control according to the encounter, then follow available level-60 combat guidance. This guide does not claim a complete Subtlety endgame route.",
+            "preparation": "Check the selected specialization’s verified gear and Combat records; the cited leveling sources provide limited Subtlety-specific endgame detail.",
+            "sourceIds": [
+              "wow-forever-gg-rogue-leveling-2026-12",
+              "icy-rogue-leveling"
+            ]
+          }
+        }
+      }
+    ],
+    "preparationTips": {
+      "text": "Rogue Energy regenerates over time; avoid sitting at the Energy cap when a useful ability is available, while keeping enough Energy for the next planned action. Combo Points belong to your current target, so spend them before switching targets when practical. Stealth enables approach and opener choices; Pickpocket can be used on suitable humanoid targets from Stealth. Use Sap, Gouge, Kick and defensive abilities only when learned. Weapons strongly affect weapon-based attacks: compare weapon DPS and type, keep skill trained, and place the better damage weapon in the Main Hand unless an ability or talent requirement calls for another setup. Poison training is unlocked by the level-20 class quest; apply poisons to the intended weapon from your bags.",
+      "sourceIds": [
+        "wow-forever-gg-rogue-leveling-2026-12",
+        "icy-rogue-leveling",
+        "method-rogue-leveling-gear-2026-12"
+      ]
+    },
+    "classQuests": [
+      {
+        "id": "rogue-blade-of-cunning",
+        "checklistId": "rogue-blade-of-cunning",
+        "requiredLevel": 10,
+        "title": "Rogue class trainer weapon quest · Blade of Cunning",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "startingNpc": "Rogue class trainer; varies by starting area",
+        "location": "Race-specific starting area",
+        "objectives": "Complete the level-10 Rogue class trainer quest. The cited leveling source identifies Blade of Cunning as the shared reward but does not preserve every race-specific quest name or route.",
+        "rewards": [
+          "Blade of Cunning"
+        ],
+        "sourceIds": [
+          "method-rogue-leveling-gear-2026-12"
+        ],
+        "url": "https://www.method.gg/wow-forever/wow-forever-rogue-leveling-guide-and-talents"
+      },
+      {
+        "id": "rogue-poisons-alliance",
+        "checklistId": "rogue-poisons-alliance",
+        "requiredLevel": 20,
+        "title": "The Touch of Zanzil · Alliance poison training",
+        "factions": [
+          "Alliance"
+        ],
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "startingNpc": "Rogue class quest chain",
+        "location": "Alliance route; verify current quest giver in game",
+        "objectives": "Complete the Alliance Rogue poison-training chain to unlock the Poisons skill. Forever-specific guides identify The Touch of Zanzil as the Alliance quest. Lockpicking, Pick Pocket and Sap are preparation tools; exact skill readiness can vary.",
+        "rewards": [
+          "Unlocks Rogue poison crafting"
+        ],
+        "sourceIds": [
+          "icy-rogue-class-quests-2026-12",
+          "wow-forever-gg-rogue-leveling-2026-12"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/rogue-class-quests"
+      },
+      {
+        "id": "rogue-poisons-horde",
+        "checklistId": "rogue-poisons-horde",
+        "requiredLevel": 20,
+        "title": "Mission: Possible But Not Possible · Horde poison training",
+        "factions": [
+          "Horde"
+        ],
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "startingNpc": "Rogue class quest chain",
+        "location": "Horde route; verify current quest giver in game",
+        "objectives": "Complete the Horde Rogue poison-training chain to unlock the Poisons skill. Lockpicking, Pick Pocket and Sap are preparation tools; exact skill readiness can vary.",
+        "rewards": [
+          "Unlocks Rogue poison crafting"
+        ],
+        "sourceIds": [
+          "icy-rogue-class-quests-2026-12",
+          "wow-forever-gg-rogue-leveling-2026-12"
+        ],
+        "url": "https://www.icy-veins.com/wow-forever/rogue-class-quests"
+      },
+      {
+        "id": "rogue-horn-of-xelthos",
+        "checklistId": "rogue-horn-of-xelthos",
+        "requiredLevel": 20,
+        "recommendedCompletionLevel": 24,
+        "title": "The Horn of Xelthos",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "startingNpc": "Quest begins via mail",
+        "location": "Quest route includes Shadowfang Keep",
+        "objectives": "Follow the Horn of Xelthos chain for the Pyrewood Signet Ring. The guide recommends waiting until about level 24 for the Shadowfang Keep portion; this is a community completion recommendation, not a quest unlock level.",
+        "rewards": [
+          "Pyrewood Signet Ring"
+        ],
+        "sourceIds": [
+          "method-rogue-leveling-gear-2026-12"
+        ],
+        "url": "https://www.method.gg/wow-forever/wow-forever-rogue-leveling-guide-and-talents",
+        "recommendedCompletionNote": "Available at level 20; Method recommends completing the Shadowfang Keep route around level 24."
+      },
+      {
+        "id": "rogue-eye-of-bhossca",
+        "checklistId": "rogue-eye-of-bhossca",
+        "requiredLevel": 30,
+        "title": "The Eye of Bhossca",
+        "factions": [
+          "Alliance",
+          "Horde"
+        ],
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "startingNpc": "Quest chain follow-up after The Horn of Xelthos",
+        "location": "Quest route details are not fully transcribed here",
+        "objectives": "Complete the level-30 follow-up after Horn of Xelthos. The cited source lists Ruby-Adorned Blade as a reward; no additional quest steps are inferred.",
+        "rewards": [
+          "Ruby-Adorned Blade"
+        ],
+        "prerequisites": [
+          "Complete The Horn of Xelthos"
+        ],
+        "sourceIds": [
+          "method-rogue-leveling-gear-2026-12"
+        ],
+        "url": "https://www.method.gg/wow-forever/wow-forever-rogue-leveling-guide-and-talents"
+      }
+    ],
+    "milestones": [
+      {
+        "id": "rogue-pick-lock",
+        "level": 16,
+        "category": "ability",
+        "title": "Train Pick Lock",
+        "text": "Visit a Rogue trainer to learn Pick Lock. Practice the skill as you level; Forever guides report that practice-box availability can vary.",
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "sourceIds": [
+          "wow-forever-gg-rogue-leveling-2026-12"
+        ]
+      },
+      {
+        "id": "rogue-poison-training",
+        "level": 20,
+        "category": "class-quest",
+        "title": "Complete poison training",
+        "text": "Complete the faction-specific Rogue poison quest before treating poisons as available.",
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "sourceIds": [
+          "icy-rogue-class-quests-2026-12"
+        ]
+      },
+      {
+        "id": "rogue-weapon-skill",
+        "level": 1,
+        "category": "equipment",
+        "title": "Train weapon skills when changing weapon type",
+        "text": "Train an unfamiliar weapon type before relying on it in combat.",
+        "specializations": [
+          "assassination",
+          "combat",
+          "subtlety"
+        ],
+        "sourceIds": [
+          "method-rogue-leveling-gear-2026-12"
+        ]
+      }
+    ]
+  },
   "rogueEquipment": {
     "verificationDate": "2026-12-22",
     "sources": ["method-rogue-leveling-gear-2026-12", "mobalytics-rogue-weapons-poisons-2026-12", "hardcorehelper-rogue-preraid-2026-12"],
