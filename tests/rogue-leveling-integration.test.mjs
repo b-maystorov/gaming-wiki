@@ -4,12 +4,20 @@ import { readFile } from 'node:fs/promises';
 import wowData from '../dist/data/games/world-of-warcraft-forever.json' with { type: 'json' };
 import clientData from '../dist/data/games/world-of-warcraft-forever-client-data.json' with { type: 'json' };
 import dungeonPreparation from '../dist/data/games/world-of-warcraft-forever-dungeon-prep.json' with { type: 'json' };
-import { buildRogueGuideData } from '../dist/js/wow-forever.js';
+import guidedData from '../dist/data/games/world-of-warcraft-forever-guided-builds.json' with { type: 'json' };
+import { availableWowTalentPoints, buildRogueGuideData, resolveWowGuidedBuild, validateWowTalentAllocation } from '../dist/js/wow-forever.js';
 import { buildRogueDungeonPreparation, getCompanionPanel, initializeLevelingCompanion, renderLevelingCompanion, ROGUE_CHECKLIST_STORAGE_KEY, ROGUE_DUNGEON_PROGRESS_STORAGE_KEY, loadWarriorChecklistProgress } from '../dist/js/wow-leveling-companion.js';
 
 const classRecord = wowData.classes.find(item => item.id === 'rogue');
 const tabs = ['overview', 'stats', 'talents', 'combat', 'gear', 'leveling', 'dungeons', 'professions', 'gold-farming'];
 const guideData = buildRogueGuideData({ classRecord, wowData, clientData, dungeonPreparation });
+const progressionEngine = {
+  builds: guidedData.builds,
+  catalog: clientData,
+  resolve: resolveWowGuidedBuild,
+  availablePoints: availableWowTalentPoints,
+  validate: validateWowTalentAllocation
+};
 
 function initialize(level, specializationId, faction = 'Alliance', checked = []) {
   const handlers = {};
@@ -29,9 +37,37 @@ function initialize(level, specializationId, faction = 'Alliance', checked = [])
     addEventListener(type, handler) { handlers[type] = handler; }
   };
   const storage = { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) };
-  initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'rogue', currentLevel: level, selectedSpecialization: specializationId, guideData, storage });
+  initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'rogue', currentLevel: level, selectedSpecialization: specializationId, guideData, progressionEngine, storage });
   return { handlers, panel, buttons, values, storage, levelInput, specialization };
 }
+
+test('real Rogue app guide renders existing content on each tab first click for every spec and review level', () => {
+  const expectedContent = {
+    overview: ['Stats', 'Combat, Stealth and poisons', 'Gold farming'],
+    stats: ['data-stats-specialization=', 'Rogue attributes'],
+    talents: ['wow-companion-tree-node is-spent', 'data-talent-tooltip=', 'source-supported proposed order'],
+    combat: ['data-rogue-combat', 'Energy', 'Combo Points', 'Stealth', 'poison'],
+    gear: ['data-warrior-gear-guide', 'Advanced details'],
+    leveling: ['data-leveling-class="rogue"', 'data-leveling-checklist-task='],
+    dungeons: ['data-warrior-dungeons', 'data-dungeon-task='],
+    professions: ['data-warrior-professions', 'data-profession-pair=', 'data-rogue-profession-checklist'],
+    'gold-farming': ['data-gold-level=', 'data-leveling-checklist-task=', 'Pick Pocket']
+  };
+
+  for (const specializationId of ['assassination', 'combat', 'subtlety']) for (const level of [15, 35, 60]) {
+    const { handlers, panel, buttons } = initialize(level, specializationId);
+    for (const tab of tabs) {
+      const button = buttons.find(item => item.dataset.companionTab === tab);
+      handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? button : null } });
+      assert.equal(button['aria-selected'], 'true', `${specializationId} ${level}: ${tab} selected on click`);
+      assert.match(panel.innerHTML, /data-companion-heading/);
+      for (const expected of expectedContent[tab]) {
+        assert.ok(panel.innerHTML.includes(expected), `${specializationId} ${level}: first click on ${tab} renders ${expected}`);
+      }
+      assert.doesNotMatch(panel.innerHTML, /Guide data coming soon/, `${specializationId} ${level}: ${tab} does not hide connected guide data behind a placeholder`);
+    }
+  }
+});
 
 test('real Rogue app data renders level-aware Stats and Overview with ranked and unranked shared layouts', async () => {
   const appSource = await readFile(new URL('../dist/js/app.js', import.meta.url), 'utf8');
