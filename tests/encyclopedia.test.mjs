@@ -44,6 +44,8 @@ async function harness(failure = null, storageMode = 'available', unavailableFil
       if (String(url).endsWith('world-of-warcraft-forever-client-data.json')) return { ok: true, json: async () => JSON.parse(await readFile(resolve(root, 'dist/data/games/world-of-warcraft-forever-client-data.json'), 'utf8')) };
       if (String(url).endsWith('world-of-warcraft-forever-guided-builds.json')) return { ok: true, json: async () => JSON.parse(await readFile(resolve(root, 'dist/data/games/world-of-warcraft-forever-guided-builds.json'), 'utf8')) };
       if (String(url).endsWith('world-of-warcraft-forever-dungeon-prep.json')) return { ok: true, json: async () => structuredClone(dungeonPrepData) };
+      if (String(url).endsWith('home-news.json')) return { ok: true, json: async () => JSON.parse(await readFile(resolve(root, 'dist/data/home-news.json'), 'utf8')) };
+      if (String(url).endsWith('site-changelog.json')) return { ok: true, json: async () => JSON.parse(await readFile(resolve(root, 'dist/data/site-changelog.json'), 'utf8')) };
       if (String(url).endsWith('-artwork.json')) return { ok: true, json: async () => structuredClone(artworkManifest) };
       if (failure === 'network') throw new Error('Network unavailable');
       return { ok: failure !== 'http', status: 404, json: async () => {
@@ -63,7 +65,7 @@ async function harness(failure = null, storageMode = 'available', unavailableFil
     if (modules.has(path)) return modules.get(path);
     if (path.endsWith('/app.js')) {
       source = source.slice(0, source.indexOf("document.querySelector('.skip-link')"));
-      source += '\nexport { renderPage, readRoute, renderEncyclopediaDetail, renderEncyclopediaCollection, filterEncyclopedia, renderSearchResults, getTrinkets, teamMatchesFilters, getOwnedTrinketIds, setOwnedTrinket, clearOwnedTrinkets, renderTrinketOwnershipControl, renderTeamEquipmentReadinessContent, plannerBosses, updateExpeditionPlannerOptions, renderPlannerTeam, renderPlannerEquipmentStep, selectExpeditionTeam, sortedPlannerTeams, getExpeditionRoster, saveExpeditionRoster, renderExpeditionPlanner, renderPlannerRegionRecords, renderExpeditionPlannerResults, updateBackToTop, scrollBackToTop };';
+      source += '\nexport { renderPage, readRoute, renderHomeUpdates, uniqueNewestNews, renderNewsCards, renderEncyclopediaDetail, renderEncyclopediaCollection, filterEncyclopedia, renderSearchResults, getTrinkets, teamMatchesFilters, getOwnedTrinketIds, setOwnedTrinket, clearOwnedTrinkets, renderTrinketOwnershipControl, renderTeamEquipmentReadinessContent, plannerBosses, updateExpeditionPlannerOptions, renderPlannerTeam, renderPlannerEquipmentStep, selectExpeditionTeam, sortedPlannerTeams, getExpeditionRoster, saveExpeditionRoster, renderExpeditionPlanner, renderPlannerRegionRecords, renderExpeditionPlannerResults, updateBackToTop, scrollBackToTop };';
     }
     const module = new SourceTextModule(source, { context, identifier: path,
       initializeImportMeta: meta => { meta.url = `file://${path}`; } });
@@ -657,62 +659,62 @@ test('homepage features direct game routes and records its local game artwork', 
   assert.equal((await readFile(resolve(root, 'dist', leagueArt.src))).subarray(0, 2).toString('hex'), 'ffd8');
 });
 
-test('latest wiki updates sit below the carousel with three local, keyboard-accessible guide links', async () => {
+test('homepage news is before the game directory and shows five newest official Forever stories', () => {
   const home = h.app.renderPage(h.app.readRoute('#home'));
-  const section = home.match(/<section class="home-updates"[\s\S]*?<\/section>/)?.[0] || '';
-  assert.ok(section.includes('Latest Wiki Updates') && section.includes('Explore our newest guides and tools'));
-  assert.match(home, /id="home-game-strip"[\s\S]*?<\/section>\s*<section class="home-updates"/);
-  const cards = [...section.matchAll(/<a class="home-update-card" href="([^"]+)"[\s\S]*?<\/a>/g)];
-  assert.deepEqual(cards.map(match => match[1]), [
-    '#hero/highwayman/overview', '#game/world-of-warcraft/talent-planner', '#game/world-of-warcraft/dungeons/deadmines'
+  assert.match(home, /<section class="home-updates"[\s\S]*?Latest News &amp; Updates[\s\S]*?<section class="home-featured"/);
+  const cards = [...home.matchAll(/<article class="home-news-card">[\s\S]*?<\/article>/g)].map(match => match[0]);
+  assert.equal(cards.length, 5, 'homepage caps displayed news at five');
+  const titles = cards.map(card => card.match(/<h3><a[^>]*>(.*?) <span/)?.[1]);
+  assert.deepEqual(titles, [
+    'WoW: Forever Hotfixes and Class Tuning — December 18, 2026',
+    'World of Warcraft: Forever Raids Go Live December 9',
+    'World of Warcraft: Forever Now Live!',
+    'Return to Azeroth in World of Warcraft: Forever',
+    'World of Warcraft: Forever Raid Overview'
   ]);
-  assert.doesNotMatch(section, /<time\b|Coming Soon|In development|tabindex="-1"|<button\b/);
-  for (const [card] of cards) {
-    const path = card.match(/<img[^>]*src="([^"]+)"/)?.[1];
-    assert.ok(path?.startsWith('assets/'), 'each card uses a local image');
-    assert.ok((await readFile(resolve(root, 'dist', path))).length > 0);
-    assert.match(card, /<h3>[^<]+<\/h3>/, 'the native link has a visible, accessible title');
-    assert.match(card, /loading="lazy"/);
+  for (const card of cards) {
+    assert.match(card, /<time datetime="2026-/);
+    assert.match(card, /target="_blank" rel="noopener noreferrer"/);
+    assert.match(card, /https:\/\/worldofwarcraft\.blizzard\.com\/en-us\/news\//);
   }
+  assert.match(home, /News checked <time datetime="2026-12-23">2026-12-23/);
+  assert.match(home, /href="#home\/news">View all news/);
+  assert.match(home, /What’s New on BM Gaming[\s\S]*Website changelog/);
 });
 
-for (const destination of [
-  { title: 'Highwayman', href: '#hero/highwayman/overview', view: 'hero', content: /The moving duelist/ },
-  { title: 'Talent Planner', href: '#game/world-of-warcraft/talent-planner', view: 'wow-talents', content: /data-wow-talent-planner/ },
-  { title: 'Deadmines · Before You Enter', href: '#game/world-of-warcraft/dungeons/deadmines', view: 'wow-dungeon-prep', content: /Quest records/ }
-]) {
-  test(`homepage update opens the implemented ${destination.title} guide`, () => {
-    const home = h.app.renderPage(h.app.readRoute('#home'));
-    const cards = [...home.matchAll(/<a class="home-update-card" href="([^"]+)"[\s\S]*?<\/a>/g)];
-    const matchingCards = cards.filter(match => match[1] === destination.href);
-    assert.equal(matchingCards.length, 1, 'the destination appears exactly once in the updates section');
-    assert.ok(matchingCards[0][0].includes(`<h3>${destination.title}</h3>`));
-    const route = h.app.readRoute(destination.href);
-    assert.equal(route.view, destination.view);
-    const page = h.app.renderPage(route);
-    assert.match(page, destination.content, 'the destination renders its implemented guide or tool');
-    assert.doesNotMatch(page, /Page not found|Dungeon preparation unavailable|Azeroth guide unavailable|talent records could not be loaded/);
-  });
-}
+test('news sorting is newest first and deduplicates stable IDs and canonical URLs', () => {
+  const records = [
+    { id: 'old', publishedAt: '2026-01-01', source: { url: 'https://x.test/old' } },
+    { id: 'new', publishedAt: '2026-03-01', source: { url: 'https://x.test/new' } },
+    { id: 'new', publishedAt: '2026-02-01', source: { url: 'https://x.test/duplicate-id' } },
+    { publishedAt: '2026-02-01', source: { url: 'https://x.test/old' } }
+  ];
+  assert.deepEqual(h.app.uniqueNewestNews(records).map(record => record.id), ['new', 'old']);
+});
 
-test('homepage updates exclude unavailable guides and omit an empty section', async () => {
-  for (const [file, hiddenHref] of [
-    ['world-of-warcraft-forever.json', '#game/world-of-warcraft/talent-planner'],
-    ['world-of-warcraft-forever-client-data.json', '#game/world-of-warcraft/talent-planner'],
-    ['world-of-warcraft-forever-dungeon-prep.json', '#game/world-of-warcraft/dungeons/deadmines']
-  ]) {
-    const local = await harness(null, 'available', [file]);
-    const home = local.app.renderPage(local.app.readRoute('#home'));
-    const links = [...home.matchAll(/<a class="home-update-card" href="([^"]+)"/g)].map(match => match[1]);
-    assert.equal(links.length, 2, `${file}: other available guides remain visible`);
-    assert.ok(!links.includes(hiddenHref), `${file}: no link to the unavailable guide`);
-  }
-  const local = await harness(null, 'available', ['world-of-warcraft-forever-client-data.json', 'world-of-warcraft-forever-dungeon-prep.json']);
-  const localHeroes = local.modules.get(resolve(root, 'dist/js/heroes.js')).namespace.heroes;
-  localHeroes.find(hero => hero.id === 'highwayman').contentUnavailable = true;
+test('news archive route renders the remaining story and local changelog', () => {
+  const route = h.app.readRoute('#home/news');
+  assert.equal(route.view, 'home-news');
+  const page = h.app.renderPage(route);
+  assert.match(page, /WoW: Forever News/);
+  assert.match(page, /World of Warcraft: Forever What’s Next Panel Recap/);
+  assert.match(page, /Back to homepage/);
+});
+
+test('news data failure gets a clear empty state while the website changelog remains available', async () => {
+  const local = await harness(null, 'available', ['home-news.json']);
   const home = local.app.renderPage(local.app.readRoute('#home'));
-  assert.doesNotMatch(home, /class="home-updates"/);
-  assert.ok(home.includes('id="home-game-strip"'), 'the approved carousel still renders');
+  assert.match(home, /No verified WoW: Forever news is available right now/);
+  assert.match(home, /What’s New on BM Gaming/);
+  assert.match(home, /Rogue class guide expanded/);
+});
+
+test('homepage news styles include responsive grid, focus visibility and mobile card sizing', () => {
+  assert.match(portalStyles, /\.home-news-grid\s*\{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(portalStyles, /\.home-news-card a:focus-visible/);
+  assert.ok(portalStyles.includes('@media (max-width: 680px)'));
+  assert.match(portalStyles, /\.home-news-grid\s*\{\s*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(portalStyles, /overflow-wrap: anywhere/);
 });
 
 test('League of Legends and Darkest Dungeon II Coming Soon routes work', () => {

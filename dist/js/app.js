@@ -38,6 +38,20 @@ let darkestDungeon2Artwork = null;
 let wowClientData = null;
 let wowGuidedData = null;
 let wowDungeonPrep = null;
+let homepageNews = null;
+let homepageChangelog = null;
+for (const [file, assign, label] of [
+  ['./data/home-news.json', value => { homepageNews = value; }, 'homepage news'],
+  ['./data/site-changelog.json', value => { homepageChangelog = value; }, 'site changelog']
+]) {
+  try {
+    const response = await fetch(file);
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+    assign(await response.json());
+  } catch (error) {
+    console.error(`Could not load ${label}:`, error);
+  }
+}
 try {
   const prepResponse = await fetch('./data/games/world-of-warcraft-forever-dungeon-prep.json');
   if (!prepResponse.ok) throw new Error(`WoW dungeon prep request failed: ${prepResponse.status}`);
@@ -157,39 +171,36 @@ function renderList(items, ordered = false) {
   return `<${tag}>${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</${tag}>`;
 }
 
-function renderHomeUpdates() {
-  // Curated links are shown only when the destination's required content is loaded.
-  const updates = [
-    {
-      available: heroes.some(hero => hero.id === 'highwayman' && hero.guide && !hero.contentUnavailable),
-      href: '#hero/highwayman/overview', game: 'Darkest Dungeon I', title: 'Highwayman',
-      description: 'Explore skills, builds, team compositions and trinket recommendations.',
-      image: 'assets/images/home/darkest-dungeon-i-key-art.jpg', width: 1600, height: 900
-    },
-    {
-      available: wowData && wowClientData?.classes?.length > 0,
-      href: '#game/world-of-warcraft/talent-planner', game: 'WoW: Forever', title: 'Talent Planner',
-      description: 'Explore Forever talent trees, plan point allocations and save custom builds.',
-      image: 'assets/images/wow-forever/wow-forever-banner.png', width: 860, height: 484
-    },
-    {
-      available: wowDungeonPrep?.dungeons?.some(dungeon => dungeon.id === 'deadmines' && dungeon.quests?.length),
-      href: '#game/world-of-warcraft/dungeons/deadmines', game: 'WoW: Forever', title: 'Deadmines · Before You Enter',
-      description: 'Review quest checklists, entrance notes and recorded rewards before your run.',
-      image: 'assets/images/home/wow-classic-stormwind.jpg', width: 1600, height: 900
-    }
-  ].filter(update => update.available);
-  if (!updates.length) return '';
+function uniqueNewestNews(records = []) {
+  const seen = new Set();
+  return records.filter(record => {
+    const identities = [record?.id, record?.source?.url].filter(Boolean);
+    if (!identities.length || identities.some(identity => seen.has(identity))) return false;
+    identities.forEach(identity => seen.add(identity));
+    return true;
+  }).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
 
+function renderNewsCards(records, limit = Infinity) {
+  if (!records?.length) return '<p class="home-news-empty" role="status">No verified WoW: Forever news is available right now.</p>';
+  return `<div class="home-news-grid">${records.slice(0, limit).map(story => `<article class="home-news-card">
+    <div class="home-news-meta"><span class="home-news-category">${escapeHtml(story.category)}</span>${story.affectedClass ? `<span class="home-news-class">${escapeHtml(story.affectedClass)}</span>` : ''}</div>
+    <h3><a href="${escapeHtml(story.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(story.headline)} <span aria-hidden="true">↗</span></a></h3>
+    <p class="home-news-summary">${escapeHtml(story.summary)}</p>
+    <p class="home-news-dates"><time datetime="${escapeHtml(story.publishedAt)}">Published ${escapeHtml(story.publishedAt)}</time>${story.updatedAt && story.updatedAt !== story.publishedAt ? ` · Updated <time datetime="${escapeHtml(story.updatedAt)}">${escapeHtml(story.updatedAt)}</time>` : ''}</p>
+    <a class="home-news-source" href="${escapeHtml(story.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(story.source.label)} <span aria-hidden="true">↗</span></a>
+  </article>`).join('')}</div>`;
+}
+
+function renderHomeUpdates(archive = false) {
+  const stories = uniqueNewestNews(homepageNews?.stories || []);
+  const changelog = [...(homepageChangelog?.entries || [])].sort((a, b) => b.date.localeCompare(a.date));
+  const shownStories = archive ? stories : stories.slice(0, 5);
+  const newsDate = homepageNews?.lastSuccessfulUpdate;
   return `<section class="home-updates" aria-labelledby="latest-updates-title">
-    <header class="home-updates-heading"><h2 id="latest-updates-title">Latest Wiki Updates</h2><p>Explore our newest guides and tools</p></header>
-    <div class="home-updates-grid">${updates.map(update => `<a class="home-update-card" href="${escapeHtml(update.href)}">
-      <span class="home-update-art" data-home-art>
-        <img data-home-art-image src="${escapeHtml(update.image)}" alt="" width="${update.width}" height="${update.height}" loading="lazy" decoding="async">
-        <span data-home-art-fallback hidden>Artwork unavailable</span>
-      </span>
-      <div class="home-update-copy"><p class="home-update-game">${escapeHtml(update.game)}</p><h3>${escapeHtml(update.title)}</h3><p class="home-update-description">${escapeHtml(update.description)}</p><span class="home-update-action">Open guide <span aria-hidden="true">→</span></span></div>
-    </a>`).join('')}</div>
+    <header class="home-updates-heading"><div><p class="home-section-kicker">WoW: Forever · Official sources</p><h1 id="latest-updates-title"${archive ? ' tabindex="-1"' : ''}>${archive ? 'WoW: Forever News' : 'Latest News & Updates'}</h1><p>Patch notes, class changes and announcements from Blizzard.</p></div>${newsDate ? `<p class="home-news-reviewed">News checked <time datetime="${escapeHtml(newsDate)}">${escapeHtml(newsDate)}</time></p>` : ''}</header>
+    <section class="home-news-section" aria-labelledby="wow-news-title"><div class="home-subsection-heading"><h2 id="wow-news-title">Latest WoW: Forever News</h2>${!archive && stories.length > 5 ? '<a href="#home/news">View all news</a>' : archive ? '<a href="#home">Back to homepage</a>' : ''}</div>${renderNewsCards(shownStories, archive ? Infinity : 5)}</section>
+    <section class="home-changelog" aria-labelledby="site-changelog-title"><div class="home-subsection-heading"><h2 id="site-changelog-title">What’s New on BM Gaming</h2><span>Website changelog</span></div>${changelog.length ? `<ol class="home-changelog-list">${(archive ? changelog : changelog.slice(0, 4)).map(entry => `<li class="home-changelog-item"><time datetime="${escapeHtml(entry.date)}">${escapeHtml(entry.date)}</time><span class="home-changelog-category">${escapeHtml(entry.category)}</span><div><h3>${escapeHtml(entry.title)}</h3><p>${escapeHtml(entry.description)}</p></div></li>`).join('')}</ol>` : '<p class="home-news-empty" role="status">No website updates have been recorded yet.</p>'}</section>
   </section>`;
 }
 
@@ -236,11 +247,11 @@ function renderHome() {
         <h1 id="page-title" tabindex="-1">Your adventure. Your guide.</h1>
         <p>Practical guides, builds, leveling routes and dungeon strategies for the games you love.</p></div>
     </section>
+    ${renderHomeUpdates()}
     <section class="home-featured" aria-labelledby="featured-games-title">
       <div class="home-section-heading"><div><p class="home-section-kicker">Start playing</p><h2 id="featured-games-title">Featured games</h2></div><div class="home-game-controls" role="group" aria-label="Browse games"><button type="button" data-home-games-scroll="-1" aria-label="Scroll games left">‹</button><button type="button" data-home-games-scroll="1" aria-label="Scroll games right">›</button></div></div>
       <div class="home-featured-grid" id="home-game-strip" role="region" aria-label="Games" tabindex="0">${gameCards}</div>
     </section>
-    ${renderHomeUpdates()}
   </div>`;
 }
 
@@ -1522,6 +1533,7 @@ function renderGameSidebar(route) {
 function readRoute(hash) {
   const path = hash.replace(/^#/, '');
   if (!path || path === 'home' || path === 'home/games') return { view: 'home', library: path === 'home/games' };
+  if (path === 'home/news') return { view: 'home-news' };
   // Preserve existing bookmarks without rewriting history entries.
   if (path === 'heroes') return { view: 'heroes', game: true };
   const parts = path.split('/');
@@ -1606,7 +1618,7 @@ function renderBreadcrumbs(route) {
   ).join('')}</ol></nav>`;
 }
 
-const pageTitles = { 'content-unavailable': 'Encyclopedia unavailable', home: 'Gaming Wiki', game: 'Darkest Dungeon', heroes: 'Heroes', bosses: 'Bosses', 'boss-detail': 'Boss guide', teams: 'Team Compositions', 'team-detail': 'Team composition', 'expedition-planner': 'Expedition Planner', trinkets: 'Trinkets', enemies: 'Enemies', items: 'Items & Provisions', curios: 'Curios', locations: 'Locations', quests: 'Quests', 'info-about': 'About', 'info-impressum': 'Impressum', 'info-privacy': 'Privacy', 'info-disclaimer': 'Disclaimer', 'info-contact': 'Get in Touch', missing: 'Page not found' };
+const pageTitles = { 'content-unavailable': 'Encyclopedia unavailable', 'home-news': 'WoW: Forever News', home: 'Gaming Wiki', game: 'Darkest Dungeon', heroes: 'Heroes', bosses: 'Bosses', 'boss-detail': 'Boss guide', teams: 'Team Compositions', 'team-detail': 'Team composition', 'expedition-planner': 'Expedition Planner', trinkets: 'Trinkets', enemies: 'Enemies', items: 'Items & Provisions', curios: 'Curios', locations: 'Locations', quests: 'Quests', 'info-about': 'About', 'info-impressum': 'Impressum', 'info-privacy': 'Privacy', 'info-disclaimer': 'Disclaimer', 'info-contact': 'Get in Touch', missing: 'Page not found' };
 
 function renderInfoPage(view) {
   const title = pageTitles[view];
@@ -1628,7 +1640,7 @@ function renderPage(route) {
   if (route.view === 'wow-dungeon-prep') return renderWowDungeonPrep(route, wowDungeonPrep, escapeHtml, loadDungeonPrepProgress());
   if (route.preview) return renderGamePreview(route.preview);
   if (route.view.startsWith('wow-')) return wowData ? renderWowPage(route, wowData, escapeHtml, wowArtwork, loadWowProfile(), loadWowGuideProgress(), wowClientData, wowGuidedData, wowDungeonPrep) : '<section class="empty-state"><h1 id="page-title" tabindex="-1">Azeroth guide unavailable</h1><p>World of Warcraft: Forever guide data could not be loaded. Reload to try again.</p><a href="#home">Return home</a></section>';
-  const views = { 'content-unavailable': renderContentError, home: renderHome, game: renderGameLanding, heroes: renderGallery,
+  const views = { 'content-unavailable': renderContentError, home: renderHome, 'home-news': () => `<div class="portal home-news-archive">${renderHomeUpdates(true)}</div>`, game: renderGameLanding, heroes: renderGallery,
     bosses: renderBossCollection, teams: () => renderCollection('teams'), 'expedition-planner': renderExpeditionPlanner, trinkets: () => renderEncyclopediaCollection('trinkets'),
     enemies: () => renderEncyclopediaCollection('enemies'), items: () => renderEncyclopediaCollection('items'), curios: () => renderEncyclopediaCollection('curios'), locations: () => renderEncyclopediaCollection('locations'), quests: () => renderEncyclopediaCollection('quests'),
     'info-about': () => renderInfoPage(route.view), 'info-impressum': () => renderInfoPage(route.view), 'info-privacy': () => renderInfoPage(route.view), 'info-disclaimer': () => renderInfoPage(route.view), 'info-contact': () => renderInfoPage(route.view) };

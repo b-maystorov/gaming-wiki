@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "date": "2026-12-23",
+      "category": "Guides",
+      "title": "Rogue class guide expanded",
+      "description": "Added specialization-aware guides for combat, equipment, leveling, dungeons, professions, gold farming, and stats."
+    },
+    {
+      "date": "2026-12-23",
+      "category": "Homepage",
+      "title": "Latest News & Updates",
+      "description": "Added a curated WoW: Forever news feed, source links, a separate site changelog, and a manual update workflow."
+    }
+  ]
+}

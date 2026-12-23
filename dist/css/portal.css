@@ -291,28 +291,44 @@ body.portal-page:has(.home-page) main::before { display: none; }
 .home-game-controls button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #34516e; border-radius: 3px; color: #afd6fa; background: #101c2a; font: 1.5rem/1 system-ui, sans-serif; cursor: pointer; }
 .home-game-controls button:hover { border-color: #5daef2; background: #1b3048; }
 .home-game-controls button:focus-visible { outline: 2px solid #85c9ff; outline-offset: 3px; }
-/* Homepage guide links have their own styles so the approved carousel stays unchanged. */
-.home-updates { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid #263d55; }
-.home-updates-heading { margin-bottom: 1.2rem; }
-.home-updates-heading h2 { color: #edf4fc; font: 500 1.65rem/1.25 Georgia, serif; }
-.home-updates-heading p { margin-top: .45rem; color: var(--home-muted); font-size: .9rem; }
-.home-updates-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-.home-update-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #304b68; border-radius: 6px; color: #edf4fc; background: #0f1c2d; text-decoration: none; box-shadow: 0 8px 22px #0003; transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
-.home-update-card:hover { border-color: #62b5ff; color: #edf4fc; background: #13263c; box-shadow: 0 10px 28px #0004, 0 0 0 1px #4aa8ff33; }
-.home-update-card:focus-visible { outline: 3px solid #85c9ff; outline-offset: 4px; border-color: #85c9ff; }
-.home-update-art { position: relative; display: block; flex: none; overflow: hidden; aspect-ratio: 16 / 9; border-bottom: 1px solid #304b68; background: #0b1420; }
-.home-update-art img { width: 100%; height: 100%; object-fit: cover; }
-.home-update-art [data-home-art-fallback]:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; color: #c1cbd4; background: #0b1420; font-size: .85rem; pointer-events: none; }
-.home-update-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 1.2rem; }
-.home-update-game { color: #83c4ff; font-size: .65rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
-.home-update-copy h3 { color: #edf4fc; font: 650 1.13rem/1.35 system-ui, sans-serif; letter-spacing: -.015em; }
-.home-update-copy .home-update-description { margin: 0; color: var(--home-muted); font-size: .88rem; line-height: 1.65; }
-.home-update-action { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; margin-top: auto; padding-top: 1rem; color: #9bd2ff; font-size: .8rem; font-weight: 650; }
-@media (max-width: 800px) {
-  .home-updates-grid { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-update-card { transition: none; }
+/* Curated news sits above the unchanged game directory and stays readable at narrow widths. */
+.home-updates { margin: 0 0 2.4rem; padding: 1.55rem 0 1.8rem; border-top: 1px solid #73552d; border-bottom: 1px solid #263d55; }
+.home-updates-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.2rem; }
+.home-updates-heading h1 { margin-top: .18rem; color: #edf4fc; font: 500 clamp(1.7rem, 3vw, 2.2rem)/1.2 Georgia, serif; }
+.home-updates-heading > div > p:last-child { margin-top: .45rem; color: var(--home-muted); font-size: .9rem; }
+.home-news-reviewed { flex: none; color: #ccb27f; font-size: .75rem; }
+.home-news-section, .home-changelog { min-width: 0; }
+.home-subsection-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1.3rem 0 .8rem; }
+.home-subsection-heading h2 { color: #f0dfbd; font: 500 1.3rem/1.3 Georgia, serif; }
+.home-subsection-heading > a, .home-subsection-heading > span { color: #d3b26d; font-size: .78rem; }
+.home-subsection-heading a { text-underline-offset: .2em; }
+.home-subsection-heading a:focus-visible, .home-news-card a:focus-visible { outline: 2px solid #e8c878; outline-offset: 3px; border-radius: 2px; }
+.home-news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.home-news-card { display: flex; min-width: 0; flex-direction: column; gap: .62rem; padding: 1rem; border: 1px solid #31445a; border-top-color: #806334; border-radius: 5px; background: #101c2a; }
+.home-news-meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+.home-news-category, .home-news-class, .home-changelog-category { padding: .2rem .42rem; border: 1px solid #5f4b2d; border-radius: 3px; color: #e6c783; background: #241e15; font-size: .65rem; font-weight: 700; letter-spacing: .035em; }
+.home-news-class { border-color: #3a526a; color: #b8d5ed; background: #152537; }
+.home-news-card h3 { min-width: 0; color: #f0f3f5; font: 650 1rem/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
+.home-news-card h3 a { color: inherit; text-decoration-color: #876c3e; text-underline-offset: .2em; }
+.home-news-card h3 a:hover, .home-news-source:hover { color: #f1d48e; }
+.home-news-summary { flex: 1; color: #b7c1cc; font-size: .84rem; line-height: 1.55; }
+.home-news-dates { color: #9daab8; font-size: .7rem; line-height: 1.5; }
+.home-news-source { align-self: flex-start; color: #d3b26d; font-size: .75rem; font-weight: 650; text-underline-offset: .2em; }
+.home-changelog { margin-top: 1.5rem; padding-top: .15rem; border-top: 1px solid #293d51; }
+.home-changelog-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.home-changelog-item { display: grid; grid-template-columns: 6.5rem auto minmax(0, 1fr); align-items: start; gap: .7rem; padding: .7rem .8rem; border: 1px solid #27394b; border-radius: 4px; background: #0d1825; }
+.home-changelog-item > time { padding-top: .18rem; color: #adbac8; font-size: .72rem; white-space: nowrap; }
+.home-changelog-item h3 { color: #e8edf2; font-size: .84rem; line-height: 1.4; }
+.home-changelog-item p { margin-top: .18rem; color: #acb7c3; font-size: .78rem; line-height: 1.5; }
+.home-news-empty { padding: 1rem; border: 1px dashed #455365; border-radius: 4px; color: #b7c1cc; background: #0d1825; font-size: .85rem; }
+@media (max-width: 920px) { .home-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .home-updates-heading { align-items: flex-start; flex-direction: column; gap: .65rem; }
+  .home-news-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-changelog-item { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .65rem; }
+  .home-changelog-item > time { grid-column: 1; }
+  .home-changelog-item .home-changelog-category { grid-column: 2; grid-row: 1; justify-self: end; }
+  .home-changelog-item > div { grid-column: 1 / -1; }
 }
 @media (max-width: 680px) {
   .home-page { padding-top: .7rem; }

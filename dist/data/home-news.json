@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "lastSuccessfulUpdate": "2026-12-23",
+  "stories": [
+    {
+      "id": "blizzard-wow-forever-hotfixes-24315281",
+      "headline": "WoW: Forever Hotfixes and Class Tuning — December 18, 2026",
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19",
+      "category": "Class tuning & hotfixes",
+      "summary": "The running hotfix record includes a Dec. 7 class tuning pass with Rogue damage increases and specialization changes, plus a Dec. 18 Warrior Iron Will fix and other Forever updates.",
+      "affectedClass": "Rogue, Warrior",
+      "source": {
+        "label": "Blizzard Entertainment",
+        "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281/wow-forever-hotfixes-december-18-2026"
+      }
+    },
+    {
+      "id": "blizzard-wow-forever-raids-live-24320506",
+      "headline": "World of Warcraft: Forever Raids Go Live December 9",
+      "publishedAt": "2026-12-03",
+      "updatedAt": "2026-12-03",
+      "category": "New content",
+      "summary": "Blizzard announced the December 9 opening of Barrow Deeps, Hyjal Summit, and Onyxia’s Lair, with raid sizes and attunement details.",
+      "source": {
+        "label": "Blizzard Entertainment",
+        "url": "https://worldofwarcraft.blizzard.com/en-us/news/24320506/les-raids-de-world-of-warcraft-forever-arrivent-le-10-d%C3%A9cembre"
+      }
+    },
+    {
+      "id": "blizzard-wow-forever-now-live-24315820",
+      "headline": "World of Warcraft: Forever Now Live!",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "category": "Launch",
+      "summary": "The official launch announcement describes Forever’s level 1–60 journey, new and reimagined zones, quests, systems, and class updates.",
+      "source": {
+        "label": "Blizzard Entertainment",
+        "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315820/world-of-warcraft-forever-now-live"
+      }
+    },
+    {
+      "id": "blizzard-wow-forever-return-24315643",
+      "headline": "Return to Azeroth in World of Warcraft: Forever",
+      "publishedAt": "2026-10-29",
+      "updatedAt": "2026-10-29",
+      "category": "Announcement",
+      "summary": "Blizzard’s getting-started overview explains Forever’s setting, level 1–60 progression, and newly developed zones and quests.",
+      "source": {
+        "label": "Blizzard Entertainment",
+        "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315643/regresa-a-azeroth-en-world-of-warcraft-forever"
+      }
+    },
+    {
+      "id": "blizzard-wow-forever-raid-overview-24303009",
+      "headline": "World of Warcraft: Forever Raid Overview",
+      "publishedAt": "2026-10-20",
+      "updatedAt": "2026-10-20",
+      "category": "Raid overview",
+      "summary": "The official guide lists raid locations, level and group sizes for Barrow Deeps, Hyjal Summit, and Onyxia’s Lair, plus Onyxia attunement.",
+      "source": {
+        "label": "Blizzard Entertainment",
+        "url": "https://worldofwarcraft.blizzard.com/en-us/news/24303009"
+      }
+    },
+    {
+      "id": "blizzard-wow-forever-next-panel-24303862",
+      "headline": "World of Warcraft: Forever What’s Next Panel Recap",
+      "publishedAt": "2026-09-12",
+      "updatedAt": "2026-09-12",
+      "category": "Roadmap",
+      "summary": "Blizzard outlined Forever’s launch and future plans for raids, dungeons, PvP updates, world content, quests, and Hardcore.",
+      "source": {
+        "label": "Blizzard Entertainment",
+        "url": "https://worldofwarcraft.blizzard.com/en-us/news/24303862/world-of-warcraft-forever-whats-next"
+      }
+    }
+  ]
+}
