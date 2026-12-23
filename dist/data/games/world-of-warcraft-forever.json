@@ -490,6 +490,59 @@
       "status": "Forever-specific level-10 pet quest routes for playable races and the level-50 Hunter's Charm chain, including named quest steps and rewards."
     },
     {
+      "id": "icy-rogue-assassination-stats",
+      "title": "Forever Assassination Rogue Stat Priority",
+      "url": "https://www.icy-veins.com/wow-forever/assassination-rogue-melee-dps-pve-stat-priority",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-23",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific community PvE stat order and mechanics. Numeric hit and Expertise thresholds are deliberately not reproduced."
+    },
+    {
+      "id": "icy-rogue-combat-stats",
+      "title": "Forever Combat Rogue Stat Priority",
+      "url": "https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-stat-priority",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-23",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific community PvE stat order and mechanics. Numeric hit and Expertise thresholds are deliberately not reproduced."
+    },
+    {
+      "id": "icy-rogue-subtlety-stats",
+      "title": "Forever Subtlety Rogue Stat Priority",
+      "url": "https://www.icy-veins.com/wow-forever/subtlety-rogue-melee-dps-pve-stat-priority",
+      "publisher": "Icy Veins",
+      "updatedDate": "2026-11-04",
+      "accessed": "2026-12-23",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific community PvE stat order and mechanics. Numeric hit and Expertise thresholds are deliberately not reproduced."
+    },
+    {
+      "id": "icy-rogue-combat-leveling-stats",
+      "title": "Forever Combat Rogue Leveling Guide",
+      "url": "https://www.icy-veins.com/wow-forever/combat-rogue-leveling",
+      "publisher": "Icy Veins",
+      "accessed": "2026-12-23",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific leveling stat explanations and weapon guidance; cited as qualitative advice, without numerical weights or caps."
+    },
+    {
+      "id": "icy-rogue-subtlety-leveling-stats",
+      "title": "Forever Subtlety Rogue Leveling Guide",
+      "url": "https://www.icy-veins.com/wow-forever/subtlety-rogue-leveling/",
+      "publisher": "Icy Veins",
+      "accessed": "2026-12-23",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "medium",
+      "status": "Forever-specific leveling stat explanations and weapon guidance; cited as qualitative advice, without numerical weights or caps."
+    },
+    {
       "id": "icy-rogue-leveling",
       "title": "Combat Rogue Leveling Guide",
       "url": "https://www.icy-veins.com/wow-forever/combat-rogue-leveling",
@@ -2630,6 +2683,247 @@
         "Poisons"
       ],
       "sourceId": "classes-rogue-warlock",
+      "statsGuide":       {
+        "className": "Rogue",
+        "sourceIds": [
+          "foreverdb-stats",
+          "icy-rogue-assassination-stats",
+          "icy-rogue-combat-stats",
+          "icy-rogue-subtlety-stats",
+          "icy-rogue-combat-leveling-stats",
+          "icy-rogue-subtlety-leveling-stats"
+        ],
+        "attributes": [
+          {
+            "id": "agility",
+            "name": "Agility",
+            "summary": "Raises Rogue Attack Power and melee critical strike, and also contributes Dodge.",
+            "when": "A strong all-purpose offensive attribute while leveling and at 60. Compare the whole item because direct Attack Power and weapon damage also contribute.",
+            "sourceIds": [
+              "foreverdb-stats",
+              "icy-rogue-assassination-stats",
+              "icy-rogue-combat-stats",
+              "icy-rogue-subtlety-stats"
+            ]
+          },
+          {
+            "id": "strength",
+            "name": "Strength",
+            "summary": "Adds melee Attack Power; it does not provide Agility's Critical Strike and Dodge benefits.",
+            "when": "A useful secondary item stat when it comes with an upgrade, rather than a Rogue stat to seek over Agility or weapon improvements.",
+            "sourceIds": [
+              "icy-rogue-combat-leveling-stats",
+              "icy-rogue-subtlety-leveling-stats"
+            ]
+          },
+          {
+            "id": "attack-power",
+            "name": "Attack Power",
+            "summary": "Increases the damage of Rogue attacks and abilities; Rogue poison damage also benefits from Attack Power in the cited guides.",
+            "when": "Compare direct Attack Power with Agility and the full item. Its relative value depends on the item's other stats and your specialization.",
+            "sourceIds": [
+              "icy-rogue-assassination-stats",
+              "icy-rogue-combat-stats",
+              "icy-rogue-subtlety-stats",
+              "icy-rogue-subtlety-leveling-stats"
+            ]
+          },
+          {
+            "id": "weapon-damage",
+            "name": "Weapon Damage",
+            "summary": "Weapon damage contributes to auto-attacks and to abilities that use weapon damage; listed weapon DPS alone does not describe every ability interaction.",
+            "when": "Compare weapon damage and the ability's weapon-type or weapon-speed requirements. Combat Sinister Strike benefits from a slow, high top-end main hand; Assassination uses two daggers for Mutilate; Subtlety's Hemorrhage is documented as weapon-type independent.",
+            "whenBySpecialization": {
+              "assassination": "Keep two daggers when using Mutilate; the guide ties that ability's damage to the weapons' listed damage.",
+              "combat": "Main-hand top-end damage matters to Sinister Strike and Riposte; use the complete weapon and stat comparison.",
+              "subtlety": "Weapon damage matters to weapon-scaling abilities, while Hemorrhage is documented as weapon-type independent. Do not treat weapon speed as a universal rule for every ability."
+            },
+            "sourceIds": [
+              "icy-rogue-assassination-stats",
+              "icy-rogue-combat-leveling-stats",
+              "icy-rogue-subtlety-leveling-stats"
+            ]
+          },
+          {
+            "id": "hit-chance",
+            "name": "Hit Chance",
+            "summary": "Reduces the chance that attacks miss; a miss can waste an attack and Energy.",
+            "when": "Relevant throughout play, especially against higher-level PvE targets. The required amount depends on target and attack type; this guide deliberately gives no cap.",
+            "sourceIds": [
+              "icy-rogue-assassination-stats",
+              "icy-rogue-combat-stats",
+              "icy-rogue-subtlety-stats",
+              "icy-rogue-combat-leveling-stats",
+              "icy-rogue-subtlety-leveling-stats"
+            ]
+          },
+          {
+            "id": "expertise",
+            "name": "Expertise",
+            "summary": "Reduces the chance that melee attacks are dodged or parried.",
+            "when": "A level-60 PvE concern and a useful leveling pickup when available; positioning and target behavior affect which avoided attacks matter.",
+            "sourceIds": [
+              "icy-rogue-assassination-stats",
+              "icy-rogue-combat-stats",
+              "icy-rogue-subtlety-stats",
+              "icy-rogue-combat-leveling-stats",
+              "icy-rogue-subtlety-leveling-stats"
+            ]
+          },
+          {
+            "id": "critical-strike",
+            "name": "Critical Strike",
+            "summary": "Increases the chance for eligible attacks and abilities to critically strike; some Rogue talents can further affect critical damage.",
+            "when": "An offensive stat, but its relative value follows hit-table and talent interactions rather than a universal cap or weight.",
+            "sourceIds": [
+              "icy-rogue-assassination-stats",
+              "icy-rogue-combat-stats",
+              "icy-rogue-subtlety-stats",
+              "icy-rogue-combat-leveling-stats",
+              "icy-rogue-subtlety-leveling-stats"
+            ]
+          },
+          {
+            "id": "haste",
+            "name": "Haste",
+            "summary": "Increases auto-attack speed. The cited Assassination guide says it does not increase Energy regeneration or damage-over-time effects.",
+            "when": "A secondary comparison stat; do not assume faster weapon swings increase Energy regeneration.",
+            "sourceIds": [
+              "icy-rogue-assassination-stats"
+            ]
+          },
+          {
+            "id": "stamina",
+            "name": "Stamina",
+            "summary": "Increases health and helps a Rogue survive incoming damage.",
+            "when": "Useful when leveling or taking damage in dungeons; consider survival needs when comparing offensive upgrades.",
+            "sourceIds": [
+              "icy-rogue-combat-leveling-stats",
+              "icy-rogue-subtlety-leveling-stats"
+            ]
+          }
+        ],
+        "priorities": {
+          "assassination": {
+            "leveling": {
+              "label": "Assassination · Leveling options (1–59)",
+              "ranked": false,
+              "items": [
+                "Keep two daggers available for Mutilate",
+                "Compare Agility and weapon damage",
+                "Value Hit and Expertise when available",
+                "Critical Strike and Attack Power support damage",
+                "Keep enough Stamina for safe pulls"
+              ],
+              "note": "The level bands are interface filters, not separate stat-weight breakpoints. The cited Forever guide discusses an end-game order while noting it also outlines lower-level play; no leveling weights or caps are reproduced.",
+              "sourceIds": [
+                "icy-rogue-assassination-stats"
+              ]
+            },
+            "level60": {
+              "label": "Assassination · Level 60 PvE order",
+              "ranked": true,
+              "items": [
+                "Expertise",
+                "Hit Chance",
+                "Agility",
+                "Weapon Damage",
+                "Critical Strike"
+              ],
+              "note": "Community PvE order for level-60 dungeon and raid gearing, not numerical weights. Compare target and weapon requirements; threshold values are intentionally omitted.",
+              "sourceIds": [
+                "icy-rogue-assassination-stats"
+              ]
+            }
+          },
+          "combat": {
+            "leveling": {
+              "label": "Combat · Leveling options (1–59)",
+              "ranked": false,
+              "items": [
+                "Current main-hand weapon with useful top-end damage",
+                "Compare Hit and Expertise when available",
+                "Agility supports Attack Power, Critical Strike and Dodge",
+                "Critical Strike and direct Attack Power add damage",
+                "Stamina supports safe solo pulls"
+              ],
+              "note": "The leveling source gives a general item order, but these cards present choices as unranked options because gear availability and the current weapon vary by level.",
+              "sourceIds": [
+                "icy-rogue-combat-leveling-stats"
+              ]
+            },
+            "level60": {
+              "label": "Combat · Level 60 PvE order",
+              "ranked": true,
+              "items": [
+                "Expertise",
+                "Hit Chance",
+                "Agility",
+                "Weapon Damage",
+                "Critical Strike"
+              ],
+              "note": "Community PvE order for level-60 dungeon and raid gearing. No hit threshold, cap, or numerical stat weight is shown.",
+              "sourceIds": [
+                "icy-rogue-combat-stats"
+              ]
+            }
+          },
+          "subtlety": {
+            "leveling": {
+              "label": "Subtlety · Leveling options (1–59)",
+              "ranked": false,
+              "items": [
+                "Compare weapon damage and relevant weapon speed",
+                "Value Hit and Expertise when available",
+                "Agility supports Attack Power, Critical Strike and Dodge",
+                "Direct Attack Power and Critical Strike support damage",
+                "Keep Stamina for survivability"
+              ],
+              "note": "The Forever leveling guide gives weapon damage and speed particular attention, then discusses avoidance, Agility and other offensive stats. These are comparison options, not level-band stat weights.",
+              "sourceIds": [
+                "icy-rogue-subtlety-leveling-stats"
+              ]
+            },
+            "level60": {
+              "label": "Subtlety · Level 60 PvE order",
+              "ranked": true,
+              "items": [
+                "Weapon Damage",
+                "Expertise",
+                "Hit Chance",
+                "Weapon Skill",
+                "Agility"
+              ],
+              "note": "Community PvE order for level-60 dungeon and raid gearing. Weapon speed and ability interactions still matter; no numerical threshold or stat weight is shown.",
+              "sourceIds": [
+                "icy-rogue-subtlety-stats"
+              ]
+            }
+          }
+        },
+        "explanations": [
+          {
+            "title": "Weapon damage, DPS and speed",
+            "text": "Weapon DPS helps compare sustained weapon output, while individual instant abilities can use listed weapon damage and may care about weapon type, hand or speed. The Icy Veins Rogue guides distinguish Combat's slow, high top-end main-hand preference for Sinister Strike from Assassination's two-dagger requirement for Mutilate. Subtlety's leveling guide says Hemorrhage works across weapon types. Treat each weapon and ability pairing on its own evidence."
+          },
+          {
+            "title": "Hit, Expertise and weapon skill",
+            "text": "Hit reduces misses; Expertise reduces dodges and parries; weapon skill can affect glancing-blow damage. These address different parts of melee attacks. Their value changes with target level, encounter and talent build, so this guide does not state caps."
+          },
+          {
+            "title": "Critical Strike, haste and Energy",
+            "text": "Critical Strike increases eligible critical strikes and can interact with talents. The Assassination source describes Haste as increasing auto-attacks, but not Energy regeneration or damage-over-time effects. Haste should not be read as a way to regenerate Energy faster."
+          }
+        ],
+        "upgradeAdvice": "During levels 1–59, compare the weapon, its ability compatibility, Agility, Attack Power, Hit, Expertise and survivability as the available items change. At level 60, use the selected specialization's sourced PvE order as a starting point and compare the complete item; these are not numerical weights or universal caps.",
+        "upgradeSourceIds": [
+          "icy-rogue-assassination-stats",
+          "icy-rogue-combat-stats",
+          "icy-rogue-subtlety-stats",
+          "icy-rogue-combat-leveling-stats",
+          "icy-rogue-subtlety-leveling-stats"
+        ]
+      },
       "starterGuide": {
         "specialization": "Combat",
         "reason": "The Forever guide centers the leveling path on reliable single-target damage and gives access to Blade Flurry for multiple enemies.",

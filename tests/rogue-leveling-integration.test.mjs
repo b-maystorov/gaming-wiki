@@ -33,6 +33,61 @@ function initialize(level, specializationId, faction = 'Alliance', checked = [])
   return { handlers, panel, buttons, values, storage, levelInput, specialization };
 }
 
+test('real Rogue app data renders level-aware Stats and Overview with ranked and unranked shared layouts', async () => {
+  const appSource = await readFile(new URL('../dist/js/app.js', import.meta.url), 'utf8');
+  const sharedCss = await readFile(new URL('../dist/css/portal.css', import.meta.url), 'utf8');
+  assert.match(appSource, /guideData:\s*buildRogueGuideData\(/);
+  assert.equal(guideData.classRecord.statsGuide, classRecord.statsGuide, 'the real Rogue builder carries Stats on the class record');
+  assert.deepEqual(Object.keys(classRecord.statsGuide.priorities), ['assassination', 'combat', 'subtlety']);
+  assert.match(sharedCss, /\.wow-stat-priority-group ol/);
+  assert.match(sharedCss, /\.wow-stat-priority-group ul/);
+  assert.match(sharedCss, /grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,12rem\),1fr\)\)/, 'unranked recommendation cards retain the readable shared grid');
+
+  for (const specializationId of ['assassination', 'combat', 'subtlety']) for (const level of [15, 35, 50, 60]) {
+    const state = { classId: 'rogue', level, specializationId, tab: 'stats', faction: 'Alliance' };
+    const stats = getCompanionPanel(state, guideData);
+    const profile = stats.priority;
+    assert.equal(stats.statsGuide, classRecord.statsGuide);
+    assert.equal(profile.id, specializationId);
+    assert.equal(profile.level, level);
+    assert.equal(profile.ranked, level === 60);
+    assert.match(profile.label, level === 15 ? /1–20/ : level === 35 ? /21–40/ : level === 60 ? /Level 60/ : /41–59/);
+    assert.ok(stats.sourceIds.includes(profile.sourceIds[0]));
+
+    const overview = getCompanionPanel({ ...state, tab: 'overview' }, guideData);
+    const summary = overview.sections.find(section => section.title === 'Stats');
+    assert.ok(summary, `${specializationId} ${level}: Overview includes available stat data`);
+    assert.ok(summary.items.length >= 5);
+    assert.ok(overview.sourceIds.includes(profile.sourceIds[0]));
+
+    const { handlers, panel, buttons, levelInput, specialization } = initialize(level, specializationId);
+    const statsTab = buttons.find(button => button.dataset.companionTab === 'stats');
+    handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? statsTab : null } });
+    assert.match(panel.innerHTML, new RegExp(`data-stats-specialization="${specializationId}"`));
+    assert.match(panel.innerHTML, new RegExp(`data-stats-level="${level}"`));
+    assert.match(panel.innerHTML, /Rogue attributes/);
+    assert.match(panel.innerHTML, /data-stat-id="agility"/);
+    assert.match(panel.innerHTML, /data-stat-id="weapon-damage"/);
+    assert.doesNotMatch(panel.innerHTML, /is-missing/, `${specializationId} ${level}: displayed attributes have shared icons`);
+    const priorityHtml = panel.innerHTML.match(/<section class="wow-stat-priority">([\s\S]*?)<\/section>/)?.[1] || '';
+    if (level < 60) {
+      assert.match(priorityHtml, /<ul>/, 'unranked leveling recommendations use list cards');
+      assert.doesNotMatch(priorityHtml, /<ol>|wow-stat-priority-rank|wow-stat-order-bar/);
+    } else {
+      assert.match(priorityHtml, /<ol>/, 'source-ordered level-60 recommendations use the shared ranked list');
+      assert.match(priorityHtml, /wow-stat-priority-rank/);
+      assert.match(priorityHtml, /wow-stat-order-bar/);
+    }
+
+    levelInput.value = String(level === 15 ? 35 : 15);
+    handlers.input({ target: levelInput });
+    assert.match(panel.innerHTML, new RegExp(`data-stats-level="${level === 15 ? 35 : 15}"`));
+    specialization.value = specializationId === 'assassination' ? 'subtlety' : 'assassination';
+    handlers.change({ target: specialization });
+    assert.match(panel.innerHTML, new RegExp(`data-stats-specialization="${specialization.value}"`));
+  }
+});
+
 test('real Rogue app guide data feeds all specializations, levels, faction zones, quest cards and Overview', async () => {
   const appSource = await readFile(new URL('../dist/js/app.js', import.meta.url), 'utf8');
   assert.match(appSource, /guideData:\s*buildRogueGuideData\(/);

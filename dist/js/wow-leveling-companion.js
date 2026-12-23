@@ -1399,7 +1399,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
   }
   if (state.tab === 'stats' && classRecord.statsGuide) {
     const priorityRecord = classRecord.statsGuide.priorities?.[state.specializationId];
-    const profile = ['shaman', 'mage', 'paladin', 'hunter'].includes(classRecord.id)
+    const profile = ['shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(classRecord.id)
       ? (() => {
         const selected = priorityRecord?.[state.level >= 60 ? 'level60' : 'leveling'];
         if (!selected || state.level >= 60) return selected;
@@ -1675,6 +1675,12 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       const sections = [];
       if (specialization?.focus) sections.push({ title: `${specName} focus`, text: specialization.focus });
       if (guideMatchesSpec && guide?.reason) sections.push({ title: 'Class recommendation', text: guide.reason });
+      const rogueStats = classRecord.statsGuide?.priorities?.[state.specializationId];
+      const activeStats = state.level >= 60 ? rogueStats?.level60 : rogueStats?.leveling;
+      if (activeStats) {
+        const statItems = activeStats.items || activeStats.groups?.flatMap(group => group.items || []) || [];
+        sections.push({ title: 'Stats', items: [activeStats.label, ...statItems].filter(Boolean) });
+      }
       const combatSummary = [combatGuide.note, combatGuide.mechanics].filter(value => typeof value === 'string' && value.trim());
       const availableActions = combatGuide.sections?.reduce((total, section) => total + section.steps.length, 0) || 0;
       if (availableActions) combatSummary.push(`${availableActions} combat actions are currently available; level-locked abilities appear in the Combat tab as upcoming.`);
@@ -1708,7 +1714,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
         heading: `Rogue · ${specName} · Level ${state.level}`,
         sections,
         notices,
-        sourceIds: [...new Set([specialization?.sourceId, ...(guideMatchesSpec ? [guide?.sourceId] : []), ...(combatGuide.sourceIds || []), ...(treeData.build?.sourceIds || []), ...(levelingData?.sourceIds || []), ...dungeonGuide.sourceIds, ...(professionGuide?.sourceIds || []), ...(goldGuide?.sourceIds || []), ...(goldGuide?.specializationGuidance?.[state.specializationId]?.sourceIds || [])].filter(Boolean))]
+        sourceIds: [...new Set([specialization?.sourceId, ...(guideMatchesSpec ? [guide?.sourceId] : []), ...(activeStats?.sourceIds || []), ...(combatGuide.sourceIds || []), ...(treeData.build?.sourceIds || []), ...(levelingData?.sourceIds || []), ...dungeonGuide.sourceIds, ...(professionGuide?.sourceIds || []), ...(goldGuide?.sourceIds || []), ...(goldGuide?.specializationGuidance?.[state.specializationId]?.sourceIds || [])].filter(Boolean))]
       };
     }
     const sections = [];
