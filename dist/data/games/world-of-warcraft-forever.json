@@ -874,6 +874,16 @@
       "status": "The project artwork catalog maps client icon tokens to local game-icon files. Mage and Paladin combat cards use local mapped assets; unverified Paladin spell-to-icon matches are displayed as unknown."
     },
     {
+      "id": "wowhead-forever-rogue-combat-icons",
+      "title": "WoWhead · WoW Forever Rogue spell icons",
+      "url": "https://www.wowhead.com/forever/spells/class/rogue",
+      "publisher": "WoWhead",
+      "accessed": "2026-12-23",
+      "gameVersion": "World of Warcraft: Forever",
+      "confidence": "high",
+      "status": "Rogue spell IDs and icon tokens cross-checked against the Forever spell pages for Blind, Evasion, Vanish, Shank and Expose Armor. Icon image files are served from Blizzard's public game icon CDN and stored locally."
+    },
+    {
       "id": "talentsforever-client-data",
       "title": "Talents Forever Paladin client spellbook and descriptions",
       "url": "https://talentsforever.com/data.json",
@@ -8997,7 +9007,8 @@
       "icy-rogue-combat-rotation-2026-12",
       "icy-rogue-subtlety-rotation",
       "icy-rogue-class-quests-2026-12",
-      "wowforever-client-icons"
+      "wowforever-client-icons",
+      "wowhead-forever-rogue-combat-icons"
     ],
     "abilityIcons": {
       "Stealth": {
@@ -9054,6 +9065,48 @@
         "token": "ability_poisons",
         "url": "assets/images/wow-forever/icons/ability_poisons.jpg",
         "sourceId": "wowforever-client-icons"
+      },
+      "Blind": {
+        "token": "spell_shadow_mindsteal",
+        "url": "assets/images/wow-forever/icons/spell_shadow_mindsteal.jpg",
+        "sourceId": "wowhead-forever-rogue-combat-icons",
+        "assetSourceId": "wowforever-client-icons"
+      },
+      "Evasion": {
+        "token": "spell_shadow_shadowward",
+        "url": "assets/images/wow-forever/icons/spell_shadow_shadowward.jpg",
+        "sourceId": "wowhead-forever-rogue-combat-icons",
+        "assetSourceId": "wowforever-client-icons"
+      },
+      "Vanish": {
+        "token": "ability_vanish",
+        "url": "assets/images/wow-forever/icons/ability_vanish.jpg",
+        "sourceId": "wowhead-forever-rogue-combat-icons",
+        "assetSourceId": "wowforever-client-icons"
+      },
+      "Shank": {
+        "token": "ability_theblackarrow",
+        "url": "assets/images/wow-forever/icons/ability_theblackarrow.jpg",
+        "sourceId": "wowhead-forever-rogue-combat-icons",
+        "assetSourceId": "wowforever-client-icons"
+      },
+      "Expose Armor": {
+        "token": "ability_warrior_riposte",
+        "url": "assets/images/wow-forever/icons/ability_warrior_riposte.jpg",
+        "sourceId": "wowhead-forever-rogue-combat-icons",
+        "assetSourceId": "wowforever-client-icons"
+      },
+      "Garrote": {
+        "token": "ability_rogue_garrote",
+        "url": "assets/images/wow-forever/icons/ability_rogue_garrote.jpg",
+        "sourceId": "wowhead-forever-rogue-combat-icons",
+        "assetSourceId": "wowforever-client-icons"
+      },
+      "Cheap Shot": {
+        "token": "ability_cheapshot",
+        "url": "assets/images/wow-forever/icons/ability_cheapshot.jpg",
+        "sourceId": "wowhead-forever-rogue-combat-icons",
+        "assetSourceId": "wowforever-client-icons"
       },
       "Wound Poison": {
         "token": "ability_poisons",

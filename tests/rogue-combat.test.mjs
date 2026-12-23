@@ -100,6 +100,40 @@ test('Rogue combat priorities and shared cards render for all three specializati
   }
 });
 
+test('Rogue Combat resolves every verified special ability icon from its Forever spell ID to a local asset', async () => {
+  const expected = {
+    Blind: { spellId: 2094, token: 'spell_shadow_mindsteal' },
+    Evasion: { spellId: 5277, token: 'spell_shadow_shadowward' },
+    Vanish: { spellId: 1856, token: 'ability_vanish' },
+    Shank: { spellId: 1329283, token: 'ability_theblackarrow' },
+    'Expose Armor': { spellId: 8647, token: 'ability_warrior_riposte' },
+    Garrote: { spellId: 703, token: 'ability_rogue_garrote' },
+    'Cheap Shot': { spellId: 1833, token: 'ability_cheapshot' }
+  };
+  const registeredSources = new Set(wowData.sources.map(source => source.id));
+  assert.ok(registeredSources.has('wowhead-forever-rogue-combat-icons'));
+  assert.ok(registeredSources.has('wowforever-client-icons'));
+
+  for (const [name, record] of Object.entries(expected)) {
+    const spellRecord = Object.values(clientData.spellDescriptions).find(item => item.id === record.spellId);
+    assert.ok(spellRecord, `${name} is tied to a Forever spellbook ID`);
+    const mapping = wowData.rogueCombat.abilityIcons[name];
+    assert.equal(mapping.token, record.token, `${name} uses the verified game icon token`);
+    assert.equal(mapping.url, `assets/images/wow-forever/icons/${record.token}.jpg`);
+    assert.equal(mapping.sourceId, 'wowhead-forever-rogue-combat-icons');
+    assert.equal(mapping.assetSourceId, 'wowforever-client-icons');
+    await access(resolve(root, 'dist', mapping.url));
+  }
+
+  const renderedAbilityNames = new Set();
+  for (const specializationId of specs) for (const level of [15, 35, 60]) {
+    const html = renderState(level, specializationId);
+    assert.doesNotMatch(html, /Spell icon not verified/, `${specializationId} level ${level} has no unresolved Combat icon`);
+    for (const [, name] of html.matchAll(/data-ability-name="([^"]+)"/g)) renderedAbilityNames.add(name);
+  }
+  for (const name of Object.keys(expected)) assert.ok(renderedAbilityNames.has(name), `${name} appears in the shared Rogue Combat rendering path`);
+});
+
 test('Rogue trainer, talent and poison quest abilities filter by level and unlock type', () => {
   const assassination10 = getCompanionPanel({ classId: 'rogue', specializationId: 'assassination', level: 10, tab: 'combat' }, guideData, progressionEngine).rogueCombatGuide;
   assert.equal(ability(assassination10, 'Kick').availability, 'upcoming');
