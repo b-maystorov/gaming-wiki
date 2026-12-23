@@ -30,7 +30,7 @@ function initialize(level, specializationId, faction = 'Alliance', checked = [])
   };
   const storage = { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) };
   initializeLevelingCompanion({ querySelector: () => companion }, { classId: 'rogue', currentLevel: level, selectedSpecialization: specializationId, guideData, storage });
-  return { handlers, panel, buttons, values, storage };
+  return { handlers, panel, buttons, values, storage, levelInput, specialization };
 }
 
 test('real Rogue app guide data feeds all specializations, levels, faction zones, quest cards and Overview', async () => {
@@ -127,6 +127,56 @@ test('real Rogue app guide data feeds profession cards, level bands, Overview an
     assert.deepEqual(loadWarriorChecklistProgress(storage, 'rogue'), ['rogue-profession-pairing']);
     assert.deepEqual(JSON.parse(values.get(ROGUE_CHECKLIST_STORAGE_KEY)), ['rogue-profession-pairing']);
     assert.match(panel.innerHTML, /data-leveling-checklist-task="rogue-profession-pairing" checked/);
+  }
+});
+
+test('real Rogue app gold data filters by level/spec, renders sourced farms and persists its checklist', async () => {
+  const appSource = await readFile(new URL('../dist/js/app.js', import.meta.url), 'utf8');
+  assert.match(appSource, /guideData:\s*buildRogueGuideData\(/);
+  assert.equal(guideData.rogueGoldFarming, wowData.rogueGoldFarming);
+  assert.equal(guideData.rogueGoldFarming.methods.length, 3);
+
+  for (const specializationId of ['assassination', 'combat', 'subtlety']) for (const level of [15, 35, 60]) {
+    const state = { classId: 'rogue', specializationId, faction: 'Alliance', level, tab: 'gold-farming' };
+    const panelData = getCompanionPanel(state, guideData);
+    assert.equal(panelData.goldFarming.rogueGuide, wowData.rogueGoldFarming);
+    const overview = getCompanionPanel({ ...state, tab: 'overview' }, guideData);
+    assert.ok(overview.sections.some(section => section.title === 'Gold farming'));
+    assert.ok(overview.sourceIds.includes('ahledger-rogue-gold-2026-12'));
+
+    const { handlers, panel, buttons, values, storage, levelInput, specialization } = initialize(level, specializationId);
+    const goldTab = buttons.find(button => button.dataset.companionTab === 'gold-farming');
+    handlers.click({ target: { closest: selector => selector === '[data-companion-tab]' ? goldTab : null } });
+    assert.match(panel.innerHTML, new RegExp(`data-gold-level="${level}"`));
+    assert.match(panel.innerHTML, new RegExp(`data-gold-spec="${specializationId}"`));
+    assert.match(panel.innerHTML, new RegExp(wowData.rogueGoldFarming.specializationGuidance[specializationId].title));
+    assert.match(panel.innerHTML, /Pick Pocket during normal humanoid pulls/);
+    assert.match(panel.innerHTML, /Lockpicking source conflict/);
+    assert.match(panel.innerHTML, /Source ↗/);
+    assert.doesNotMatch(panel.innerHTML, /\d+(?:\.\d+)?\s*(?:gold|g)\s*(?:\/|per )\s*(?:hour|hr)/i);
+
+    if (level === 15) assert.doesNotMatch(panel.innerHTML, /Scarlet Monastery humanoid pickpocket route/);
+    if (level === 35) assert.match(panel.innerHTML, /Scarlet Monastery humanoid pickpocket route/);
+    if (level === 60) {
+      assert.match(panel.innerHTML, /Silithus hive-tunnel Mining lead/);
+      assert.match(panel.innerHTML, /Mining skill 275/);
+    }
+
+    const checklistId = 'gold:rogue-pickpocket-encounters:prepare';
+    const check = { dataset: { levelingChecklistTask: checklistId }, checked: true, matches: selector => selector === '[data-warrior-checklist-task]', focus() {}, closest: () => null };
+    handlers.change({ target: check });
+    assert.deepEqual(loadWarriorChecklistProgress(storage, 'rogue'), [checklistId]);
+    assert.deepEqual(JSON.parse(values.get(ROGUE_CHECKLIST_STORAGE_KEY)), [checklistId]);
+    assert.match(panel.innerHTML, new RegExp(`data-leveling-checklist-task="${checklistId}" checked`));
+
+    levelInput.value = String(level === 15 ? 35 : 15);
+    handlers.input({ target: levelInput });
+    assert.match(panel.innerHTML, new RegExp(`data-gold-level="${level === 15 ? 35 : 15}"`));
+    specialization.value = specializationId === 'assassination' ? 'subtlety' : 'assassination';
+    handlers.change({ target: specialization });
+    assert.match(panel.innerHTML, new RegExp(`data-gold-spec="${specialization.value}"`));
+    assert.match(panel.innerHTML, new RegExp(wowData.rogueGoldFarming.specializationGuidance[specialization.value].title));
+    assert.match(panel.innerHTML, new RegExp(`data-leveling-checklist-task="${checklistId}" checked`));
   }
 });
 

@@ -1562,7 +1562,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
     };
   }
   if (state.tab === 'gold-farming') {
-    return { heading: `${specName} Gold Farming · Level ${state.level}`, goldFarming: { level: state.level, faction: state.faction, specializationId: state.specializationId, classId: classRecord.id || state.classId }, sections: [], notices: [] };
+    return { heading: `${specName} Gold Farming · Level ${state.level}`, goldFarming: { level: state.level, faction: state.faction, specializationId: state.specializationId, classId: classRecord.id || state.classId, rogueGuide: classRecord.id === 'rogue' ? guideData.rogueGoldFarming || null : null }, sections: [], notices: [] };
   }
   if (state.tab !== 'talents' && specializationGuideContent) {
     const tabContent = specializationGuideContent.sections?.[state.tab];
@@ -1671,6 +1671,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
       const combatGuide = buildRogueCombatGuide(state, guideData, progressionEngine);
       const levelingData = guideData.rogueLeveling ? buildRogueLevelingData(state, guideData) : null;
       const professionGuide = guideData.rogueProfessions ? buildRogueProfessionGuide(state, guideData) : null;
+      const goldGuide = guideData.rogueGoldFarming;
       const sections = [];
       if (specialization?.focus) sections.push({ title: `${specName} focus`, text: specialization.focus });
       if (guideMatchesSpec && guide?.reason) sections.push({ title: 'Class recommendation', text: guide.reason });
@@ -1697,6 +1698,8 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
         const pairing = professionGuide.reference.combinations.find(item => item.id === professionGuide.recommendation);
         sections.push({ title: 'Professions', items: [pairing ? `Recommended pairing: ${pairing.name}.` : 'No verified level-60 best profession pairing is documented; compare the listed options.', professionGuide.activity].filter(Boolean) });
       }
+      const goldSuggestion = goldGuide?.levelSuggestions?.find(item => state.level >= item.min && state.level <= item.max);
+      if (goldSuggestion) sections.push({ title: 'Gold farming', items: [goldSuggestion.text, goldGuide.recommendationDisclosure].filter(Boolean) });
       const treeData = getAutomaticTalentData(state, guideData, progressionEngine);
       const notices = treeData.recommended?.valid
         ? [`The Talents tab has the selected ${specName} community route and automatic level-based allocation.`]
@@ -1705,7 +1708,7 @@ export function getCompanionPanel(state, guideData = {}, progressionEngine = {})
         heading: `Rogue · ${specName} · Level ${state.level}`,
         sections,
         notices,
-        sourceIds: [...new Set([specialization?.sourceId, ...(guideMatchesSpec ? [guide?.sourceId] : []), ...(combatGuide.sourceIds || []), ...(treeData.build?.sourceIds || []), ...(levelingData?.sourceIds || []), ...dungeonGuide.sourceIds, ...(professionGuide?.sourceIds || [])].filter(Boolean))]
+        sourceIds: [...new Set([specialization?.sourceId, ...(guideMatchesSpec ? [guide?.sourceId] : []), ...(combatGuide.sourceIds || []), ...(treeData.build?.sourceIds || []), ...(levelingData?.sourceIds || []), ...dungeonGuide.sourceIds, ...(professionGuide?.sourceIds || []), ...(goldGuide?.sourceIds || []), ...(goldGuide?.specializationGuidance?.[state.specializationId]?.sourceIds || [])].filter(Boolean))]
       };
     }
     const sections = [];
@@ -2733,9 +2736,10 @@ function renderShamanOverview(data, escapeHtml) {
 }
 
 function renderGoldFarmingGuide(selection, escapeHtml, checklistProgress = []) {
-  const { level, faction, specializationId, classId } = selection;
+  const { level, faction, specializationId, classId, rogueGuide } = selection;
   const isHunter = classId === 'hunter';
-  const usesClassGuideSections = ['shaman', 'mage', 'paladin', 'hunter'].includes(classId);
+  const isRogue = classId === 'rogue';
+  const usesClassGuideSections = ['shaman', 'mage', 'paladin', 'hunter', 'rogue'].includes(classId);
   const categorySections = usesClassGuideSections
     ? [
       { title: 'Recommended for your current level', categories: ['Farming Spots', 'Class-Specific Strategies'] },
@@ -2744,40 +2748,43 @@ function renderGoldFarmingGuide(selection, escapeHtml, checklistProgress = []) {
       { title: 'Crafting and Auction House', categories: ['Crafting for Profit', 'Auction House Tips'] }
     ]
     : ['Farming Spots', 'Gathering Professions', 'Crafting for Profit', 'Dungeon Farming', 'Auction House Tips', 'Class-Specific Strategies'].map(title => ({ title, categories: [title] }));
-  const matchesSelection = method => method.classes.includes(classId)
+  const matchesSelection = method => method.classes?.includes(classId)
     && (method.faction === 'Both' || method.faction === faction)
-    && (!method.specializations.length || method.specializations.includes(specializationId));
-  const records = WOW_GOLD_FARMING_METHODS.filter(method => matchesSelection(method)
+    && (!method.specializations?.length || method.specializations.includes(specializationId));
+  const records = [...WOW_GOLD_FARMING_METHODS, ...(isRogue ? rogueGuide?.methods || [] : [])].filter(method => matchesSelection(method)
     && (!Number.isFinite(method.minLevel) || method.minLevel <= level)
     && (!Number.isFinite(method.maxLevel) || method.maxLevel >= level));
-  const upcomingRecords = usesClassGuideSections ? WOW_GOLD_FARMING_METHODS.filter(method => matchesSelection(method)
+  const upcomingRecords = usesClassGuideSections ? [...WOW_GOLD_FARMING_METHODS, ...(isRogue ? rogueGuide?.methods || [] : [])].filter(method => matchesSelection(method)
     && (classId !== 'mage' || method.classes.length === 1)
     && Number.isFinite(method.minLevel) && method.minLevel > level).sort((left, right) => left.minLevel - right.minLevel).slice(0, 4) : [];
   const shamanGuidance = classId === 'shaman' ? WOW_GOLD_SHAMAN_GUIDANCE[specializationId] : null;
   const mageGuidance = classId === 'mage' ? WOW_GOLD_MAGE_GUIDANCE[specializationId] : null;
   const paladinGuidance = classId === 'paladin' ? WOW_GOLD_PALADIN_GUIDANCE[specializationId] : null;
   const hunterGuidance = isHunter ? WOW_GOLD_HUNTER_GUIDANCE[specializationId] : null;
+  const rogueGuidance = isRogue ? rogueGuide?.specializationGuidance?.[specializationId] : null;
   const cards = categorySections.map(section => {
     const categoryRecords = records.filter(method => section.categories.includes(method.category));
     if (usesClassGuideSections && !categoryRecords.length) return '';
     return `<section class="wow-gold-category${classId === 'shaman' ? ' wow-shaman-gold-category' : ''}"><h4>${section.title}</h4>${categoryRecords.length ? `<div class="wow-gold-grid">${categoryRecords.map(method => {
-      const rate = method.goldPerHour && !isHunter ? `<p class="wow-gold-rate"><strong>${classId === 'shaman' ? 'Creator-reported result (not verified as typical):' : 'Observed haul:'}</strong> ${escapeHtml(method.goldPerHour.amount)} · ${escapeHtml(method.goldPerHour.context)}. ${classId === 'shaman' ? 'Actual returns vary; this is not guaranteed income.' : 'Creator-reported; not a promise or typical result.'}</p>` : '';
-      const specNames = method.specializations.length ? method.specializations.map(id => ({ arms: 'Arms', fury: 'Fury', protection: 'Protection', holy: 'Holy', retribution: 'Retribution', elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration', arcane: 'Arcane', fire: 'Fire', frost: 'Frost', 'beast-mastery': 'Beast Mastery', marksmanship: 'Marksmanship', survival: 'Survival' })[id] || id).join(', ') : 'All specializations';
+      const rate = method.goldPerHour && !isHunter && !isRogue ? `<p class="wow-gold-rate"><strong>${classId === 'shaman' ? 'Creator-reported result (not verified as typical):' : 'Observed haul:'}</strong> ${escapeHtml(method.goldPerHour.amount)} · ${escapeHtml(method.goldPerHour.context)}. ${classId === 'shaman' ? 'Actual returns vary; this is not guaranteed income.' : 'Creator-reported; not a promise or typical result.'}</p>` : '';
+      const specNames = method.specializations?.length ? method.specializations.map(id => ({ arms: 'Arms', fury: 'Fury', protection: 'Protection', holy: 'Holy', retribution: 'Retribution', elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration', arcane: 'Arcane', fire: 'Fire', frost: 'Frost', 'beast-mastery': 'Beast Mastery', marksmanship: 'Marksmanship', survival: 'Survival' })[id] || id).join(', ') : 'All specializations';
       const levelLabel = method.levelLabel || `Levels ${method.minLevel}–${method.maxLevel}`;
       const specAdvice = method.specializationAdvice?.[specializationId];
       const containsReportedRate = method.goldPerHour || /\d+(?:\.\d+)?\s*(?:gold|g)\s*(?:\/|per )\s*(?:hour|hr)|\d+(?:\.\d+)?\s*(?:gold|g).{0,35}\d+\s*(?:minutes?|mins?)/i.test(method.instructions || '');
-      const instructions = isHunter && containsReportedRate
-        ? 'The source records creator-reported returns for this route, but this guide omits the amount because it is not a dependable expectation. Follow the verified location and target notes, then judge your own materials and current market.'
+      const instructions = (isHunter || isRogue) && containsReportedRate
+        ? `The source records a reported return for this route, but this guide omits the amount because it is not a dependable expectation${isRogue ? ' for a Rogue in the current Forever economy' : ''}. Follow the verified location and target notes, then judge your own materials and current market.`
         : method.instructions;
       const adviceLabel = ({ holy: 'Holy', protection: 'Protection', retribution: 'Retribution', elemental: 'Elemental', enhancement: 'Enhancement', restoration: 'Restoration', arcane: 'Arcane', fire: 'Fire', frost: 'Frost', 'beast-mastery': 'Beast Mastery', marksmanship: 'Marksmanship', survival: 'Survival' })[specializationId] || specNames;
       const lootValue = method.groupLoot ? `<p class="wow-gold-rate"><strong>Recorded group loot:</strong> ${escapeHtml(method.groupLoot.value)}. ${escapeHtml(method.groupLoot.context)}</p>` : '';
       const professionLink = method.professionGuideLink ? `<p><a href="#game/world-of-warcraft/classes/${isHunter ? 'hunter' : 'shaman'}" data-companion-tab="professions">Compare ${isHunter ? 'Hunter' : 'Shaman'} profession pairings →</a></p>` : '';
-      const goldChecklist = classId === 'paladin' || isHunter ? `<fieldset class="wow-gold-checklist"><legend>Farming checklist</legend>${[['prepare', 'Clear bag space and check repairs'], ['route', 'Check route, requirements and safe pulls'], ['sell', 'Sort loot and check current sale value']].map(([task, label]) => { const taskId = `gold:${method.id}:${task}`; return `<label><input type="checkbox" data-warrior-checklist-task data-leveling-checklist-task="${escapeHtml(taskId)}"${checklistProgress.includes(taskId) ? ' checked' : ''}> ${label}</label>`; }).join('')}</fieldset>` : '';
-      return `<article class="wow-gold-card${(classId === 'shaman' || classId === 'paladin' || isHunter) && method.goldPerHour ? ' is-creator-reported' : ''}"${usesClassGuideSections ? ` data-gold-method="${escapeHtml(method.id)}" data-gold-reliability="${escapeHtml(method.status || 'unverified')}"` : ''}><header><h5>${escapeHtml(method.name)}</h5><span class="wow-gold-level">${escapeHtml(levelLabel)}</span></header><dl><div class="wow-gold-location"><dt>Location</dt><dd>${escapeHtml(method.zone || 'No verified zone')}${method.location ? ` · ${escapeHtml(method.location)}` : ''}</dd></div>${method.target ? `<div><dt>Enemies / resources</dt><dd>${escapeHtml(method.target)}</dd></div>` : ''}<div><dt>Collect</dt><dd>${escapeHtml(method.collect)}</dd></div><div><dt>Requirements</dt><dd>${escapeHtml(method.requirement || 'None recorded')}</dd></div><div><dt>How it earns</dt><dd>${escapeHtml(method.earn)}</dd></div><div><dt>Group / specs</dt><dd>${escapeHtml(method.suitability)} · ${escapeHtml(specNames)}</dd></div></dl>${rate}${lootValue}<details><summary>Practical instructions and risks</summary>${method.route ? `<p><strong>Reach it:</strong> ${escapeHtml(method.route)}</p>` : ''}<p>${escapeHtml(instructions)}</p>${specAdvice ? `<p><strong>${escapeHtml(adviceLabel)} approach:</strong> ${escapeHtml(specAdvice)}</p>` : ''}${method.risks ? `<p><strong>Risks:</strong> ${escapeHtml(method.risks)}</p>` : ''}${goldChecklist}</details>${professionLink}</article>`;
+      const sourceLink = isRogue && method.sourceUrl ? `<p class="wow-gold-source"><a href="${escapeHtml(method.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source ↗</a></p>` : '';
+      const goldChecklist = classId === 'paladin' || isHunter || isRogue ? `<fieldset class="wow-gold-checklist"><legend>Farming checklist</legend>${[['prepare', 'Clear bag space and check repairs'], ['route', 'Check route, requirements and safe pulls'], ['sell', 'Sort loot and check current sale value']].map(([task, label]) => { const taskId = `gold:${method.id}:${task}`; return `<label><input type="checkbox" data-warrior-checklist-task data-leveling-checklist-task="${escapeHtml(taskId)}"${checklistProgress.includes(taskId) ? ' checked' : ''}> ${label}</label>`; }).join('')}</fieldset>` : '';
+      return `<article class="wow-gold-card${(classId === 'shaman' || classId === 'paladin' || isHunter) && method.goldPerHour ? ' is-creator-reported' : ''}"${usesClassGuideSections ? ` data-gold-method="${escapeHtml(method.id)}" data-gold-reliability="${escapeHtml(method.status || 'unverified')}"` : ''}><header><h5>${escapeHtml(method.name)}</h5><span class="wow-gold-level">${escapeHtml(levelLabel)}</span></header><dl><div class="wow-gold-location"><dt>Location</dt><dd>${escapeHtml(method.zone || 'No verified zone')}${method.location ? ` · ${escapeHtml(method.location)}` : ''}</dd></div>${method.target ? `<div><dt>Enemies / resources</dt><dd>${escapeHtml(method.target)}</dd></div>` : ''}<div><dt>Collect</dt><dd>${escapeHtml(method.collect)}</dd></div><div><dt>Requirements</dt><dd>${escapeHtml(method.requirement || 'None recorded')}</dd></div><div><dt>How it earns</dt><dd>${escapeHtml(method.earn)}</dd></div><div><dt>Group / specs</dt><dd>${escapeHtml(method.suitability)} · ${escapeHtml(specNames)}</dd></div></dl>${rate}${lootValue}<details><summary>Practical instructions and risks</summary>${method.route ? `<p><strong>Reach it:</strong> ${escapeHtml(method.route)}</p>` : ''}<p>${escapeHtml(instructions)}</p>${specAdvice ? `<p><strong>${escapeHtml(adviceLabel)} approach:</strong> ${escapeHtml(specAdvice)}</p>` : ''}${method.risks ? `<p><strong>Risks:</strong> ${escapeHtml(method.risks)}</p>` : ''}${goldChecklist}</details>${sourceLink}${professionLink}</article>`;
     }).join('')}</div>` : `<p class="wow-gold-empty">${classId === 'shaman' ? 'Not yet documented for Shaman with these selections.' : 'No matching methods for this level, faction, and specialization.'}</p>`}</section>`;
   }).join('');
-  const suggestions = classId === 'paladin' ? WOW_GOLD_PALADIN_LEVEL_SUGGESTIONS
-    : isHunter ? WOW_GOLD_HUNTER_LEVEL_SUGGESTIONS : WOW_GOLD_LEVEL_SUGGESTIONS;
+  const suggestions = isRogue ? rogueGuide?.levelSuggestions || WOW_GOLD_LEVEL_SUGGESTIONS
+    : classId === 'paladin' ? WOW_GOLD_PALADIN_LEVEL_SUGGESTIONS
+      : isHunter ? WOW_GOLD_HUNTER_LEVEL_SUGGESTIONS : WOW_GOLD_LEVEL_SUGGESTIONS;
   const suggestion = suggestions.find(item => level >= item.min && level <= item.max);
   const otherTips = WOW_GOLD_OTHER_TIPS.map(item => `<li>${escapeHtml(item)}</li>`).join('');
   const bandLabel = suggestion.min === 60 ? 'Level 60' : `Levels ${suggestion.min}–${suggestion.max}`;
@@ -2786,11 +2793,13 @@ function renderGoldFarmingGuide(selection, escapeHtml, checklistProgress = []) {
     ? `<section class="wow-gold-shaman-focus"><h4>${escapeHtml(shamanGuidance.title)}</h4><p>${escapeHtml(shamanGuidance.text)}</p><a href="#game/world-of-warcraft/classes/shaman" data-companion-tab="professions">Open Shaman profession pairings →</a></section>`
     : mageGuidance ? `<section class="wow-gold-shaman-focus wow-gold-mage-focus"><h4>${escapeHtml(mageGuidance.title)}</h4><p>${escapeHtml(mageGuidance.text)}</p></section>`
       : paladinGuidance ? `<section class="wow-gold-shaman-focus"><h4>${escapeHtml(paladinGuidance.title)}</h4><p>${escapeHtml(paladinGuidance.text)}</p><a href="#game/world-of-warcraft/classes/paladin" data-companion-tab="professions">Review Paladin profession pairings →</a> · <a href="${escapeHtml(paladinGuidance.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a></section>`
-        : hunterGuidance ? `<section class="wow-gold-shaman-focus wow-gold-mage-focus"><h4>${escapeHtml(hunterGuidance.title)}</h4><p>${escapeHtml(hunterGuidance.text)}</p><a href="#game/world-of-warcraft/classes/hunter" data-companion-tab="professions">Review Hunter profession pairings →</a> · <a href="${escapeHtml(hunterGuidance.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a></section>` : '';
+        : hunterGuidance ? `<section class="wow-gold-shaman-focus wow-gold-mage-focus"><h4>${escapeHtml(hunterGuidance.title)}</h4><p>${escapeHtml(hunterGuidance.text)}</p><a href="#game/world-of-warcraft/classes/hunter" data-companion-tab="professions">Review Hunter profession pairings →</a> · <a href="${escapeHtml(hunterGuidance.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a></section>`
+          : rogueGuidance ? `<section class="wow-gold-shaman-focus wow-gold-mage-focus"><h4>${escapeHtml(rogueGuidance.title)}</h4><p>${escapeHtml(rogueGuidance.text)}</p><a href="#game/world-of-warcraft/classes/rogue" data-companion-tab="professions">Review Rogue profession pairings →</a> · <a href="https://mobalytics.gg/wow-forever/guides/rogue-gold-farming-guide" target="_blank" rel="noopener noreferrer">Mobalytics source ↗</a> · <a href="https://ahledger.com/guides/gold/rogue" target="_blank" rel="noopener noreferrer">AHledger source ↗</a></section>` : '';
   const visibleCards = usesClassGuideSections && !records.length
     ? `<p class="wow-gold-empty" role="status">No documented farming methods match this level, faction and specialization.</p>`
     : cards;
-  return `<div class="wow-gold-farming${classId === 'shaman' ? ' wow-shaman-gold-farming' : ''}" data-gold-level="${level}" data-gold-spec="${escapeHtml(specializationId)}" data-gold-faction="${escapeHtml(faction)}"><p class="wow-gold-disclosure">Suggestions use the guide’s current level, specialization and faction. Market prices and demand vary by ruleset, faction and date. Rates appear only when a source reports a measured result.</p><section class="wow-gold-band"><h4>${bandLabel} suggestions</h4><p>${escapeHtml(suggestion.text)}</p></section>${visibleCards}${specializationPanel}${upcoming}<section class="wow-gold-other"><h4>Other Ways to Make Gold</h4><ul>${otherTips}</ul></section></div>`;
+  const lockpickingDisclosure = isRogue && rogueGuide?.lockpickingDisclosure ? `<section class="wow-gold-shaman-focus wow-gold-mage-focus"><h4>Lockpicking source conflict</h4><p>${escapeHtml(rogueGuide.lockpickingDisclosure)}</p></section>` : '';
+  return `<div class="wow-gold-farming${classId === 'shaman' ? ' wow-shaman-gold-farming' : ''}" data-gold-level="${level}" data-gold-spec="${escapeHtml(specializationId)}" data-gold-faction="${escapeHtml(faction)}"><p class="wow-gold-disclosure">Suggestions use the guide’s current level, specialization and faction. Market prices and demand vary by ruleset, faction and date. Rates appear only when a source reports a measured result.</p><section class="wow-gold-band"><h4>${bandLabel} suggestions</h4><p>${escapeHtml(suggestion.text)}</p></section>${visibleCards}${specializationPanel}${lockpickingDisclosure}${upcoming}<section class="wow-gold-other"><h4>Other Ways to Make Gold</h4><ul>${otherTips}</ul></section></div>`;
 }
 
 function renderProfessionComparisonCard(pair, activeChoice, recommendedChoice, isShaman, isMage, isPaladin, isHunter, isRogue, escapeHtml) {
